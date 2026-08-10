@@ -33,6 +33,8 @@ api.interceptors.response.use(
     if (error.response && error.response.status === 401) {
       if (typeof window !== 'undefined') {
         localStorage.removeItem('token')
+        // Also clear cookie to prevent middleware redirect loops
+        document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax"
         const currentPath = window.location.pathname
         
         // Auto-redirect if token is invalid and we are not on public auth pages
