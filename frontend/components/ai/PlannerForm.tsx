@@ -35,45 +35,53 @@ export function PlannerForm({
   return (
     <div className="rounded-2xl border border-white/5 bg-card/20 p-6 backdrop-blur-xl">
       <form onSubmit={onSubmit} className="space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          
           {/* Left Column: Idea */}
-          <div className="lg:col-span-2 space-y-2 text-left">
-            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Describe your project concept:</label>
+          <div className="space-y-3 text-left flex flex-col justify-between">
+            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+              Describe your project concept:
+            </label>
             <textarea
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               placeholder="Build a project management platform like Jira with AI assistance"
               disabled={loading}
-              className="w-full h-32 px-4 py-3 rounded-xl border border-white/5 bg-white/[0.01] hover:bg-white/[0.02] focus:border-primary/50 text-sm text-white outline-none resize-none placeholder-[#52525b] transition-all disabled:opacity-50"
+              className="w-full flex-1 h-44 px-4 py-3.5 rounded-xl border border-white/5 bg-white/[0.01] hover:bg-white/[0.02] focus:border-primary/50 text-sm text-white outline-none resize-none placeholder-[#52525b] transition-all disabled:opacity-50"
               required
             />
           </div>
 
           {/* Right Column: Settings */}
-          <div className="space-y-4 text-left">
+          <div className="space-y-5 text-left flex flex-col justify-between">
+            
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Project Type</label>
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+                  Project Type
+                </label>
                 <select
                   value={projectType}
                   onChange={(e) => setProjectType(e.target.value)}
                   disabled={loading}
-                  className="w-full px-3 py-2 rounded-lg border border-white/10 bg-[#09090b] text-xs text-white outline-none cursor-pointer hover:bg-white/[0.02] disabled:opacity-50"
+                  className="w-full px-4 py-3 rounded-xl border border-white/10 bg-[#09090b] text-sm text-white outline-none cursor-pointer hover:bg-white/[0.02] disabled:opacity-50 transition-colors"
                 >
-                  <option value="Web Application">Web App</option>
-                  <option value="Mobile Application">Mobile App</option>
+                  <option value="Web Application">Web Application</option>
+                  <option value="Mobile Application">Mobile Application</option>
                   <option value="API Service">API Service</option>
-                  <option value="Desktop Application">Desktop App</option>
+                  <option value="Desktop Application">Desktop Application</option>
                 </select>
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Difficulty</label>
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+                  Difficulty
+                </label>
                 <select
                   value={difficulty}
                   onChange={(e) => setDifficulty(e.target.value)}
                   disabled={loading}
-                  className="w-full px-3 py-2 rounded-lg border border-white/10 bg-[#09090b] text-xs text-white outline-none cursor-pointer hover:bg-white/[0.02] disabled:opacity-50"
+                  className="w-full px-4 py-3 rounded-xl border border-white/10 bg-[#09090b] text-sm text-white outline-none cursor-pointer hover:bg-white/[0.02] disabled:opacity-50 transition-colors"
                 >
                   <option value="Beginner">Beginner</option>
                   <option value="Intermediate">Intermediate</option>
@@ -84,12 +92,14 @@ export function PlannerForm({
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Timeline</label>
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+                  Timeline
+                </label>
                 <select
                   value={timeline}
                   onChange={(e) => setTimeline(e.target.value)}
                   disabled={loading}
-                  className="w-full px-3 py-2 rounded-lg border border-white/10 bg-[#09090b] text-xs text-white outline-none cursor-pointer hover:bg-white/[0.02] disabled:opacity-50"
+                  className="w-full px-4 py-3 rounded-xl border border-white/10 bg-[#09090b] text-sm text-white outline-none cursor-pointer hover:bg-white/[0.02] disabled:opacity-50 transition-colors"
                 >
                   <option value="1 Week">1 Week</option>
                   <option value="1 Month">1 Month</option>
@@ -99,21 +109,24 @@ export function PlannerForm({
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Preferred Stack</label>
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+                  Preferred Stack
+                </label>
                 <input
                   type="text"
                   value={techStackInput}
                   onChange={(e) => setTechStackInput(e.target.value)}
                   placeholder="e.g. Next.js, Go, MySQL"
                   disabled={loading}
-                  className="w-full px-3 py-2 rounded-lg border border-white/10 bg-white/[0.01] text-xs text-white outline-none placeholder-[#52525b] disabled:opacity-50"
+                  className="w-full px-4 py-3 rounded-xl border border-white/10 bg-white/[0.01] text-sm text-white outline-none placeholder-[#52525b] disabled:opacity-50 transition-colors focus:border-primary/50"
                 />
               </div>
             </div>
+
           </div>
         </div>
 
-        {/* Action Button: Aligned right, 48px high, rounded-xl, high contrast */}
+        {/* Action Button */}
         <div className="flex justify-end pt-4 border-t border-white/5">
           <button
             type="submit"
