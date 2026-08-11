@@ -97,12 +97,15 @@ export default function SprintsPage() {
     }, {})
   }, [sprints, tasks])
 
-  // Auto-select first project on load
+  const [hasInitializedProject, setHasInitializedProject] = useState(false)
+
+  // Auto-select first project on initial load
   useEffect(() => {
-    if (projects.length > 0 && !selectedProjectId) {
+    if (projects.length > 0 && !hasInitializedProject) {
       setSelectedProjectId(projects[0].id)
+      setHasInitializedProject(true)
     }
-  }, [projects, selectedProjectId])
+  }, [projects, hasInitializedProject])
 
   const refreshSprintData = () => {
     queryClient.invalidateQueries({ queryKey: ['sprints', selectedProjectId] })
