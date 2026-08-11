@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useState, useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Archive,
@@ -97,6 +97,13 @@ export default function SprintsPage() {
     }, {})
   }, [sprints, tasks])
 
+  // Auto-select first project on load
+  useEffect(() => {
+    if (projects.length > 0 && !selectedProjectId) {
+      setSelectedProjectId(projects[0].id)
+    }
+  }, [projects, selectedProjectId])
+
   const refreshSprintData = () => {
     queryClient.invalidateQueries({ queryKey: ['sprints', selectedProjectId] })
     queryClient.invalidateQueries({ queryKey: ['tasks', { project_id: selectedProjectId }] })
@@ -119,6 +126,9 @@ export default function SprintsPage() {
       setForm(emptyForm)
       refreshSprintData()
     },
+    onError: (error: any) => {
+      alert(error.response?.data?.detail || 'Failed to create sprint.')
+    }
   })
 
   const editSprintMutation = useMutation({
@@ -137,6 +147,9 @@ export default function SprintsPage() {
       setForm(emptyForm)
       refreshSprintData()
     },
+    onError: (error: any) => {
+      alert(error.response?.data?.detail || 'Failed to update sprint.')
+    }
   })
 
   const startSprintMutation = useMutation({
@@ -392,9 +405,10 @@ export default function SprintsPage() {
                 <option key={project.id} value={project.id}>{project.name}</option>
               ))}
             </select>
-            <label className="flex items-center gap-2 text-xs text-[#A7ADB5]">
+            <label className="flex items-center gap-2 text-xs text-[#A7ADB5] cursor-pointer">
               <input type="checkbox" checked={includeArchived} onChange={(event) => setIncludeArchived(event.target.checked)} />
               Archived
+            </label>
             <button
               onClick={() => setShowAIPlanner(!showAIPlanner)}
               className="px-3 py-2 border border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 text-xs font-bold rounded-lg flex items-center gap-2 cursor-pointer transition-colors"
@@ -402,7 +416,6 @@ export default function SprintsPage() {
               <Brain className="h-4 w-4" />
               {showAIPlanner ? "Hide AI" : "AI Planner"}
             </button>
-            </label>
             <button
               onClick={openCreateForm}
               disabled={!selectedProjectId}
