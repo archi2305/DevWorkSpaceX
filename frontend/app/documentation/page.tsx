@@ -34,6 +34,7 @@ import {
 import { documentService, DocumentResponse, DocumentVersionResponse } from '@/services/document'
 import { generateDocumentation, DocumentationResponse } from '@/services/ai'
 import { MarkdownRenderer } from '@/components/ai/MarkdownRenderer'
+import { formatApiError } from '@/lib/error'
 
 // Simple Markdown to HTML Parser for Live Preview
 function renderMarkdown(md: string) {
@@ -97,6 +98,7 @@ export default function DocumentationPage() {
   const [blueprint, setBlueprint] = useState<any>(null)
   const [selectedDocType, setSelectedDocType] = useState('readme')
   const [loadingDoc, setLoadingDoc] = useState(false)
+  const [docError, setDocError] = useState<string | null>(null)
   const [generatedDoc, setGeneratedDoc] = useState<DocumentationResponse | null>(null)
   const [copied, setCopied] = useState(false)
   const [exportingAll, setExportingAll] = useState(false)
@@ -111,6 +113,7 @@ export default function DocumentationPage() {
   const handleGenerateDoc = async () => {
     if (!blueprint) return
     setLoadingDoc(true)
+    setDocError(null)
     setGeneratedDoc(null)
     try {
       const res = await generateDocumentation({
@@ -119,7 +122,7 @@ export default function DocumentationPage() {
       })
       setGeneratedDoc(res)
     } catch (err) {
-      console.error(err)
+      setDocError(formatApiError(err, 'Failed to generate documentation. Please try again.'))
     } finally {
       setLoadingDoc(false)
     }
@@ -389,6 +392,11 @@ export default function DocumentationPage() {
               {/* Viewer Output column */}
               <div className="lg:col-span-2 space-y-4">
                 <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">2. Live Preview Documentation</span>
+                {docError && (
+                  <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/10 text-sm text-red-400">
+                    {docError}
+                  </div>
+                )}
                 {loadingDoc ? (
                   <div className="h-[450px] border border-white/5 bg-[#09090b] rounded-2xl flex flex-col items-center justify-center space-y-3">
                     <div className="h-8 w-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />

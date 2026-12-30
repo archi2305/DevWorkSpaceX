@@ -30,6 +30,7 @@ from app.api.workload import router as workload_router
 from app.api.automation import router as automation_router
 from app.api.notification import router as notification_router, websocket_endpoint
 from app.api.ai import router as ai_router
+from app.api.ai_sprint_planner import router as ai_sprint_planner_router
 from app.api.analytics import router as analytics_router
 from app.api.workspace import router as workspace_settings_router
 from app.api.comment import router as comments_router
@@ -126,6 +127,7 @@ app.include_router(file_router)
 app.include_router(calendar_router)
 app.include_router(notification_router)
 app.include_router(ai_router)
+app.include_router(ai_sprint_planner_router)
 app.include_router(gemini_router)
 app.include_router(milestone_router)
 app.include_router(release_router)
@@ -160,14 +162,13 @@ app.add_api_websocket_route("/notifications/ws", websocket_endpoint)
 @app.exception_handler(SQLAlchemyError)
 def sqlalchemy_exception_handler(request: Request, exc: SQLAlchemyError):
     """
-    Handle database connection or integrity issues gracefully.
+    Handle database connection or integrity issues gracefully without leaking internals in production.
     """
-    import traceback
-    traceback.print_exception(type(exc), exc, exc.__traceback__)
     logger.exception("database error", extra={"path": request.url.path})
+    detail = f"A database error occurred: {str(exc)}" if settings.DEBUG else "A database error occurred."
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        content={"detail": f"A database error occurred: {str(exc)}"}
+        content={"detail": detail}
     )
 
 @app.exception_handler(Exception)

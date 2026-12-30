@@ -339,9 +339,9 @@ export function ContinueWorking() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-2.5 min-w-0">
                         <span className="text-2xl mt-0.5 flex-shrink-0">{project.icon || '🚀'}</span>
-                        <div className="min-w-0 text-left">
-                          <h3 className="font-semibold text-foreground text-sm truncate w-32">{project.name}</h3>
-                          <p className="text-[10px] text-muted-foreground mt-0.5 font-medium">
+                        <div className="min-w-0 text-left flex-1">
+                          <h3 className="font-bold text-foreground text-base leading-snug break-words">{project.name}</h3>
+                          <p className="text-xs text-muted-foreground mt-0.5 font-medium">
                             Updated {new Date(project.updated_at).toLocaleDateString()}
                           </p>
                         </div>
@@ -539,7 +539,7 @@ export function ContinueWorking() {
                 <X className="h-4 w-4" />
               </button>
 
-              <h3 className="text-base font-semibold text-white mb-4 text-left">Edit settings for Copy</h3>
+              <h3 className="text-base font-semibold text-white mb-4 text-left">Edit Project Settings</h3>
               <form onSubmit={handleSaveEdit} className="space-y-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-white block text-left">Project Name</label>

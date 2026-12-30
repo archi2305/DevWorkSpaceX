@@ -18,8 +18,14 @@ services:
         value: "HS256"
       - key: ACCESS_TOKEN_EXPIRE_MINUTES
         value: "60"
+      - key: ENVIRONMENT
+        value: "production"
+      - key: DEBUG
+        value: "false"
       - key: GROQ_API_KEY
         sync: false
+      - key: GROQ_MODEL
+        value: "openai/gpt-oss-120b"
       - key: CORS_ORIGINS
         value: "https://devworkspacex-frontend.onrender.com"
 

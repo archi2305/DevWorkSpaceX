@@ -38,11 +38,20 @@ def recalculate_project_progress(project_id: uuid.UUID, db: Session):
     if project:
         project.progress = progress
 
+def _user_can_access_task(db: Session, task: Task, current_user: User) -> bool:
+    if task.assignee_id == current_user.id:
+        return True
+    if task.project_id:
+        project = db.query(Project).filter(Project.id == task.project_id).first()
+        if project and (project.owner_id == current_user.id or any(m.id == current_user.id for m in project.members)):
+            return True
+    return False
+
 @router.get(
     "",
     response_model=List[TaskResponse],
     summary="Get workspace tasks",
-    description="Loads tasks with optional filter by project ID."
+    description="Loads tasks scoped strictly to the authenticated user's projects or assignments."
 )
 def get_tasks(
     project_id: Optional[uuid.UUID] = None,
@@ -61,12 +70,24 @@ def get_tasks(
     current_user: User = Depends(get_current_user)
 ):
     """
-    List tasks with advanced filtering parameters.
+    List tasks with advanced filtering parameters, scoped to the authenticated user.
     """
+    from sqlalchemy import or_
+    accessible_project_ids = [
+        p[0] for p in db.query(Project.id).filter(
+            or_(Project.owner_id == current_user.id, Project.members.any(id=current_user.id)),
+            Project.is_deleted == False,
+        ).all()
+    ]
     query = db.query(Task).filter(Task.is_deleted == False)
-    
     if project_id:
+        if project_id not in accessible_project_ids:
+            raise HTTPException(status_code=403, detail="You do not have permission to access tasks in this project.")
         query = query.filter(Task.project_id == project_id)
+    elif accessible_project_ids:
+        query = query.filter(or_(Task.project_id.in_(accessible_project_ids), Task.assignee_id == current_user.id))
+    else:
+        query = query.filter(Task.assignee_id == current_user.id)
     
     if status:
         status_list = [s.strip() for s in status.split(",") if s.strip()]
@@ -218,11 +239,16 @@ def update_task(
     """
     Update details of a task (e.g. status columns, due dates, description).
     """
-    db_task = db.query(Task).filter(Task.id == task_id).first()
+    db_task = db.query(Task).filter(Task.id == task_id, Task.is_deleted == False).first()
     if not db_task:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Task not found"
+        )
+    if not _user_can_access_task(db, db_task, current_user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to update this task"
         )
         
     was_completed = db_task.completed
@@ -319,11 +345,16 @@ def delete_task(
     """
     Deletes the task after writing delete log.
     """
-    db_task = db.query(Task).filter(Task.id == task_id).first()
+    db_task = db.query(Task).filter(Task.id == task_id, Task.is_deleted == False).first()
     if not db_task:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Task not found"
+        )
+    if not _user_can_access_task(db, db_task, current_user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to update this task"
         )
         
     project_id = db_task.project_id
@@ -408,11 +439,16 @@ def archive_task(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    db_task = db.query(Task).filter(Task.id == task_id).first()
+    db_task = db.query(Task).filter(Task.id == task_id, Task.is_deleted == False).first()
     if not db_task:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Task not found"
+        )
+    if not _user_can_access_task(db, db_task, current_user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to update this task"
         )
 
     db_task.is_archived = True
@@ -443,11 +479,16 @@ def restore_task(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    db_task = db.query(Task).filter(Task.id == task_id).first()
+    db_task = db.query(Task).filter(Task.id == task_id, Task.is_deleted == False).first()
     if not db_task:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Task not found"
+        )
+    if not _user_can_access_task(db, db_task, current_user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to update this task"
         )
 
     db_task.is_archived = False

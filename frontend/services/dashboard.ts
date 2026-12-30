@@ -10,11 +10,38 @@ export interface DashboardSummaryResponse {
   team_members: number
 }
 
+export interface SearchMemberResult {
+  id: string
+  full_name: string
+  email: string
+  profile_image?: string | null
+}
+
+export interface SearchDocumentResult {
+  id: string
+  title: string
+  content?: string | null
+}
+
+export interface SearchCommentResult {
+  id: string
+  content: string
+  project_id?: string | null
+}
+
+export interface SearchFileResult {
+  id: string
+  name: string
+  size?: number
+}
+
 export interface SearchResultsResponse {
   projects: ProjectResponse[]
   tasks: TaskResponse[]
-  documentation: string[]
-  users: string[]
+  members: SearchMemberResult[]
+  documents: SearchDocumentResult[]
+  comments: SearchCommentResult[]
+  files: SearchFileResult[]
 }
 
 export const dashboardService = {

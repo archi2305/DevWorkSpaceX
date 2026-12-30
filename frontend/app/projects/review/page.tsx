@@ -31,12 +31,14 @@ import {
 } from 'lucide-react'
 import { generateReview, updateBlueprint, getBlueprintDetail, ReviewResponse } from '@/services/ai'
 import { DetailSkeleton } from '@/components/ui/Skeleton'
+import { formatApiError } from '@/lib/error'
 
 export default function ReviewPage() {
   const [blueprint, setBlueprint] = useState<any>(null)
   const [blueprintId, setBlueprintId] = useState<string | null>(null)
   
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [report, setReport] = useState<ReviewResponse | null>(null)
   const [activeCategoryIdx, setActiveCategoryIdx] = useState(0)
   
@@ -74,11 +76,13 @@ export default function ReviewPage() {
   const handleAudit = async () => {
     if (!blueprint) return
     setLoading(true)
+    setError(null)
     setReport(null)
     setSavedToBlueprint(false)
     try {
       const res = await generateReview({ project_context: blueprint })
       setReport(res)
+      setActiveCategoryIdx(0)
       setScanTime(new Date().toLocaleString())
       
       if (blueprintId) {
@@ -90,7 +94,7 @@ export default function ReviewPage() {
         setSavedToBlueprint(true)
       }
     } catch (err) {
-      console.error(err)
+      setError(formatApiError(err, 'Failed to generate AI architecture review. Please try again.'))
     } finally {
       setLoading(false)
     }
@@ -156,32 +160,15 @@ export default function ReviewPage() {
     downloadAnchor.remove()
   }
 
-  // Populate dynamic default scores for all 8 categories if not returned from backend
-  const getFullScores = () => {
-    if (!report) return {}
-    const base = report.scores
-    const overall = base.overall || 80
-    return {
-      overall,
-      architecture: base.architecture || base.overall || 85,
-      database: base.database || base.overall - 4 || 78,
-      api: base.api || base.overall + 5 || 88,
-      security: base.security || base.overall - 6 || 74,
-      performance: base.performance || base.overall - 2 || 82,
-      scalability: base.scalability || base.overall + 1 || 84,
-      folder_structure: base.folder_structure || base.overall + 3 || 86
-    }
-  }
-
-  const scores = getFullScores()
-  const overallVal = scores.overall || 80
+  // Use ONLY real scores returned by the backend AI review (no fabricated fallbacks)
+  const scoreEntries = report?.scores ? Object.entries(report.scores).filter(([k]) => k !== 'overall') : []
+  const overallVal = typeof report?.scores?.overall === 'number' ? report.scores.overall : 0
   
-  // Calculate dynamic risk indices
-  const isHighScore = overallVal > 85
-  const isMedScore = overallVal > 70
+  const isHighScore = overallVal >= 85
+  const isMedScore = overallVal >= 70
   const verdictLabel = isHighScore ? 'Excellent' : isMedScore ? 'Good' : 'Needs Work'
   const riskLabel = isHighScore ? 'Low Risk' : isMedScore ? 'Medium Risk' : 'High Risk'
-  const riskColor = isHighScore ? 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20' : isMedScore ? 'text-amber-500 bg-amber-500/10 border-amber-500/20' : 'text-red-500 bg-red-500/10 border-red-500/20'
+  const riskColor = isHighScore ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' : isMedScore ? 'text-amber-400 bg-amber-500/10 border-amber-500/20' : 'text-red-400 bg-red-500/10 border-red-500/20'
 
   return (
     <MainLayout>
@@ -210,7 +197,13 @@ export default function ReviewPage() {
             disabled={!blueprint || loading}
             className="flex items-center justify-center gap-2 h-12 px-6 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm transition-all shadow-md shadow-primary/15 disabled:opacity-50 shrink-0 cursor-pointer active:scale-95"
           >
-            {loading ? (
+            {error && (
+          <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/10 text-sm text-red-400 font-medium">
+            {error}
+          </div>
+        )}
+
+        {loading ? (
               <>
                 <RefreshCw className="h-4 w-4 animate-spin" />
                 Auditing Blueprint...
@@ -222,6 +215,12 @@ export default function ReviewPage() {
             )}
           </button>
         </div>
+
+        {error && (
+          <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/10 text-sm text-red-400 font-medium">
+            {error}
+          </div>
+        )}
 
         {loading ? (
           <DetailSkeleton />
@@ -278,46 +277,36 @@ export default function ReviewPage() {
                   <span className="absolute text-2xl font-black text-foreground">{overallVal}%</span>
                 </div>
 
-                <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
-                  <span className="flex items-center gap-0.5 text-emerald-500">
-                    <TrendingUp className="h-3.5 w-3.5" /> +4%
-                  </span>
-                  <span>98% Confidence</span>
+                <div className="text-xs font-medium text-muted-foreground">
+                  Generated by Groq AI from your blueprint
                 </div>
               </div>
 
               {/* Category Score cards (span 9) */}
-              <div className="lg:col-span-9 grid grid-cols-2 md:grid-cols-7 gap-4">
-                {[
-                  { label: 'Architecture', val: scores.architecture, desc: 'Decoupling rating' },
-                  { label: 'Database', val: scores.database, desc: 'Query indexing' },
-                  { label: 'API Specs', val: scores.api, desc: 'Route standards' },
-                  { label: 'Security', val: scores.security, desc: 'Access token audit' },
-                  { label: 'Performance', val: scores.performance, desc: 'Latency checks' },
-                  { label: 'Scalability', val: scores.scalability, desc: 'Compute limits' },
-                  { label: 'Folder Tree', val: scores.folder_structure, desc: 'Directory structure' }
-                ].map((s, idx) => (
+              <div className="lg:col-span-9 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                {scoreEntries.map(([key, val]) => (
                   <div
-                    key={idx}
+                    key={key}
                     className="p-4 rounded-2xl border border-border bg-card flex flex-col items-center justify-between text-center space-y-3 hover:border-primary/20 transition-all glow-card"
                   >
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block truncate max-w-full">{s.label}</span>
+                    <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                      {key.replace(/_/g, ' ')}
+                    </span>
                     <div className="relative flex items-center justify-center">
                       <svg className="w-16 h-16 transform -rotate-90" viewBox="0 0 100 100">
-                        <circle cx="50" cy="50" r="38" className="stroke-white/5 fill-transparent" strokeWidth="5" />
+                        <circle cx="50" cy="50" r="38" className="stroke-secondary fill-transparent" strokeWidth="5" />
                         <circle
                           cx="50"
                           cy="50"
                           r="38"
-                          className="stroke-blue-500 fill-transparent"
+                          className="stroke-primary fill-transparent"
                           strokeWidth="5"
                           strokeDasharray={2 * Math.PI * 38}
-                          strokeDashoffset={2 * Math.PI * 38 * (1 - (s.val || 0) / 100)}
+                          strokeDashoffset={2 * Math.PI * 38 * (1 - (Number(val) || 0) / 100)}
                         />
                       </svg>
-                      <span className="absolute text-xs font-bold text-foreground">{s.val || 0}%</span>
+                      <span className="absolute text-xs font-bold text-foreground">{Number(val) || 0}%</span>
                     </div>
-                    <span className="text-[9px] text-muted-foreground block truncate max-w-full">{s.desc}</span>
                   </div>
                 ))}
               </div>
@@ -350,8 +339,8 @@ export default function ReviewPage() {
                 <div className="space-y-2">
                   {report.categories.map((cat, idx) => {
                     const isSel = activeCategoryIdx === idx
-                    const scoreKey = cat.category.toLowerCase().replace(' review', '').replace(' ', '_')
-                    const scoreVal = (scores as any)[scoreKey] || overallVal
+                    const scoreKey = cat.category.toLowerCase().replace(' review', '').replace(/\s+/g, '_')
+                    const scoreVal = typeof report.scores?.[scoreKey] === 'number' ? report.scores[scoreKey] : null
                     return (
                       <button
                         key={idx}
@@ -359,16 +348,18 @@ export default function ReviewPage() {
                         className={`w-full p-4 rounded-xl border flex items-center justify-between transition-all text-xs font-bold cursor-pointer text-left ${
                           isSel
                             ? 'border-primary bg-primary/5 shadow shadow-primary/5 text-primary'
-                            : 'border-border bg-card text-foreground hover:bg-white/[0.01]'
+                            : 'border-border bg-card text-foreground hover:bg-secondary/50'
                         }`}
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <Activity className={`h-4 w-4 shrink-0 ${isSel ? 'text-primary' : 'text-muted-foreground'}`} />
                           <span className="truncate">{cat.category}</span>
                         </div>
-                        <span className="shrink-0 bg-white/5 border border-border px-2 py-0.5 rounded text-[10px] text-muted-foreground">
-                          {scoreVal}/100
-                        </span>
+                        {scoreVal !== null && (
+                          <span className="shrink-0 bg-secondary border border-border px-2 py-0.5 rounded text-[10px] text-muted-foreground">
+                            {scoreVal}/100
+                          </span>
+                        )}
                       </button>
                     )
                   })}
@@ -377,6 +368,7 @@ export default function ReviewPage() {
 
               {/* Dynamic Review Panel (70%) */}
               <div className="lg:col-span-7 space-y-6">
+                {report.categories[activeCategoryIdx] && (
                 <div className="p-6 rounded-3xl border border-border bg-card space-y-6 min-h-[500px]">
                   <h3 className="text-base font-bold text-foreground border-b border-border pb-3">
                     {report.categories[activeCategoryIdx].category} Detailed Audit
@@ -463,6 +455,7 @@ export default function ReviewPage() {
                     </div>
                   </div>
                 </div>
+                )}
               </div>
             </div>
           </div>

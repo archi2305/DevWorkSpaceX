@@ -40,10 +40,19 @@ def export_report(
     rows = []
     title = ""
 
+    # Scope strictly to authenticated user's accessible projects & collaborators
+    accessible_projects = db.query(Project).filter(
+        (Project.owner_id == current_user.id) | (Project.members.any(id=current_user.id)),
+        Project.is_deleted == False,
+    ).all()
+    accessible_project_ids = [p.id for p in accessible_projects]
+
     if type == "project":
         title = "Project Status Deliverables Report"
         headers = ["Project Name", "Status", "Priority", "Progress", "Due Date"]
-        query = db.query(Project)
+        query = db.query(Project).filter(
+            Project.id.in_(accessible_project_ids) if accessible_project_ids else Project.id == None
+        )
         if project_id:
             query = query.filter(Project.id == project_id)
         projects = query.all()
@@ -59,7 +68,9 @@ def export_report(
     elif type == "sprint":
         title = "Sprint Status Progress Report"
         headers = ["Sprint Name", "Status", "Duration Weeks", "Start Date", "End Date"]
-        query = db.query(Sprint)
+        query = db.query(Sprint).filter(
+            Sprint.project_id.in_(accessible_project_ids) if accessible_project_ids else Sprint.id == None
+        )
         if project_id:
             query = query.filter(Sprint.project_id == project_id)
         if sprint_id:
@@ -77,7 +88,11 @@ def export_report(
     elif type == "task":
         title = "Tasks Deadlines & Status Report"
         headers = ["Task Title", "Status", "Priority", "Due Date", "Assignee"]
-        query = db.query(Task)
+        query = db.query(Task).filter(Task.is_deleted == False)
+        if accessible_project_ids:
+            query = query.filter((Task.project_id.in_(accessible_project_ids)) | (Task.assignee_id == current_user.id))
+        else:
+            query = query.filter(Task.assignee_id == current_user.id)
         if project_id:
             query = query.filter(Task.project_id == project_id)
         if sprint_id:
@@ -98,11 +113,23 @@ def export_report(
     elif type == "team":
         title = "Team Workspace Allocations Report"
         headers = ["Team Member", "Email", "Active Tasks Count", "Completed Tasks Count"]
-        query = db.query(User)
-        members = query.all()
+        member_ids = {current_user.id}
+        for p in accessible_projects:
+            member_ids.add(p.owner_id)
+            for m in p.members:
+                member_ids.add(m.id)
+        members = db.query(User).filter(User.id.in_(member_ids)).all()
         for m in members:
-            active_count = db.query(Task).filter(Task.assignee_id == m.id, Task.completed == False).count()
-            completed_count = db.query(Task).filter(Task.assignee_id == m.id, Task.completed == True).count()
+            active_count = db.query(Task).filter(
+                Task.assignee_id == m.id,
+                Task.completed == False,
+                Task.is_deleted == False,
+            ).count()
+            completed_count = db.query(Task).filter(
+                Task.assignee_id == m.id,
+                Task.completed == True,
+                Task.is_deleted == False,
+            ).count()
             rows.append([
                 m.full_name,
                 m.email,

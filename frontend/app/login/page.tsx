@@ -5,6 +5,7 @@ import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { useAuth } from '@/hooks/useAuth'
 import { formatApiError } from '@/lib/error'
+import { Sparkles } from 'lucide-react'
 
 export default function LoginPage() {
   const { login } = useAuth()
@@ -43,14 +44,15 @@ export default function LoginPage() {
           
           {/* Logo & Header */}
           <div className="space-y-2 text-center">
-            <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-indigo-500 shadow-md shadow-primary/20 mb-2">
-              <span className="text-base font-bold text-primary-foreground">DW</span>
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 border border-primary/25 text-primary shadow-md shadow-primary/10 mb-1">
+              <Sparkles className="h-6 w-6" />
             </div>
-            <h2 className="text-2xl font-semibold tracking-tight text-white">
+            <p className="text-xs font-bold uppercase tracking-widest text-primary">DevWorkspace X</p>
+            <h2 className="text-2xl font-bold tracking-tight text-white">
               Welcome back
             </h2>
             <p className="text-sm text-[#a1a1aa]">
-              Enter your credentials to access your workspace
+              Sign in to access your AI-powered engineering workspace
             </p>
           </div>
 

@@ -6,6 +6,7 @@ interface ProjectState {
   statusFilter: string
   viewArchived: boolean
   activeModal: 'project' | 'task' | null
+  isSidebarCollapsed: boolean
 
   // Actions
   setSearchQuery: (query: string) => void
@@ -13,6 +14,8 @@ interface ProjectState {
   setStatusFilter: (filter: string) => void
   setViewArchived: (archived: boolean) => void
   setActiveModal: (modal: 'project' | 'task' | null) => void
+  setSidebarCollapsed: (collapsed: boolean) => void
+  toggleSidebarCollapsed: () => void
 }
 
 export const useProjectStore = create<ProjectState>((set) => ({
@@ -21,10 +24,13 @@ export const useProjectStore = create<ProjectState>((set) => ({
   statusFilter: '',
   viewArchived: false,
   activeModal: null,
+  isSidebarCollapsed: false,
 
   setSearchQuery: (query) => set({ searchQuery: query }),
   setSortBy: (sort) => set({ sortBy: sort }),
   setStatusFilter: (filter) => set({ statusFilter: filter }),
   setViewArchived: (archived) => set({ viewArchived: archived }),
   setActiveModal: (modal) => set({ activeModal: modal }),
+  setSidebarCollapsed: (collapsed) => set({ isSidebarCollapsed: collapsed }),
+  toggleSidebarCollapsed: () => set((state) => ({ isSidebarCollapsed: !state.isSidebarCollapsed })),
 }))

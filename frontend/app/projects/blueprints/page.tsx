@@ -33,6 +33,7 @@ export default function BlueprintsPage() {
   const router = useRouter()
   const [blueprints, setBlueprints] = useState<BlueprintResponseSchema[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   // Search/Filter states
   const [searchQuery, setSearchQuery] = useState('')
@@ -47,6 +48,7 @@ export default function BlueprintsPage() {
   // Load blueprints list from backend
   const loadData = async () => {
     setLoading(true)
+    setError(null)
     try {
       const data = await listBlueprints({
         search: searchQuery || undefined,
@@ -57,6 +59,7 @@ export default function BlueprintsPage() {
       setLockFiltersData(data)
     } catch (err) {
       console.error('Failed to load blueprints list', err)
+      setError('Failed to load blueprints. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -135,7 +138,7 @@ export default function BlueprintsPage() {
 
   return (
     <MainLayout>
-      <div className="max-w-6xl mx-auto space-y-6">
+      <div className="max-w-[1800px] w-full mx-auto space-y-6">
         {/* Banner */}
         <div className="rounded-2xl border border-white/5 bg-gradient-to-r from-primary/10 via-card/50 to-primary/5 p-6 md:p-8 flex items-center justify-between gap-4 text-left">
           <div className="flex items-center gap-4">
@@ -208,6 +211,12 @@ export default function BlueprintsPage() {
             </label>
           </div>
         </div>
+
+        {error && (
+          <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/10 text-sm text-red-400">
+            {error}
+          </div>
+        )}
 
         {/* List grid */}
         {loading ? (

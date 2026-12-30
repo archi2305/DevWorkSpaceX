@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { MainLayout } from '@/components/layout/main-layout'
+import { formatApiError } from '@/lib/error'
 import {
   Code,
   Terminal,
@@ -77,7 +79,9 @@ type GenerationStage =
   | 'ready'
 
 export default function CodeGeneratorPage() {
+  const router = useRouter()
   const [blueprint, setBlueprint] = useState<any>(null)
+  const [generationSeconds, setGenerationSeconds] = useState<number | null>(null)
   const [activeCategory, setActiveCategory] = useState('backend')
   const [selectedModule, setSelectedModule] = useState(modulesByCategory.backend[0].title)
 
@@ -153,6 +157,7 @@ export default function CodeGeneratorPage() {
       }, delay)
     })
 
+    const startMs = performance.now()
     try {
       const response = await generateCode({
         project_title: blueprint.project_plan.title,
@@ -166,6 +171,7 @@ export default function CodeGeneratorPage() {
         generate_doc: generateDoc
       })
       
+      setGenerationSeconds(Number(((performance.now() - startMs) / 1000).toFixed(1)))
       setGeneratedFiles(response.files || [])
       setActiveFileIdx(0)
       setStage('ready')
@@ -183,8 +189,7 @@ export default function CodeGeneratorPage() {
         console.error('Failed to auto-save generated code', saveErr)
       }
     } catch (err: any) {
-      console.error(err)
-      setError(err.response?.data?.detail || 'Unable to generate code. Please try again.')
+      setError(formatApiError(err, 'Unable to generate code. Please try again.'))
       setStage('idle')
     }
   }
@@ -230,12 +235,19 @@ export default function CodeGeneratorPage() {
             </div>
           </div>
           <button
-            onClick={() => window.location.href = '/projects/ai-planner'}
-            className="flex items-center gap-1.5 px-4 h-10 rounded-xl bg-card hover:bg-white/[0.02] border border-border text-xs text-foreground font-bold shrink-0 transition-all cursor-pointer"
+            type="button"
+            onClick={() => router.push('/projects/ai-planner')}
+            className="flex items-center gap-1.5 px-4 h-10 rounded-xl bg-card hover:bg-secondary border border-border text-xs text-foreground font-bold shrink-0 transition-all cursor-pointer"
           >
             <FileText className="h-4 w-4" /> View Blueprint
           </button>
         </div>
+
+        {error && (
+          <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/10 text-sm text-red-400 font-medium">
+            {error}
+          </div>
+        )}
 
         {/* Blueprint context card */}
         {blueprint && (
@@ -463,10 +475,23 @@ export default function CodeGeneratorPage() {
               <div className="rounded-2xl border border-border bg-[#0B0F19] overflow-hidden flex flex-col shadow-2xl h-[520px]">
                 
                 {/* Editor Tab Bar */}
-                <div className="flex items-center justify-between px-4 py-3 border-b border-white/5 bg-[#070A10]">
-                  <div className="flex items-center gap-2">
-                    <FileCode className="h-4 w-4 text-blue-400" />
-                    <span className="text-xs font-mono font-bold text-slate-300">{activeFile.filename}</span>
+                <div className="flex items-center justify-between px-4 py-3 border-b border-white/5 bg-[#070A10] gap-2">
+                  <div className="flex items-center gap-1.5 overflow-x-auto min-w-0">
+                    {generatedFiles.map((file, idx) => (
+                      <button
+                        key={`${file.filename}-${idx}`}
+                        type="button"
+                        onClick={() => setActiveFileIdx(idx)}
+                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                          idx === activeFileIdx
+                            ? 'bg-primary/20 text-primary border border-primary/30'
+                            : 'text-slate-400 hover:text-white border border-transparent'
+                        }`}
+                      >
+                        <FileCode className="h-3.5 w-3.5" />
+                        <span>{file.filename}</span>
+                      </button>
+                    ))}
                   </div>
                   <div className="flex items-center gap-2">
                     <button
@@ -503,8 +528,8 @@ export default function CodeGeneratorPage() {
                 {/* Bottom Bar */}
                 <div className="flex items-center justify-between px-4 py-2 bg-[#070A10] border-t border-white/5 text-[10px] text-slate-500 font-bold select-none">
                   <div className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span>Generated • 2.4s</span>
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                    <span>Generated{generationSeconds !== null ? ` • ${generationSeconds}s` : ''}</span>
                   </div>
                   <span>{activeFile.content.split('\n').length} Lines</span>
                 </div>

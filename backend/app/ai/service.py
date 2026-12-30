@@ -1,6 +1,6 @@
 import logging
 import json
-from typing import Optional
+from typing import List, Optional
 from groq import Groq
 from fastapi import HTTPException, status
 from app.core.config import settings
@@ -853,10 +853,12 @@ class AIService:
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail=f"AI output validation error: {str(val_err)}"
             )
+        except HTTPException:
+            raise
         except Exception as e:
             logger.exception("Error calling Groq model for code generation.")
             raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                status_code=status.HTTP_502_BAD_GATEWAY,
                 detail=f"Error contacting Groq AI during code generation: {str(e)}"
             )
 
@@ -997,10 +999,12 @@ class AIService:
                 content=content
             )
 
+        except HTTPException:
+            raise
         except Exception as e:
             logger.exception("Error calling Groq model for documentation generation.")
             raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                status_code=status.HTTP_502_BAD_GATEWAY,
                 detail=f"Error contacting Groq AI during documentation generation: {str(e)}"
             )
 
@@ -1165,10 +1169,12 @@ class AIService:
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail=f"AI output validation error: {str(val_err)}"
             )
+        except HTTPException:
+            raise
         except Exception as e:
             logger.exception("Error calling Groq model for review generation.")
             raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                status_code=status.HTTP_502_BAD_GATEWAY,
                 detail=f"Error contacting Groq AI during review generation: {str(e)}"
             )
 

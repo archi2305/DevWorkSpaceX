@@ -24,6 +24,7 @@ def get_gemini_service() -> GeminiService:
 )
 async def test_ai_integration(
     request: AITestRequest,
+    current_user: User = Depends(get_current_user),
     service: GeminiService = Depends(get_gemini_service)
 ):
     reply = service.generate(request.prompt)
@@ -37,6 +38,7 @@ async def test_ai_integration(
 )
 async def generate_project_plan_endpoint(
     request: ProjectPlanRequest,
+    current_user: User = Depends(get_current_user),
     service: GeminiService = Depends(get_gemini_service)
 ):
     return service.generate_project_plan(
@@ -55,6 +57,7 @@ async def generate_project_plan_endpoint(
 )
 async def generate_milestone_plan_endpoint(
     request: MilestonePlanRequest,
+    current_user: User = Depends(get_current_user),
     service: GeminiService = Depends(get_gemini_service)
 ):
     return service.generate_milestone_plan(
@@ -71,6 +74,7 @@ async def generate_milestone_plan_endpoint(
 )
 async def generate_database_design_endpoint(
     request: DatabaseDesignRequest,
+    current_user: User = Depends(get_current_user),
     service: GeminiService = Depends(get_gemini_service)
 ):
     return service.generate_database_design(
@@ -87,6 +91,7 @@ async def generate_database_design_endpoint(
 )
 async def generate_api_design_endpoint(
     request: ApiDesignRequest,
+    current_user: User = Depends(get_current_user),
     service: GeminiService = Depends(get_gemini_service)
 ):
     return service.generate_api_design(
@@ -103,6 +108,7 @@ async def generate_api_design_endpoint(
 )
 async def generate_architecture_endpoint(
     request: ArchitectureRequest,
+    current_user: User = Depends(get_current_user),
     service: GeminiService = Depends(get_gemini_service)
 ):
     return service.generate_architecture(
@@ -121,6 +127,7 @@ async def generate_architecture_endpoint(
 )
 async def generate_blueprint_endpoint(
     request: BlueprintRequest,
+    current_user: User = Depends(get_current_user),
     service: GeminiService = Depends(get_gemini_service)
 ):
     return service.generate_blueprint(
@@ -139,6 +146,7 @@ async def generate_blueprint_endpoint(
 )
 async def chat_endpoint(
     request: ChatRequest,
+    current_user: User = Depends(get_current_user),
     service: GeminiService = Depends(get_gemini_service)
 ):
     return service.chat(request.message, request.project_context)
@@ -151,6 +159,7 @@ async def chat_endpoint(
 )
 async def generate_code_endpoint(
     request: CodeGenerationRequest,
+    current_user: User = Depends(get_current_user),
     service: GeminiService = Depends(get_gemini_service)
 ):
     return service.generate_code(request)
@@ -163,6 +172,7 @@ async def generate_code_endpoint(
 )
 async def generate_docs_endpoint(
     request: DocumentationRequest,
+    current_user: User = Depends(get_current_user),
     service: GeminiService = Depends(get_gemini_service)
 ):
     return service.generate_documentation(request)
@@ -175,6 +185,7 @@ async def generate_docs_endpoint(
 )
 async def generate_review_endpoint(
     request: ReviewRequest,
+    current_user: User = Depends(get_current_user),
     service: GeminiService = Depends(get_gemini_service)
 ):
     return service.generate_review(request)
@@ -187,6 +198,7 @@ async def generate_review_endpoint(
 )
 async def generate_project_plan(
     request: ProjectPlannerRequest,
+    current_user: User = Depends(get_current_user),
     service: GeminiService = Depends(get_gemini_service)
 ):
     # Dynamic prompt building based on configurations
@@ -276,6 +288,7 @@ async def generate_project_plan(
 )
 async def copilot_chat_refinement(
     request: CopilotChatRequest,
+    current_user: User = Depends(get_current_user),
     service: GeminiService = Depends(get_gemini_service)
 ):
     system_prompt = (

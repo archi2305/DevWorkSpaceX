@@ -446,6 +446,8 @@ def toggle_project_favorite(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Project not found"
         )
+    if project.owner_id != current_user.id and not any(m.id == current_user.id for m in project.members):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You do not have permission to modify this project")
         
     project.is_favorite = not project.is_favorite
     db.commit()
@@ -469,6 +471,8 @@ def toggle_project_pin(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Project not found"
         )
+    if project.owner_id != current_user.id and not any(m.id == current_user.id for m in project.members):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You do not have permission to modify this project")
         
     project.is_pinned = not project.is_pinned
     db.commit()
@@ -499,6 +503,8 @@ def update_project_progress(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Project not found"
         )
+    if project.owner_id != current_user.id and not any(m.id == current_user.id for m in project.members):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You do not have permission to modify this project")
         
     project.progress = progress
     db.commit()
@@ -554,7 +560,10 @@ def list_project_templates(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    return db.query(Project).filter(Project.is_template == True).all()
+    return db.query(Project).filter(
+        Project.is_template == True,
+        (Project.owner_id == current_user.id) | (Project.members.any(id=current_user.id)) | (Project.visibility == "Public"),
+    ).all()
 
 @router.patch(
     "/{project_id}/template",

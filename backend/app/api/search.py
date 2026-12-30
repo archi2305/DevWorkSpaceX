@@ -41,8 +41,18 @@ def search_workspace(
         (or_(Task.title.ilike(search_term), Task.description.ilike(search_term)))
     ).limit(20).all()
 
-    # 3. Members search: user name or email matching query
+    # 3. Members search: scoped strictly to self + collaborators in user's projects
+    member_ids = {current_user.id}
+    accessible_projects = db.query(Project).filter(
+        (Project.owner_id == current_user.id) | (Project.members.any(id=current_user.id)),
+        Project.is_deleted == False,
+    ).all()
+    for p in accessible_projects:
+        member_ids.add(p.owner_id)
+        for m in p.members:
+            member_ids.add(m.id)
     members = db.query(User).filter(
+        User.id.in_(member_ids),
         or_(User.full_name.ilike(search_term), User.email.ilike(search_term))
     ).limit(10).all()
 

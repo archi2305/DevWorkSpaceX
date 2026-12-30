@@ -20,6 +20,8 @@ import {
 import { aiService, AIMessage, AIConversation, AIGeneratedTask } from '@/services/ai'
 import { taskService } from '@/services/task'
 import { useQueryClient } from '@tanstack/react-query'
+import { MarkdownRenderer } from './MarkdownRenderer'
+import { formatApiError } from '@/lib/error'
 
 export function FloatingAIPanel() {
   const queryClient = useQueryClient()
@@ -168,11 +170,10 @@ export function FloatingAIPanel() {
         setGeneratedTasks((res as any).tasks)
       }
     } catch (err) {
-      console.error('Failed to process AI response', err)
       const errorMsg: AIMessage = {
         id: Math.random().toString(),
         role: 'assistant',
-        content: 'Apologies, I ran into an error processing your request. Please try again.',
+        content: formatApiError(err, 'Unable to reach AI Copilot right now. Please try again.'),
         created_at: new Date().toISOString()
       }
       setMessages((prev) => [...prev, errorMsg])
@@ -309,13 +310,17 @@ export function FloatingAIPanel() {
                   className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
                   <div
-                    className={`max-w-[85%] p-3.5 rounded-2xl space-y-1 ${
+                    className={`max-w-[90%] p-3.5 rounded-2xl space-y-1 overflow-x-auto ${
                       m.role === 'user'
                         ? 'bg-primary text-primary-foreground font-medium rounded-br-none'
-                        : 'bg-white/[0.03] border border-border text-foreground rounded-bl-none'
+                        : 'bg-secondary/70 border border-border text-foreground rounded-bl-none'
                     }`}
                   >
-                    <p className="leading-relaxed whitespace-pre-wrap">{m.content}</p>
+                    {m.role === 'user' ? (
+                      <p className="leading-relaxed whitespace-pre-wrap text-sm">{m.content}</p>
+                    ) : (
+                      <MarkdownRenderer content={m.content} />
+                    )}
                   </div>
                 </div>
               ))}

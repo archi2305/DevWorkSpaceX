@@ -1,8 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 import { MainLayout } from '@/components/layout/main-layout'
+import { formatApiError } from '@/lib/error'
 import {
   Sparkles,
   Download,
@@ -75,11 +75,22 @@ export default function AIArchitectPage() {
   const [blueprintSubTab, setBlueprintSubTab] = useState<'overview' | 'stack' | 'features' | 'database' | 'api' | 'architecture' | 'milestones'>('overview')
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const queryPrompt = params.get('prompt')
+    if (queryPrompt && queryPrompt.trim()) {
+      setPrompt(queryPrompt.trim())
+      setActiveTab('planner')
+      return
+    }
     const saved = localStorage.getItem('devworkspace_active_blueprint')
     if (saved) {
-      setBlueprint(JSON.parse(saved))
-      setStep('ready')
-      setActiveTab('blueprint')
+      try {
+        setBlueprint(JSON.parse(saved))
+        setStep('ready')
+        setActiveTab('blueprint')
+      } catch {
+        localStorage.removeItem('devworkspace_active_blueprint')
+      }
     }
   }, [])
 
@@ -171,8 +182,7 @@ export default function AIArchitectPage() {
       setStep('ready')
       setActiveTab('blueprint')
     } catch (err: any) {
-      console.error(err)
-      setError(err.response?.data?.detail || 'An error occurred during blueprint generation. Please try again.')
+      setError(formatApiError(err, 'An error occurred during blueprint generation. Please try again.'))
       setStep('idle')
     }
   }
@@ -245,7 +255,7 @@ ${res.endpoints.map((e) => `- **${e.method}** \`${e.path}\` : ${e.description}`)
 
   return (
     <MainLayout>
-      <div className="max-w-7xl mx-auto flex gap-6 text-left relative">
+      <div className="max-w-[1800px] w-full mx-auto flex gap-6 text-left relative">
         <div className="flex-1 space-y-6 min-w-0">
           {/* Header Banner */}
           <div className="rounded-2xl border border-border bg-gradient-to-r from-primary/10 via-card/50 to-primary/5 p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-sm">
@@ -335,47 +345,44 @@ ${res.endpoints.map((e) => `- **${e.method}** \`${e.path}\` : ${e.description}`)
 
           <div className="space-y-6">
             {activeTab === 'planner' ? (
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 space-y-6">
-                  {error && (
-                    <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/10 text-xs text-red-400 font-medium">
-                      {error}
-                    </div>
-                  )}
-                  <PlannerForm
-                    prompt={prompt}
-                    setPrompt={setPrompt}
-                    projectType={projectType}
-                    setProjectType={setProjectType}
-                    difficulty={difficulty}
-                    setDifficulty={setDifficulty}
-                    timeline={timeline}
-                    setTimeline={setTimeline}
-                    techStackInput={techStackInput}
-                    setTechStackInput={setTechStackInput}
-                    onSubmit={handleGenerate}
-                    loading={isGenerating}
-                  />
-                </div>
-                <div>
-                  <div className="p-5 rounded-2xl border border-border bg-card space-y-4">
-                    <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">Example Templates</h3>
-                    <div className="space-y-2 text-xs text-muted-foreground font-bold">
-                      {[
-                        'Real-time Chat with file sharing',
-                        'SaaS Billing Payment service engine',
-                        'Airtable clone with custom field filters'
-                      ].map((tmpl, idx) => (
-                        <button
-                          key={idx}
-                          onClick={() => setPrompt(tmpl)}
-                          disabled={isGenerating}
-                          className="w-full p-3 rounded-xl border border-border bg-white/[0.01] hover:bg-white/[0.02] hover:border-primary/20 text-left transition-all cursor-pointer"
-                        >
-                          {tmpl}
-                        </button>
-                      ))}
-                    </div>
+              <div className="space-y-6">
+                {error && (
+                  <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/10 text-sm text-red-400 font-medium">
+                    {error}
+                  </div>
+                )}
+                <PlannerForm
+                  prompt={prompt}
+                  setPrompt={setPrompt}
+                  projectType={projectType}
+                  setProjectType={setProjectType}
+                  difficulty={difficulty}
+                  setDifficulty={setDifficulty}
+                  timeline={timeline}
+                  setTimeline={setTimeline}
+                  techStackInput={techStackInput}
+                  setTechStackInput={setTechStackInput}
+                  onSubmit={handleGenerate}
+                  loading={isGenerating}
+                />
+                <div className="p-5 rounded-2xl border border-border bg-card space-y-3">
+                  <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Example Templates</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm text-foreground font-medium">
+                    {[
+                      'Real-time Chat with file sharing',
+                      'SaaS Billing Payment service engine',
+                      'Airtable clone with custom field filters'
+                    ].map((tmpl, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setPrompt(tmpl)}
+                        disabled={isGenerating}
+                        className="w-full p-3.5 rounded-xl border border-border bg-background/60 hover:bg-secondary hover:border-primary/40 text-left transition-all cursor-pointer"
+                      >
+                        {tmpl}
+                      </button>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -460,8 +467,8 @@ ${res.endpoints.map((e) => `- **${e.method}** \`${e.path}\` : ${e.description}`)
         </div>
 
         {/* Right side companion AI Chat drawer */}
-        <div className="w-80 shrink-0 hidden xl:block">
-          <AIChatPanel />
+        <div className="w-[360px] shrink-0 hidden xl:block">
+          <AIChatPanel blueprint={blueprint} />
         </div>
       </div>
     </MainLayout>

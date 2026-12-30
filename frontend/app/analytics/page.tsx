@@ -23,6 +23,8 @@ import { projectService } from '@/services/project'
 import { workspaceService } from '@/services/workspace'
 import { timeLogService } from '@/services/time-log'
 import { insightsService } from '@/services/insights'
+import { MarkdownRenderer } from '@/components/ai/MarkdownRenderer'
+import { formatApiError } from '@/lib/error'
 
 export default function AnalyticsPage() {
   const [selectedProjectId, setSelectedProjectId] = useState<string>('')
@@ -60,9 +62,16 @@ export default function AnalyticsPage() {
   })
 
   // Load workspace insights
-  const { data: insightsData, isLoading: loadingInsights } = useQuery({
+  const {
+    data: insightsData,
+    isLoading: loadingInsights,
+    isError: insightsError,
+    error: insightsErrObj,
+    refetch: refetchInsights,
+  } = useQuery({
     queryKey: ['workspace-insights'],
-    queryFn: () => insightsService.getWorkspaceInsights()
+    queryFn: () => insightsService.getWorkspaceInsights(),
+    retry: false,
   })
 
   const getPercentage = (value: number, total: number) => {
@@ -108,7 +117,7 @@ export default function AnalyticsPage() {
                 <option value="">All Workspaces</option>
                 {workspaceSettings && (
                   <option value={workspaceSettings.id}>
-                    {workspaceSettings.name || 'Acme Workspace'}
+                    {workspaceSettings.name || 'My Workspace'}
                   </option>
                 )}
               </select>
@@ -153,20 +162,33 @@ export default function AnalyticsPage() {
           </div>
           
           <div className="flex items-center gap-2 mb-3">
-            <Zap className="h-4 w-4 text-[#5BB98C] animate-pulse" />
-            <h2 className="text-xs font-extrabold text-white uppercase tracking-wider">AI Executive Workspace Insights</h2>
-            <span className="text-[9px] bg-[#5BB98C]/15 text-[#5BB98C] px-2 py-0.5 rounded font-bold uppercase ml-auto">Real-time Metrics Scan</span>
+            <Zap className="h-4 w-4 text-primary" />
+            <h2 className="text-xs font-extrabold text-foreground uppercase tracking-wider">AI Executive Workspace Insights</h2>
+            <button
+              type="button"
+              onClick={() => refetchInsights()}
+              disabled={loadingInsights}
+              className="ml-auto text-[11px] font-semibold text-primary hover:underline cursor-pointer disabled:opacity-50"
+            >
+              Refresh Insights
+            </button>
           </div>
 
           {loadingInsights ? (
-            <div className="flex items-center gap-2 text-xs text-[#A7ADB5] py-4">
-              <Loader className="h-4 w-4 text-[#5BB98C] animate-spin" />
+            <div className="flex items-center gap-2 text-sm text-muted-foreground py-4">
+              <Loader className="h-4 w-4 text-primary animate-spin" />
               <span>Scanning project metrics and compiling risk analysis report...</span>
             </div>
-          ) : (
-            <div className="text-xs text-[#A7ADB5] leading-relaxed space-y-4 font-normal whitespace-pre-wrap">
-              {insightsData?.insights}
+          ) : insightsError ? (
+            <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-3.5 text-xs text-red-400">
+              {formatApiError(insightsErrObj, 'Unable to load AI workspace insights right now.')}
             </div>
+          ) : insightsData?.insights ? (
+            <MarkdownRenderer content={insightsData.insights} />
+          ) : (
+            <p className="text-sm text-muted-foreground py-2">
+              No AI insights available yet. Create a project and tasks to generate workspace insights.
+            </p>
           )}
         </div>
 

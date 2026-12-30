@@ -10,7 +10,10 @@ load_dotenv(os.path.join(BASE_DIR, ".env"))
 class Settings(BaseModel):
     PROJECT_NAME: str = os.getenv("PROJECT_NAME", "DevWorkspace X Backend")
     ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
-    DEBUG: bool = os.getenv("DEBUG", "true").lower() == "true"
+    DEBUG: bool = os.getenv(
+        "DEBUG",
+        "false" if os.getenv("ENVIRONMENT", "development").lower() == "production" else "true",
+    ).lower() == "true"
     
     # Database
     DATABASE_URL: str = (
@@ -89,7 +92,7 @@ class Settings(BaseModel):
 
     # Groq Configuration
     GROQ_API_KEY: Optional[str] = os.getenv("GROQ_API_KEY")
-    GROQ_MODEL: str = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+    GROQ_MODEL: str = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
     class Config:
         case_sensitive = True

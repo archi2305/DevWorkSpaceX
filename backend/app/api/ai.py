@@ -122,11 +122,11 @@ def suggest_sprint_plan(
     current_user: User = Depends(get_current_user)
 ):
     """
-    Builds context and uses LLM/fallback to compile a suggested sprint configuration.
+    Builds user-scoped context and calls Groq AI to compile a suggested sprint configuration.
     """
     messages = [
-        {"role": "system", "content": AIService._get_workspace_context(db)},
-        {"role": "user", "content": "Suggest a sprint plan."}
+        {"role": "system", "content": AIService._get_workspace_context(db, current_user.id)},
+        {"role": "user", "content": "Suggest a sprint plan based strictly on my active workspace tasks."}
     ]
     reply = AIService.call_llm(messages)
     return {"reply": reply}
@@ -140,11 +140,11 @@ def find_blockers(
     current_user: User = Depends(get_current_user)
 ):
     """
-    Scans project logs to diagnose bottlenecks.
+    Scans user-scoped project tasks to diagnose bottlenecks via Groq AI.
     """
     messages = [
-        {"role": "system", "content": AIService._get_workspace_context(db)},
-        {"role": "user", "content": "Find blockers."}
+        {"role": "system", "content": AIService._get_workspace_context(db, current_user.id)},
+        {"role": "user", "content": "Identify blockers, overdue items, or high-priority risks in my workspace."}
     ]
     reply = AIService.call_llm(messages)
     return {"reply": reply}
@@ -159,7 +159,7 @@ def summarize_project(
     current_user: User = Depends(get_current_user)
 ):
     """
-    Summarizes a specific project status.
+    Summarizes a specific project status (requires ownership or membership).
     """
     project = db.query(Project).filter(Project.id == project_id).first()
     if not project:
@@ -167,10 +167,15 @@ def summarize_project(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Project not found"
         )
+    if project.owner_id != current_user.id and not any(m.id == current_user.id for m in project.members):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to access this project"
+        )
         
     messages = [
-        {"role": "system", "content": AIService._get_workspace_context(db)},
-        {"role": "user", "content": f"Summarize project: '{project.name}'."}
+        {"role": "system", "content": AIService._get_workspace_context(db, current_user.id)},
+        {"role": "user", "content": f"Summarize project '{project.name}' (ID: {project.id}) concisely."}
     ]
     reply = AIService.call_llm(messages)
     return {"reply": reply}
@@ -185,29 +190,9 @@ def generate_tasks(
     current_user: User = Depends(get_current_user)
 ):
     """
-    Generates a list of suggested tasks based on active workspace needs.
+    Generates actionable task recommendations using Groq AI grounded in the user's real workspace data.
     """
-    # Simple dynamic heuristic generator
-    return [
-        {
-            "title": "Establish E-Commerce Checkout API Tests",
-            "description": "Develop unit and integration tests covering pricing validations.",
-            "priority": "High",
-            "status": "Todo"
-        },
-        {
-            "title": "Configure Stripe Webhook Security Headers",
-            "description": "Enforce cryptographic signature checks on incoming vendor hooks.",
-            "priority": "Medium",
-            "status": "Todo"
-        },
-        {
-            "title": "Refine PDF Lightbox Layout Padding",
-            "description": "Increase inner border gap and center close trigger overlays.",
-            "priority": "Low",
-            "status": "Todo"
-        }
-    ]
+    return AIService.generate_tasks(db, current_user.id)
 
 @router.post(
     "/prompts",
@@ -297,7 +282,7 @@ def generate_workspace_insights(
     )
 
     messages = [
-        {"role": "system", "content": AIService._get_workspace_context(db)},
+        {"role": "system", "content": AIService._get_workspace_context(db, current_user.id)},
         {"role": "user", "content": prompt}
     ]
     reply = AIService.call_llm(messages)

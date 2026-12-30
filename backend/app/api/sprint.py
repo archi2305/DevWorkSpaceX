@@ -28,7 +28,16 @@ DONE_STATUSES = {"done", "completed", "closed"}
 VALID_STATUSES = {"Planned", "Active", "Completed"}
 
 
-def get_sprint_or_404(db: Session, sprint_id: uuid.UUID) -> Sprint:
+def _verify_project_access(db: Session, project_id: uuid.UUID, current_user: User) -> None:
+    from app.models.project import Project
+    project = db.query(Project).filter(Project.id == project_id, Project.is_deleted == False).first()
+    if not project:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found.")
+    if project.owner_id != current_user.id and not any(m.id == current_user.id for m in project.members):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You do not have permission to access this project.")
+
+
+def get_sprint_or_404(db: Session, sprint_id: uuid.UUID, current_user: Optional[User] = None) -> Sprint:
     sprint = (
         db.query(Sprint)
         .options(joinedload(Sprint.tasks).joinedload(Task.assignee), joinedload(Sprint.tasks).joinedload(Task.labels))
@@ -37,6 +46,8 @@ def get_sprint_or_404(db: Session, sprint_id: uuid.UUID) -> Sprint:
     )
     if not sprint:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sprint not found.")
+    if current_user is not None:
+        _verify_project_access(db, sprint.project_id, current_user)
     return sprint
 
 
@@ -177,6 +188,7 @@ def create_sprint(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    _verify_project_access(db, request.project_id, current_user)
     sprint = Sprint(
         project_id=request.project_id,
         name=request.name,
@@ -216,6 +228,7 @@ def list_sprints(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    _verify_project_access(db, project_id, current_user)
     query = db.query(Sprint).options(joinedload(Sprint.tasks)).filter(Sprint.project_id == project_id)
     if status:
         query = query.filter(Sprint.status == status)
@@ -230,7 +243,7 @@ def get_sprint(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    return get_sprint_or_404(db, id)
+    return get_sprint_or_404(db, id, current_user)
 
 
 @router.patch("/{id}", response_model=SprintResponse, summary="Edit sprint metadata")
@@ -240,7 +253,7 @@ def update_sprint(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    sprint = get_sprint_or_404(db, id)
+    sprint = get_sprint_or_404(db, id, current_user)
     update_data = request.model_dump(exclude_unset=True)
 
     if "status" in update_data and update_data["status"] not in VALID_STATUSES:
@@ -272,7 +285,7 @@ def delete_sprint(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    sprint = get_sprint_or_404(db, id)
+    sprint = get_sprint_or_404(db, id, current_user)
     db.query(Task).filter(Task.sprint_id == id).update({Task.sprint_id: None}, synchronize_session=False)
     db.delete(sprint)
     db.commit()
@@ -285,7 +298,7 @@ def start_sprint(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    sprint = get_sprint_or_404(db, id)
+    sprint = get_sprint_or_404(db, id, current_user)
     if sprint.is_archived:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Archived sprints cannot be started.")
     active_exists = get_active_sprint(db, sprint.project_id, exclude_id=sprint.id)

@@ -28,17 +28,14 @@ export interface AIGeneratedTask {
 
 export const aiService = {
   /**
-   * Post prompt message to AI thread.
+   * Post prompt message to persistent PostgreSQL AI thread.
    */
   async chat(prompt: string, conversationId?: string): Promise<AIChatResponse> {
-    const response = await api.post<{ reply: string }>('/api/ai/chat', {
-      message: prompt
+    const response = await api.post<AIChatResponse>('/ai/chat', {
+      prompt,
+      conversation_id: conversationId || undefined,
     })
-    return {
-      conversation_id: conversationId || 'session-chat',
-      title: 'AI Chat',
-      reply: response.data.reply
-    }
+    return response.data
   },
 
   /**
@@ -68,7 +65,7 @@ export const aiService = {
    * Get dynamic sprint suggestion report.
    */
   async getSprintPlan(): Promise<{ reply: string }> {
-    const response = await api.post<{ reply: string }>('/api/ai/chat', { message: 'Suggest Sprint Plan' })
+    const response = await api.get<{ reply: string }>('/ai/sprint-plan')
     return response.data
   },
 
@@ -76,7 +73,7 @@ export const aiService = {
    * Get workspace blockers diagnostic report.
    */
   async getBlockers(): Promise<{ reply: string }> {
-    const response = await api.post<{ reply: string }>('/api/ai/chat', { message: 'Find Blockers' })
+    const response = await api.get<{ reply: string }>('/ai/blockers')
     return response.data
   },
 
@@ -84,7 +81,7 @@ export const aiService = {
    * Get status summary for specific project.
    */
   async getProjectSummary(projectId: string): Promise<{ reply: string }> {
-    const response = await api.post<{ reply: string }>('/api/ai/chat', { message: `Summarize project: ${projectId}` })
+    const response = await api.get<{ reply: string }>(`/ai/project-summary/${projectId}`)
     return response.data
   },
 

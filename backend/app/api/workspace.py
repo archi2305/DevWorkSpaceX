@@ -345,9 +345,22 @@ def export_workspace_data(
     """
     Compiles a comprehensive workspace backup containing project listings, tasks, and document logs.
     """
-    projects = db.query(Project).all()
-    tasks = db.query(Task).all()
-    docs = db.query(Document).all()
+    projects = db.query(Project).filter(
+        (Project.owner_id == current_user.id) | (Project.members.any(id=current_user.id)),
+        Project.is_deleted == False,
+    ).all()
+    project_ids = [p.id for p in projects]
+    if project_ids:
+        tasks = db.query(Task).filter(
+            (Task.project_id.in_(project_ids)) | (Task.assignee_id == current_user.id),
+            Task.is_deleted == False,
+        ).all()
+    else:
+        tasks = db.query(Task).filter(
+            Task.assignee_id == current_user.id,
+            Task.is_deleted == False,
+        ).all()
+    docs = db.query(Document).filter(Document.owner_id == current_user.id).all()
     
     export_payload = {
         "export_metadata": {

@@ -1,17 +1,24 @@
 """
 AI Sprint Planner Service
 
-Clean architecture for AI-powered sprint planning with OpenAI compatibility.
-This service provides intelligent analysis and suggestions for sprint planning.
+Powered by the centralized Groq model configuration (settings.GROQ_MODEL).
+No mock or hardcoded AI fallback responses.
 """
 
-from typing import List, Dict, Any, Optional
-from abc import ABC, abstractmethod
 import json
+import logging
 import uuid
-from datetime import datetime
+from abc import ABC, abstractmethod
+from typing import Dict, List, Optional
 
-# Abstract base class for AI providers (future OpenAI compatibility)
+from fastapi import HTTPException, status
+from groq import Groq
+
+from app.core.config import settings
+
+logger = logging.getLogger(__name__)
+
+
 class AIProvider(ABC):
     @abstractmethod
     async def analyze_backlog(self, tasks: List[Dict]) -> Dict:
@@ -38,197 +45,167 @@ class AIProvider(ABC):
         pass
 
 
-# Mock AI Provider (can be replaced with OpenAI implementation)
-class MockAIProvider(AIProvider):
-    """Mock implementation for development and testing"""
-    
-    async def analyze_backlog(self, tasks: List[Dict]) -> Dict:
-        """Analyze backlog and provide insights"""
-        total_tasks = len(tasks)
-        completed = len([t for t in tasks if t.get('completed', False)])
-        pending = total_tasks - completed
-        
-        # Calculate priority distribution
-        priorities = [t.get('priority', 'Medium') for t in tasks]
-        priority_dist = {
-            'High': priorities.count('High'),
-            'Medium': priorities.count('Medium'),
-            'Low': priorities.count('Low')
-        }
-        
-        # Calculate complexity based on descriptions
-        avg_complexity = sum(len(t.get('description', '')) for t in tasks) / max(total_tasks, 1)
-        
-        return {
-            'total_tasks': total_tasks,
-            'completed_tasks': completed,
-            'pending_tasks': pending,
-            'priority_distribution': priority_dist,
-            'average_complexity': avg_complexity,
-            'completion_rate': (completed / total_tasks * 100) if total_tasks > 0 else 0,
-            'recommendations': [
-                "Focus on high-priority tasks first",
-                "Consider breaking down complex tasks",
-                "Review overdue tasks"
-            ]
-        }
-    
-    async def generate_sprint(self, backlog: List[Dict], capacity: int = 8) -> Dict:
-        """Generate a sprint plan from backlog"""
-        # Sort by priority and complexity
-        prioritized = sorted(
-            backlog,
-            key=lambda x: (
-                0 if x.get('priority') == 'High' else 1 if x.get('priority') == 'Medium' else 2,
-                len(x.get('description', ''))
+class GroqAIProvider(AIProvider):
+    """Real Groq-backed sprint planning provider using centralized GROQ_MODEL."""
+
+    def _call_json(self, system_prompt: str, user_payload: str) -> Dict:
+        if not settings.GROQ_API_KEY:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Groq AI is not configured on this server (missing GROQ_API_KEY).",
             )
-        )
-        
-        # Select tasks based on capacity
-        selected_tasks = prioritized[:capacity]
-        
-        # Calculate total story points
-        total_points = sum(t.get('story_points', 3) for t in selected_tasks)
-        
-        # Generate sprint goal
-        goal = await self.generate_sprint_goal(selected_tasks)
-        
-        return {
-            'sprint_id': str(uuid.uuid4()),
-            'tasks': selected_tasks,
-            'total_story_points': total_points,
-            'capacity': capacity,
-            'sprint_goal': goal,
-            'estimated_duration': 2,  # weeks
-            'risks': await self.identify_risks(selected_tasks)
+        client = Groq(api_key=settings.GROQ_API_KEY)
+        try:
+            response = client.chat.completions.create(
+                model=settings.GROQ_MODEL,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_payload},
+                ],
+                response_format={"type": "json_object"},
+                temperature=0.1,
+            )
+            content = response.choices[0].message.content if response and response.choices else None
+            if not content:
+                raise HTTPException(
+                    status_code=status.HTTP_502_BAD_GATEWAY,
+                    detail="Received empty response from Groq AI provider.",
+                )
+            return json.loads(content)
+        except HTTPException:
+            raise
+        except Exception as exc:
+            logger.exception("Groq sprint planner error for model=%s", settings.GROQ_MODEL)
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=f"Groq AI sprint planning request failed: {exc}",
+            )
+
+    async def analyze_backlog(self, tasks: List[Dict]) -> Dict:
+        total_tasks = len(tasks)
+        completed = len([t for t in tasks if t.get("completed", False)])
+        pending = total_tasks - completed
+        priorities = [str(t.get("priority", "Medium")) for t in tasks]
+        priority_dist = {
+            "High": sum(1 for p in priorities if p.lower() in {"high", "urgent"}),
+            "Medium": sum(1 for p in priorities if p.lower() == "medium"),
+            "Low": sum(1 for p in priorities if p.lower() == "low"),
         }
-    
+        avg_complexity = sum(len(t.get("description", "")) for t in tasks) / max(total_tasks, 1)
+        completion_rate = (completed / total_tasks * 100) if total_tasks > 0 else 0
+
+        recommendations: List[str] = []
+        if tasks:
+            data = self._call_json(
+                'Analyze this backlog and return ONLY JSON: {"recommendations": ["...", "...", "..."]}',
+                json.dumps(tasks[:50]),
+            )
+            recs = data.get("recommendations", [])
+            if isinstance(recs, list):
+                recommendations = [str(r) for r in recs[:5]]
+
+        return {
+            "total_tasks": total_tasks,
+            "completed_tasks": completed,
+            "pending_tasks": pending,
+            "priority_distribution": priority_dist,
+            "average_complexity": avg_complexity,
+            "completion_rate": completion_rate,
+            "recommendations": recommendations,
+        }
+
+    async def generate_sprint(self, backlog: List[Dict], capacity: int = 8) -> Dict:
+        if not backlog:
+            return {
+                "sprint_id": str(uuid.uuid4()),
+                "tasks": [],
+                "total_story_points": 0,
+                "capacity": capacity,
+                "sprint_goal": "Add backlog tasks to this project before generating a sprint plan.",
+                "estimated_duration": 2,
+                "risks": [],
+            }
+
+        data = self._call_json(
+            "You are an agile engineering lead. Select up to the requested capacity of tasks from the backlog for a 2-week sprint. "
+            "Return ONLY JSON matching: "
+            '{"selected_task_ids": ["..."], "sprint_goal": "...", "estimated_duration": 2, "risks": [{"type": "capacity|complexity|dependency", "severity": "low|medium|high", "description": "...", "task_id": null}]}',
+            json.dumps({"capacity": capacity, "backlog": backlog[:60]}),
+        )
+        selected_ids = set(str(i) for i in data.get("selected_task_ids", []))
+        selected_tasks = [t for t in backlog if str(t.get("id")) in selected_ids][:capacity]
+        if not selected_tasks:
+            selected_tasks = backlog[:capacity]
+
+        total_points = sum(int(t.get("story_points") or 0) for t in selected_tasks)
+        return {
+            "sprint_id": str(uuid.uuid4()),
+            "tasks": selected_tasks,
+            "total_story_points": total_points,
+            "capacity": capacity,
+            "sprint_goal": str(data.get("sprint_goal") or ""),
+            "estimated_duration": int(data.get("estimated_duration") or 2),
+            "risks": data.get("risks") if isinstance(data.get("risks"), list) else [],
+        }
+
     async def estimate_story_points(self, task: Dict) -> int:
-        """Estimate story points for a task"""
-        description = task.get('description', '')
-        title = task.get('title', '')
-        
-        # Simple heuristic based on text length and complexity
-        text_length = len(description) + len(title)
-        
-        if text_length < 50:
-            return 1
-        elif text_length < 100:
-            return 2
-        elif text_length < 200:
-            return 3
-        elif text_length < 400:
-            return 5
-        else:
-            return 8
-    
+        data = self._call_json(
+            'Estimate agile story points (1, 2, 3, 5, 8, or 13) for this task. Return ONLY JSON: {"story_points": 3}',
+            json.dumps(task),
+        )
+        pts = int(data.get("story_points", 3))
+        return max(1, min(13, pts))
+
     async def suggest_priority(self, task: Dict, context: Dict) -> str:
-        """Suggest priority for a task based on context"""
-        # Check for urgency indicators
-        title = task.get('title', '').lower()
-        description = task.get('description', '').lower()
-        
-        urgency_keywords = ['urgent', 'critical', 'asap', 'emergency', 'blocker']
-        high_priority_keywords = ['important', 'priority', 'key', 'main']
-        
-        if any(keyword in title or keyword in description for keyword in urgency_keywords):
-            return 'High'
-        elif any(keyword in title or keyword in description for keyword in high_priority_keywords):
-            return 'Medium'
-        else:
-            return 'Low'
-    
+        data = self._call_json(
+            'Suggest priority (Low, Medium, High, or Urgent). Return ONLY JSON: {"priority": "Medium"}',
+            json.dumps({"task": task, "context": context}),
+        )
+        prio = str(data.get("priority", "Medium")).capitalize()
+        return prio if prio in {"Low", "Medium", "High", "Urgent"} else "Medium"
+
     async def identify_risks(self, tasks: List[Dict]) -> List[Dict]:
-        """Identify potential risks in the sprint"""
-        risks = []
-        
-        # Check for task complexity risks
-        for task in tasks:
-            if len(task.get('description', '')) > 500:
-                risks.append({
-                    'type': 'complexity',
-                    'severity': 'medium',
-                    'description': f"Task '{task.get('title')}' has high complexity",
-                    'task_id': task.get('id')
-                })
-        
-        # Check for dependency risks
-        high_priority_count = sum(1 for t in tasks if t.get('priority') == 'High')
-        if high_priority_count > len(tasks) * 0.5:
-            risks.append({
-                'type': 'capacity',
-                'severity': 'high',
-                'description': 'Too many high-priority tasks may impact sprint completion',
-                'task_id': None
-            })
-        
-        # Check for story point risks
-        total_points = sum(t.get('story_points', 3) for t in tasks)
-        if total_points > 40:  # Typical sprint capacity
-            risks.append({
-                'type': 'capacity',
-                'severity': 'high',
-                'description': f'Total story points ({total_points}) exceed typical sprint capacity',
-                'task_id': None
-            })
-        
-        return risks
-    
-    async def generate_sprint_goal(self, tasks: List[Dict]) -> str:
-        """Generate a sprint goal based on selected tasks"""
         if not tasks:
-            return "Complete pending tasks and improve overall project progress"
-        
-        # Analyze task themes
-        task_titles = [t.get('title', '') for t in tasks]
-        common_words = []
-        
-        for title in task_titles:
-            words = title.lower().split()
-            common_words.extend(words)
-        
-        # Find most common themes
-        from collections import Counter
-        word_counts = Counter(common_words)
-        top_themes = [word for word, count in word_counts.most_common(3) if len(word) > 3]
-        
-        if top_themes:
-            themes = ', '.join(top_themes)
-            return f"Deliver key features focusing on {themes} to improve product capabilities"
-        else:
-            return "Complete prioritized backlog items to drive project forward"
+            return []
+        data = self._call_json(
+            'Identify concrete sprint risks. Return ONLY JSON: {"risks": [{"type": "capacity|complexity|dependency", "severity": "low|medium|high", "description": "...", "task_id": null}]}',
+            json.dumps(tasks[:50]),
+        )
+        return data.get("risks") if isinstance(data.get("risks"), list) else []
+
+    async def generate_sprint_goal(self, tasks: List[Dict]) -> str:
+        if not tasks:
+            return "Add tasks to define a sprint goal."
+        data = self._call_json(
+            'Write one concise, outcome-focused sprint goal sentence. Return ONLY JSON: {"sprint_goal": "..."}',
+            json.dumps(tasks[:40]),
+        )
+        return str(data.get("sprint_goal") or "")
 
 
 class AISprintPlannerService:
-    """Main service for AI-powered sprint planning"""
-    
+    """Main service for AI-powered sprint planning."""
+
     def __init__(self, ai_provider: Optional[AIProvider] = None):
-        self.ai_provider = ai_provider or MockAIProvider()
-    
+        self.ai_provider = ai_provider or GroqAIProvider()
+
     async def analyze_backlog(self, tasks: List[Dict]) -> Dict:
-        """Analyze the current backlog"""
         return await self.ai_provider.analyze_backlog(tasks)
-    
+
     async def generate_sprint(self, backlog: List[Dict], capacity: int = 8) -> Dict:
-        """Generate a complete sprint plan"""
         return await self.ai_provider.generate_sprint(backlog, capacity)
-    
+
     async def estimate_story_points(self, task: Dict) -> int:
-        """Get AI-estimated story points for a task"""
         return await self.ai_provider.estimate_story_points(task)
-    
+
     async def suggest_priority(self, task: Dict, context: Dict) -> str:
-        """Get AI-suggested priority for a task"""
         return await self.ai_provider.suggest_priority(task, context)
-    
+
     async def identify_risks(self, tasks: List[Dict]) -> List[Dict]:
-        """Identify potential risks in the sprint"""
         return await self.ai_provider.identify_risks(tasks)
-    
+
     async def generate_sprint_goal(self, tasks: List[Dict]) -> str:
-        """Generate an AI-powered sprint goal"""
         return await self.ai_provider.generate_sprint_goal(tasks)
 
 
-# Singleton instance
 ai_sprint_planner = AISprintPlannerService()

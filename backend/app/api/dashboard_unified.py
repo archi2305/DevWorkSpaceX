@@ -1,154 +1,97 @@
-import uuid
-from datetime import datetime
-from fastapi import APIRouter, Depends, status, HTTPException
-from sqlalchemy.orm import Session
-from sqlalchemy import func
 from typing import List
-from app.dependencies.db import get_db
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import func, or_
+from sqlalchemy.orm import Session
+
 from app.dependencies.auth import get_current_user
-from app.models.user import User
-from app.models.project import Project
-from app.models.task import Task
+from app.dependencies.db import get_db
 from app.models.activity import ActivityLog
 from app.models.notification import Notification
+from app.models.project import Project
 from app.models.sprint import Sprint
 from app.models.suggestion import AISuggestion
-from app.models.workspace_member import WorkspaceMember
+from app.models.task import Task
+from app.models.user import User
 from app.schemas.dashboard_unified import (
-    DashboardUnifiedResponse, 
-    ActivityLogResponse, 
-    NotificationResponse, 
-    SprintResponse, 
     AISuggestionResponse,
-    WorkspaceMemberResponse
+    DashboardUnifiedResponse,
+    SprintResponse,
+    WorkspaceMemberResponse,
 )
 
 router = APIRouter(tags=["Unified Dashboard"])
 
-def seed_default_data_if_needed(db: Session, current_user: User):
-    """
-    Auto-seeds only user-scoped supporting records that are not project/task data.
-    """
-    # 1. Seed Welcome Notifications if empty
-    notifs = db.query(Notification).filter(Notification.user_id == current_user.id).all()
-    if not notifs:
-        welcome_notifs = [
-            Notification(
-                user_id=current_user.id,
-                title="Welcome to DevWorkspace X",
-                message="Your workspace onboarding is complete. Explore project management tools now.",
-                is_read=False
-            ),
-            Notification(
-                user_id=current_user.id,
-                title="Alembic Migrations Applied",
-                message="Successfully registered project and task schemas.",
-                is_read=False
-            ),
-            Notification(
-                user_id=current_user.id,
-                title="AI Engine Active",
-                message="AISuggestions is online and scanning code packages.",
-                is_read=True
-            )
-        ]
-        db.add_all(welcome_notifs)
-        db.commit()
-
-    # 2. Seed initial Activity Logs if empty
-    activities = db.query(ActivityLog).filter(ActivityLog.user_id == current_user.id).all()
-    if not activities:
-        initial_logs = [
-            ActivityLog(
-                user_id=current_user.id,
-                action="Project initialized",
-                details="Authentication and project tables initialized successfully.",
-                target_type="System",
-                target_name="DevWorkspace X"
-            ),
-            ActivityLog(
-                user_id=current_user.id,
-                action="Pushed changes to main branch",
-                details="Refactored workspace top-navigation and headers layout.",
-                target_type="Code",
-                target_name="Repository"
-            ),
-            ActivityLog(
-                user_id=current_user.id,
-                action="Completed task",
-                details="Marked 'Configure CORS headers' as done.",
-                target_type="Task",
-                target_name="Configure CORS"
-            )
-        ]
-        db.add_all(initial_logs)
-        db.commit()
-
-    # 3. Seed AI Suggestions if empty
-    suggestions = db.query(AISuggestion).filter(AISuggestion.user_id == current_user.id).all()
-    if not suggestions:
-        initial_suggestions = [
-            AISuggestion(
-                user_id=current_user.id,
-                priority="high",
-                title="Optimize Database Queries",
-                description="Your recent queries could benefit from indexing. I found 3 slow queries.",
-                action="Review",
-                icon="⚡"
-            ),
-            AISuggestion(
-                user_id=current_user.id,
-                priority="medium",
-                title="Update Dependencies",
-                description="New versions available for 5 packages. Security updates included.",
-                action="Update",
-                icon="📦"
-            )
-        ]
-        db.add_all(initial_suggestions)
-        db.commit()
 
 @router.get("/dashboard", response_model=DashboardUnifiedResponse)
 def get_unified_dashboard(
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """
-    Fetch the complete, aggregated dashboard statistics payload in a single HTTP request.
+    Fetch the complete, aggregated dashboard payload strictly scoped to the authenticated user.
+    No mock or auto-seeded fake notifications, activities, or suggestions are injected.
     """
-    # Seed default stats to avoid layout blanks
-    seed_default_data_if_needed(db, current_user)
-
-    # 1. Projects (limit 10, unarchived only)
-    projects = db.query(Project).filter(
-        ((Project.owner_id == current_user.id) |
-        (Project.members.any(id=current_user.id))) &
-        (Project.is_archived == False)
-    ).all()
-
-    # 2. Upcoming tasks (limit 10)
-    tasks = db.query(Task).filter(
-        (Task.assignee_id == current_user.id) &
-        (Task.completed == False)
-    ).order_by(Task.created_at.desc()).limit(10).all()
-
-    # 3. Activity Timeline (limit 5)
-    activities = db.query(ActivityLog).filter(
-        ActivityLog.user_id == current_user.id
-    ).order_by(ActivityLog.created_at.desc()).limit(5).all()
-
-    # 4. Unread Notifications
-    notifications = db.query(Notification).filter(
-        Notification.user_id == current_user.id
-    ).order_by(Notification.created_at.desc()).all()
-
-    # 5. AI Suggestions
-    ai_suggestions = db.query(AISuggestion).filter(
-        AISuggestion.user_id == current_user.id
-    ).order_by(AISuggestion.created_at.desc()).all()
-
-    # 6. Sprint Info
+    # 1. Projects (unarchived and non-deleted)
+    projects = (
+        db.query(Project)
+        .filter(
+            or_(
+                Project.owner_id == current_user.id,
+                Project.members.any(id=current_user.id),
+            ),
+            Project.is_archived == False,
+            Project.is_deleted == False,
+        )
+        .order_by(Project.updated_at.desc())
+        .all()
+    )
     project_ids = [project.id for project in projects]
+
+    # 2. Upcoming tasks (incomplete, non-deleted, non-archived, belonging to user or their projects)
+    task_scope = (
+        or_(Task.assignee_id == current_user.id, Task.project_id.in_(project_ids))
+        if project_ids
+        else (Task.assignee_id == current_user.id)
+    )
+    tasks = (
+        db.query(Task)
+        .filter(
+            task_scope,
+            Task.completed == False,
+            Task.is_deleted == False,
+            Task.is_archived == False,
+        )
+        .order_by(Task.created_at.desc())
+        .limit(10)
+        .all()
+    )
+
+    # 3. Activity Timeline (real logs for current user only)
+    activities = (
+        db.query(ActivityLog)
+        .filter(ActivityLog.user_id == current_user.id)
+        .order_by(ActivityLog.created_at.desc())
+        .limit(8)
+        .all()
+    )
+
+    # 4. Notifications (real notifications for current user only)
+    notifications = (
+        db.query(Notification)
+        .filter(Notification.user_id == current_user.id)
+        .order_by(Notification.created_at.desc())
+        .all()
+    )
+
+    # 5. AI Suggestions (real persisted suggestions for current user only)
+    ai_suggestions = (
+        db.query(AISuggestion)
+        .filter(AISuggestion.user_id == current_user.id)
+        .order_by(AISuggestion.created_at.desc())
+        .all()
+    )
+
+    # 6. Active Sprint Info
     sprint_obj = None
     if project_ids:
         sprint_obj = (
@@ -164,8 +107,16 @@ def get_unified_dashboard(
 
     sprint = None
     if sprint_obj:
-        sprint_tasks = db.query(Task).filter(Task.sprint_id == sprint_obj.id, Task.is_deleted == False).all()
-        done_tasks = [task for task in sprint_tasks if task.completed or task.status.lower() in {"done", "completed", "closed"}]
+        sprint_tasks = (
+            db.query(Task)
+            .filter(Task.sprint_id == sprint_obj.id, Task.is_deleted == False)
+            .all()
+        )
+        done_tasks = [
+            task
+            for task in sprint_tasks
+            if task.completed or task.status.lower() in {"done", "completed", "closed"}
+        ]
         total_story_points = sum(task.story_points or 0 for task in sprint_tasks)
         completed_story_points = sum(task.story_points or 0 for task in done_tasks)
         remaining_story_points = max(total_story_points - completed_story_points, 0)
@@ -194,7 +145,13 @@ def get_unified_dashboard(
             )
             velocity_values.append(int(points))
         velocity = round(sum(velocity_values) / len(velocity_values)) if velocity_values else 0
-        progress = int((completed_story_points / total_story_points) * 100) if total_story_points else 0
+        if total_story_points > 0:
+            progress = int((completed_story_points / total_story_points) * 100)
+        elif sprint_tasks:
+            progress = int((len(done_tasks) / len(sprint_tasks)) * 100)
+        else:
+            progress = 0
+
         sprint = {
             "id": sprint_obj.id,
             "project_id": sprint_obj.project_id,
@@ -210,35 +167,52 @@ def get_unified_dashboard(
             "remaining_story_points": remaining_story_points,
             "velocity": velocity,
             "progress_percentage": progress,
-            "created_at": sprint_obj.created_at
+            "created_at": sprint_obj.created_at,
         }
 
-    # 7. Team online statuses
-    workspace_members = db.query(WorkspaceMember).all()
-    if not workspace_members:
-        owner_member = WorkspaceMember(user_id=current_user.id, role="Owner")
-        db.add(owner_member)
-        db.commit()
-        workspace_members = [owner_member]
+    # 7. Team members scoped strictly to current user + collaborators in shared projects
+    member_map = {current_user.id: current_user}
+    for proj in projects:
+        if proj.owner_id not in member_map:
+            owner = db.query(User).filter(User.id == proj.owner_id).first()
+            if owner:
+                member_map[owner.id] = owner
+        for m in proj.members:
+            member_map[m.id] = m
 
     team_members = []
-    for wm in workspace_members:
-        u = wm.user
+    for u in member_map.values():
         initials = "".join([n[0] for n in u.full_name.split() if n]).upper()[:2]
         team_members.append(
             WorkspaceMemberResponse(
                 initials=initials or "U",
                 name=u.full_name,
-                is_online=True if u.id == current_user.id else False
+                is_online=(u.id == current_user.id),
             )
         )
 
-    # 8. Core Metrics
+    # 8. Core Metrics (real DB counts scoped to user)
     active_projects = sum(1 for p in projects if p.progress < 100)
-    completed_tasks = db.query(Task).filter((Task.assignee_id == current_user.id) & (Task.completed == True)).count()
-    pending_tasks = db.query(Task).filter((Task.assignee_id == current_user.id) & (Task.completed == False)).count()
-    registered_users = db.query(User).count()
-    
+    completed_tasks = (
+        db.query(Task)
+        .filter(
+            task_scope,
+            Task.completed == True,
+            Task.is_deleted == False,
+            Task.is_archived == False,
+        )
+        .count()
+    )
+    pending_tasks = (
+        db.query(Task)
+        .filter(
+            task_scope,
+            Task.completed == False,
+            Task.is_deleted == False,
+            Task.is_archived == False,
+        )
+        .count()
+    )
     total_tasks_count = completed_tasks + pending_tasks
     completion_rate = int((completed_tasks / total_tasks_count) * 100) if total_tasks_count > 0 else 0
 
@@ -246,52 +220,57 @@ def get_unified_dashboard(
         "active_projects": active_projects,
         "completed_tasks": completed_tasks,
         "pending_tasks": pending_tasks,
-        "registered_users": registered_users,
+        "registered_users": len(team_members),
         "workspace_completion": completion_rate,
-        "completion_rate": completion_rate
+        "completion_rate": completion_rate,
     }
 
     return {
         "user": current_user,
         "metrics": metrics,
-        "recentProjects": projects,
+        "recentProjects": projects[:8],
         "recentTasks": tasks,
         "recentActivities": activities,
         "workspaceHealth": metrics,
         "notifications": notifications,
         "sprint": sprint,
         "aiSuggestions": ai_suggestions,
-        "teamMembers": team_members
+        "teamMembers": team_members,
     }
-
 
 
 @router.get("/ai/suggestions", response_model=List[AISuggestionResponse])
 def get_ai_suggestions(
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
-    """
-    Fetch AI optimization tips.
-    """
-    return db.query(AISuggestion).filter(
-        AISuggestion.user_id == current_user.id
-    ).all()
+    """Fetch real persisted AI suggestions for the authenticated user."""
+    return (
+        db.query(AISuggestion)
+        .filter(AISuggestion.user_id == current_user.id)
+        .order_by(AISuggestion.created_at.desc())
+        .all()
+    )
+
 
 @router.get("/dashboard/sprint", response_model=SprintResponse)
 def get_active_sprint(
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
-    """
-    Fetch active milestone stats.
-    """
+    """Fetch active sprint stats for the authenticated user."""
     project_ids = [
         project.id
-        for project in db.query(Project).filter(
-            ((Project.owner_id == current_user.id) | (Project.members.any(id=current_user.id))) &
-            (Project.is_archived == False)
-        ).all()
+        for project in db.query(Project)
+        .filter(
+            or_(
+                Project.owner_id == current_user.id,
+                Project.members.any(id=current_user.id),
+            ),
+            Project.is_archived == False,
+            Project.is_deleted == False,
+        )
+        .all()
     ]
     sprint_obj = None
     if project_ids:
@@ -307,9 +286,17 @@ def get_active_sprint(
         )
     if not sprint_obj:
         raise HTTPException(status_code=404, detail="Active sprint not found")
-    
-    sprint_tasks = db.query(Task).filter(Task.sprint_id == sprint_obj.id, Task.is_deleted == False).all()
-    done_tasks = [task for task in sprint_tasks if task.completed or task.status.lower() in {"done", "completed", "closed"}]
+
+    sprint_tasks = (
+        db.query(Task)
+        .filter(Task.sprint_id == sprint_obj.id, Task.is_deleted == False)
+        .all()
+    )
+    done_tasks = [
+        task
+        for task in sprint_tasks
+        if task.completed or task.status.lower() in {"done", "completed", "closed"}
+    ]
     total_story_points = sum(task.story_points or 0 for task in sprint_tasks)
     completed_story_points = sum(task.story_points or 0 for task in done_tasks)
     remaining_story_points = max(total_story_points - completed_story_points, 0)
@@ -329,5 +316,5 @@ def get_active_sprint(
         "remaining_story_points": remaining_story_points,
         "velocity": 0,
         "progress_percentage": progress,
-        "created_at": sprint_obj.created_at
+        "created_at": sprint_obj.created_at,
     }

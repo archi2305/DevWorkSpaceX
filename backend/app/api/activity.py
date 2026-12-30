@@ -31,10 +31,8 @@ def get_activity_timeline(
     """
     Returns workspace activity logs with filters, support for infinite scrolling, and author metadata.
     """
-    query = db.query(ActivityLog)
+    query = db.query(ActivityLog).filter(ActivityLog.user_id == current_user.id)
     
-    if user_id:
-        query = query.filter(ActivityLog.user_id == user_id)
     if target_type:
         query = query.filter(ActivityLog.target_type == target_type)
         
@@ -62,7 +60,7 @@ def get_audit_logs(
     Returns audit logs with comprehensive filtering options for the audit dashboard.
     Supports date range, user, category, event type, and target type filtering.
     """
-    query = db.query(ActivityLog)
+    query = db.query(ActivityLog).filter(ActivityLog.user_id == current_user.id)
     
     # Date range filtering
     if start_date:
@@ -79,9 +77,9 @@ def get_audit_logs(
         except ValueError:
             pass
     
-    # User filtering
-    if user_id:
-        query = query.filter(ActivityLog.user_id == user_id)
+    # Date range filtering (keep user_id scope)
+    if user_id and user_id != current_user.id:
+        return []
     
     # Category filtering
     if category:
@@ -114,7 +112,7 @@ def get_audit_stats(
     """
     Returns statistics for audit dashboard including counts by category and event type.
     """
-    query = db.query(ActivityLog)
+    query = db.query(ActivityLog).filter(ActivityLog.user_id == current_user.id)
     
     if start_date:
         try:
