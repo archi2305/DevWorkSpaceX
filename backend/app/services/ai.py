@@ -10,9 +10,12 @@ from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.models.ai import AIConversation, AIMessage
+from app.models.activity import ActivityLog
+from app.models.ai import AIConversation, AIMessage, Blueprint
 from app.models.document import Document
+from app.models.milestone import Milestone
 from app.models.project import Project
+from app.models.sprint import Sprint
 from app.models.task import Task
 from app.models.user import User
 
@@ -21,9 +24,11 @@ logger = logging.getLogger(__name__)
 SYSTEM_INSTRUCTIONS = (
     "You are DevWorkspace X AI, an expert software architect and engineering copilot integrated into a project management workspace. "
     "Help users manage projects and tasks, plan sprints, identify blockers, review architecture, and write documentation. "
-    "Ground all workspace answers strictly in the provided workspace context snapshot for the authenticated user. "
-    "If the workspace has no projects or tasks yet, clearly say so and suggest concrete next steps without inventing fake project names or metrics. "
-    "Format responses cleanly using concise Markdown."
+    "Ground ALL workspace answers strictly in the provided workspace context snapshot for the authenticated user (projects, tasks, sprints including Planned/Active/Completed, milestones, blueprints, documents, members, and recent activity). "
+    "Cite exact names, statuses, counts, and story points from the snapshot. "
+    "Never invent fake project names, sprints, metrics, slow queries, or outdated packages. "
+    "If a category has no records yet, explicitly state that none exist and suggest a concrete next step. "
+    "Format responses cleanly using concise Markdown (headings, lists, tables, and fenced code blocks when helpful)."
 )
 
 
@@ -47,7 +52,10 @@ class AIService:
     @staticmethod
     def _get_workspace_context(db: Session, user_id: Optional[uuid.UUID] = None) -> str:
         """
-        Gathers PostgreSQL workspace contents scoped strictly to the authenticated user.
+        Gathers authorized PostgreSQL workspace records strictly scoped to the authenticated user.
+        Includes projects, tasks, sprints (Planned/Active/Completed), milestones, blueprints,
+        documentation, team members, and recent activity logs.
+        Note: This is deterministic SQL context injection, NOT vector-embedding RAG.
         """
         if user_id is None:
             return "Workspace Context Snapshot: No authenticated user scope provided."
@@ -62,10 +70,11 @@ class AIService:
                 Project.is_deleted == False,
             )
             .order_by(Project.updated_at.desc())
-            .limit(50)
+            .limit(40)
             .all()
         )
         project_ids = [p.id for p in projects]
+        project_name_by_id = {p.id: p.name for p in projects}
 
         if project_ids:
             tasks = (
@@ -78,7 +87,21 @@ class AIService:
                     Task.is_deleted == False,
                 )
                 .order_by(Task.updated_at.desc())
-                .limit(100)
+                .limit(80)
+                .all()
+            )
+            sprints = (
+                db.query(Sprint)
+                .filter(Sprint.project_id.in_(project_ids))
+                .order_by(Sprint.updated_at.desc())
+                .limit(30)
+                .all()
+            )
+            milestones = (
+                db.query(Milestone)
+                .filter(Milestone.project_id.in_(project_ids))
+                .order_by(Milestone.due_date.asc().nulls_last(), Milestone.created_at.desc())
+                .limit(25)
                 .all()
             )
         else:
@@ -89,9 +112,19 @@ class AIService:
                     Task.is_deleted == False,
                 )
                 .order_by(Task.updated_at.desc())
-                .limit(100)
+                .limit(80)
                 .all()
             )
+            sprints = []
+            milestones = []
+
+        blueprints = (
+            db.query(Blueprint)
+            .filter(Blueprint.user_id == user_id, Blueprint.is_archived == False)
+            .order_by(Blueprint.updated_at.desc())
+            .limit(15)
+            .all()
+        )
 
         member_ids = {user_id}
         for p in projects:
@@ -104,19 +137,84 @@ class AIService:
             db.query(Document)
             .filter(Document.owner_id == user_id)
             .order_by(Document.updated_at.desc())
-            .limit(30)
+            .limit(20)
             .all()
         )
 
+        recent_logs = (
+            db.query(ActivityLog)
+            .filter(ActivityLog.user_id == user_id)
+            .order_by(ActivityLog.created_at.desc())
+            .limit(15)
+            .all()
+        )
+
+        # Aggregate sprint stats from fetched tasks
+        tasks_by_sprint: Dict[uuid.UUID, List[Task]] = {}
+        tasks_by_milestone: Dict[uuid.UUID, List[Task]] = {}
+        for t in tasks:
+            if t.sprint_id:
+                tasks_by_sprint.setdefault(t.sprint_id, []).append(t)
+            if t.milestone_id:
+                tasks_by_milestone.setdefault(t.milestone_id, []).append(t)
+
+        done_statuses = {"done", "completed", "closed"}
+        completed_tasks_total = sum(
+            1 for t in tasks if t.completed or (t.status or "").lower() in done_statuses
+        )
+        completed_sprints_count = sum(1 for s in sprints if s.status == "Completed")
+        active_sprints_count = sum(1 for s in sprints if s.status == "Active" and not s.is_archived)
+        planned_sprints_count = sum(1 for s in sprints if s.status == "Planned" and not s.is_archived)
+
         context_lines = [
-            f"Workspace Context Snapshot (Timestamp: {datetime.now(timezone.utc).isoformat()}):",
+            f"Workspace Context Snapshot (UTC: {datetime.now(timezone.utc).isoformat()}):",
+            "Summary Totals: "
+            f"{len(projects)} projects, {len(tasks)} tasks ({completed_tasks_total} completed, {len(tasks) - completed_tasks_total} open), "
+            f"{len(sprints)} sprints ({active_sprints_count} Active, {planned_sprints_count} Planned, {completed_sprints_count} Completed), "
+            f"{len(milestones)} milestones, {len(blueprints)} blueprints, {len(docs)} documents, {len(members)} team members.",
             f"\n--- Projects ({len(projects)}) ---",
         ]
         if projects:
             for p in projects:
                 due_str = p.due_date.strftime("%Y-%m-%d") if p.due_date else "None"
+                archived_tag = " [Archived]" if p.is_archived else ""
                 context_lines.append(
-                    f"- Project ID: {p.id} | Name: '{p.name}' | Status: {p.status} | Progress: {p.progress}% | Priority: {p.priority} | Due: {due_str}"
+                    f"- '{p.name}'{archived_tag} | Status: {p.status} | Progress: {p.progress}% | Priority: {p.priority} | Due: {due_str}"
+                )
+        else:
+            context_lines.append("- None yet.")
+
+        context_lines.append(f"\n--- Sprints ({len(sprints)}) ---")
+        if sprints:
+            for s in sprints:
+                sp_tasks = tasks_by_sprint.get(s.id, [])
+                sp_done = sum(1 for t in sp_tasks if t.completed or (t.status or "").lower() in done_statuses)
+                sp_pts = sum(t.story_points or 0 for t in sp_tasks)
+                sp_done_pts = sum(
+                    t.story_points or 0
+                    for t in sp_tasks
+                    if t.completed or (t.status or "").lower() in done_statuses
+                )
+                proj_name = project_name_by_id.get(s.project_id, "Unknown")
+                start_str = s.start_date.strftime("%Y-%m-%d") if s.start_date else "Unscheduled"
+                end_str = s.end_date.strftime("%Y-%m-%d") if s.end_date else "Unscheduled"
+                arch_tag = " [Archived]" if s.is_archived else ""
+                context_lines.append(
+                    f"- '{s.name}'{arch_tag} (Project: {proj_name}) | Status: {s.status} | Tasks: {sp_done}/{len(sp_tasks)} done | "
+                    f"Story Points: {sp_done_pts}/{sp_pts} | Goal: {s.goal or 'None'} | Window: {start_str} to {end_str}"
+                )
+        else:
+            context_lines.append("- None yet.")
+
+        context_lines.append(f"\n--- Milestones ({len(milestones)}) ---")
+        if milestones:
+            for ms in milestones:
+                ms_tasks = tasks_by_milestone.get(ms.id, [])
+                ms_done = sum(1 for t in ms_tasks if t.completed or (t.status or "").lower() in done_statuses)
+                proj_name = project_name_by_id.get(ms.project_id, "Unknown")
+                due_str = ms.due_date.strftime("%Y-%m-%d") if ms.due_date else "No deadline"
+                context_lines.append(
+                    f"- '{ms.title}' (Project: {proj_name}) | Status: {ms.status} | Tasks: {ms_done}/{len(ms_tasks)} done | Due: {due_str}"
                 )
         else:
             context_lines.append("- None yet.")
@@ -125,20 +223,41 @@ class AIService:
         if tasks:
             for t in tasks:
                 status_desc = "Done" if t.completed else t.status
+                proj_name = project_name_by_id.get(t.project_id, "Unassigned") if t.project_id else "Unassigned"
                 context_lines.append(
-                    f"- Task ID: {t.id} | Title: '{t.title}' | Status: {status_desc} | Priority: {t.priority} | Story Points: {t.story_points or 0} | Due: {t.due_date or 'None'} | ProjectID: {t.project_id}"
+                    f"- '{t.title}' (Project: {proj_name}) | Status: {status_desc} | Priority: {t.priority} | Pts: {t.story_points or 0} | Due: {t.due_date or 'None'}"
                 )
+        else:
+            context_lines.append("- None yet.")
+
+        context_lines.append(f"\n--- Saved Blueprints ({len(blueprints)}) ---")
+        if blueprints:
+            for bp in blueprints:
+                ts = bp.tech_stack if isinstance(bp.tech_stack, dict) else {}
+                stack_str = ", ".join(str(v) for v in ts.values() if v) or "Not specified"
+                code_count = len(bp.generated_code) if isinstance(bp.generated_code, list) else 0
+                context_lines.append(
+                    f"- '{bp.title}' | Status: {bp.status} | Stack: {stack_str} | Generated Files: {code_count}"
+                )
+        else:
+            context_lines.append("- None yet.")
+
+        context_lines.append(f"\n--- Documentation Pages ({len(docs)}) ---")
+        if docs:
+            for d in docs:
+                context_lines.append(f"- '{d.title}' | Version: {d.version}")
         else:
             context_lines.append("- None yet.")
 
         context_lines.append(f"\n--- Workspace Members ({len(members)}) ---")
         for m in members:
-            context_lines.append(f"- User ID: {m.id} | Name: {m.full_name} | Email: {m.email}")
+            context_lines.append(f"- {m.full_name} ({m.email})")
 
-        context_lines.append(f"\n--- Documentation Pages ({len(docs)}) ---")
-        if docs:
-            for d in docs:
-                context_lines.append(f"- Document ID: {d.id} | Title: '{d.title}' | Version: {d.version}")
+        context_lines.append(f"\n--- Recent Activity ({len(recent_logs)}) ---")
+        if recent_logs:
+            for log in recent_logs:
+                ts_str = log.created_at.strftime("%Y-%m-%d %H:%M") if log.created_at else ""
+                context_lines.append(f"- [{ts_str}] {log.action}: {log.details}")
         else:
             context_lines.append("- None yet.")
 

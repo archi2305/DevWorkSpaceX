@@ -243,6 +243,8 @@ def create_project(
     # Log project creation activity
     db_log = ActivityLog(
         user_id=current_user.id,
+        category="project",
+        event_type="create",
         action="Project Created",
         details=f"Project '{db_project.name}' was created",
         target_type="Project",
@@ -338,6 +340,8 @@ def update_project(
     # Log project update activity
     db_log = ActivityLog(
         user_id=current_user.id,
+        category="project",
+        event_type="update",
         action="Project Updated",
         details=f"Project '{project.name}' details were updated",
         target_type="Project",
@@ -378,6 +382,8 @@ def archive_project(
     # Log archiving activity
     db_log = ActivityLog(
         user_id=current_user.id,
+        category="project",
+        event_type="archive",
         action="Project Archived",
         details=f"Project '{project.name}' was archived",
         target_type="Project",
@@ -418,6 +424,8 @@ def restore_project(
     # Log restore activity
     db_log = ActivityLog(
         user_id=current_user.id,
+        category="project",
+        event_type="restore",
         action="Project Restored",
         details=f"Project '{project.name}' was restored",
         target_type="Project",
@@ -695,6 +703,8 @@ def duplicate_project(
 
     db_log = ActivityLog(
         user_id=current_user.id,
+        category="project",
+        event_type="create",
         action="Project Duplicated",
         details=f"Duplicated project '{source_project.name}' as '{dup_project.name}'",
         target_type="Project",
@@ -747,8 +757,12 @@ def trash_project(
 
     log = ActivityLog(
         user_id=current_user.id,
+        category="project",
+        event_type="trash",
         action="Project Trashed",
-        details=f"Project '{project.name}' moved to trash."
+        details=f"Project '{project.name}' moved to trash.",
+        target_type="Project",
+        target_name=project.name,
     )
     db.add(log)
     db.commit()
@@ -777,8 +791,12 @@ def restore_project_trash(
 
     log = ActivityLog(
         user_id=current_user.id,
+        category="project",
+        event_type="restore",
         action="Project Restored",
-        details=f"Project '{project.name}' restored from trash."
+        details=f"Project '{project.name}' restored from trash.",
+        target_type="Project",
+        target_name=project.name,
     )
     db.add(log)
     db.commit()
@@ -799,8 +817,12 @@ def permanent_delete_project(
 
     log = ActivityLog(
         user_id=current_user.id,
+        category="project",
+        event_type="delete",
         action="Project Perm Deleted",
-        details=f"Project '{project.name}' permanently deleted."
+        details=f"Project '{project.name}' permanently deleted.",
+        target_type="Project",
+        target_name=project.name,
     )
     db.add(log)
     db.commit()

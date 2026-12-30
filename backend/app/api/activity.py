@@ -128,22 +128,28 @@ def get_audit_stats(
         except ValueError:
             pass
     
+    from sqlalchemy import func
     total_logs = query.count()
-    
-    # Count by category
-    category_counts = {}
-    for cat in ['login', 'permission', 'project', 'task', 'document']:
-        count = query.filter(ActivityLog.category == cat).count()
-        if count > 0:
-            category_counts[cat] = count
-    
-    # Count by event type
-    event_type_counts = {}
-    for event in ['create', 'update', 'delete', 'view', 'export', 'login']:
-        count = query.filter(ActivityLog.event_type == event).count()
-        if count > 0:
-            event_type_counts[event] = count
-    
+
+    # Dynamically aggregate ALL actual categories and event types so counters always match records
+    category_rows = (
+        query.with_entities(ActivityLog.category, func.count(ActivityLog.id))
+        .group_by(ActivityLog.category)
+        .all()
+    )
+    category_counts = {
+        (cat if cat else "general"): count for cat, count in category_rows if count > 0
+    }
+
+    event_rows = (
+        query.with_entities(ActivityLog.event_type, func.count(ActivityLog.id))
+        .group_by(ActivityLog.event_type)
+        .all()
+    )
+    event_type_counts = {
+        (evt if evt else "other"): count for evt, count in event_rows if count > 0
+    }
+
     return {
         "total_logs": total_logs,
         "category_counts": category_counts,

@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import Optional, List
 from fastapi import APIRouter, Depends, status, HTTPException, Query
 from fastapi.responses import StreamingResponse
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
@@ -124,63 +125,92 @@ def _get_activity_data(activity: ActivityLog) -> dict:
         "created_at": _serialize_datetime(activity.created_at)
     }
 
-def _get_workspace_data(db: Session, data_types: Optional[List[str]] = None):
-    """Get workspace data based on selected data types."""
+def _get_workspace_data(db: Session, current_user: User, data_types: Optional[List[str]] = None):
+    """Get workspace data strictly scoped to the authenticated user."""
     if data_types is None:
         data_types = ["projects", "tasks", "documents", "files", "activities"]
-    
+
+    user_projects = (
+        db.query(Project)
+        .filter(
+            or_(
+                Project.owner_id == current_user.id,
+                Project.members.any(id=current_user.id),
+            )
+        )
+        .all()
+    )
+    project_ids = [p.id for p in user_projects]
+
     result = {}
-    
+
     if "projects" in data_types:
-        projects = db.query(Project).all()
-        result["projects"] = [_get_project_data(p) for p in projects]
-    
+        result["projects"] = [_get_project_data(p) for p in user_projects]
+
     if "tasks" in data_types:
-        tasks = db.query(Task).all()
+        task_scope = (
+            or_(Task.assignee_id == current_user.id, Task.project_id.in_(project_ids))
+            if project_ids
+            else (Task.assignee_id == current_user.id)
+        )
+        tasks = db.query(Task).filter(task_scope).all()
         result["tasks"] = [_get_task_data(t) for t in tasks]
-    
+
     if "documents" in data_types:
-        documents = db.query(Document).all()
+        documents = db.query(Document).filter(Document.owner_id == current_user.id).all()
         result["documents"] = [_get_document_data(d) for d in documents]
-    
+
     if "files" in data_types:
-        files = db.query(FileAsset).all()
+        files = db.query(FileAsset).filter(FileAsset.owner_id == current_user.id).all()
         result["files"] = [_get_file_data(f) for f in files]
-    
+
     if "activities" in data_types:
-        activities = db.query(ActivityLog).all()
+        activities = db.query(ActivityLog).filter(ActivityLog.user_id == current_user.id).all()
         result["activities"] = [_get_activity_data(a) for a in activities]
-    
+
     if "labels" in data_types:
-        labels = db.query(Label).all()
+        labels = (
+            db.query(Label).filter(Label.project_id.in_(project_ids)).all()
+            if project_ids
+            else []
+        )
         result["labels"] = [
             {
                 "id": str(l.id),
                 "name": l.name,
                 "color": l.color,
-                "workspace_id": str(l.workspace_id) if l.workspace_id else None,
-                "created_at": _serialize_datetime(l.created_at)
+                "project_id": str(l.project_id) if l.project_id else None,
+                "created_at": _serialize_datetime(l.created_at),
             }
             for l in labels
         ]
-    
+
     if "milestones" in data_types:
-        milestones = db.query(Milestone).all()
+        milestones = (
+            db.query(Milestone).filter(Milestone.project_id.in_(project_ids)).all()
+            if project_ids
+            else []
+        )
         result["milestones"] = [
             {
                 "id": str(m.id),
-                "name": m.name,
+                "title": m.title,
+                "name": m.title,
                 "description": m.description,
                 "project_id": str(m.project_id) if m.project_id else None,
                 "status": m.status,
                 "due_date": _serialize_datetime(m.due_date),
-                "created_at": _serialize_datetime(m.created_at)
+                "created_at": _serialize_datetime(m.created_at),
             }
             for m in milestones
         ]
-    
+
     if "sprints" in data_types:
-        sprints = db.query(Sprint).all()
+        sprints = (
+            db.query(Sprint).filter(Sprint.project_id.in_(project_ids)).all()
+            if project_ids
+            else []
+        )
         result["sprints"] = [
             {
                 "id": str(s.id),
@@ -190,11 +220,11 @@ def _get_workspace_data(db: Session, data_types: Optional[List[str]] = None):
                 "status": s.status,
                 "start_date": _serialize_datetime(s.start_date),
                 "end_date": _serialize_datetime(s.end_date),
-                "created_at": _serialize_datetime(s.created_at)
+                "created_at": _serialize_datetime(s.created_at),
             }
             for s in sprints
         ]
-    
+
     return result
 
 def _generate_csv(data: list, fieldnames: Optional[list] = None) -> str:
@@ -378,7 +408,7 @@ def export_workspace(
         valid_types = ["projects", "tasks", "documents", "files", "activities", "labels", "milestones", "sprints"]
         type_list = [t for t in type_list if t in valid_types]
     
-    data = _get_workspace_data(db, type_list)
+    data = _get_workspace_data(db, current_user, type_list)
     
     timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
     

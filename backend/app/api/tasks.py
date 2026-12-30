@@ -361,6 +361,8 @@ def delete_task(
     
     db_log = ActivityLog(
         user_id=current_user.id,
+        category="task",
+        event_type="delete",
         action="Task Deleted",
         details=f"Task '{db_task.title}' was deleted",
         target_type="Task",
@@ -414,6 +416,8 @@ def duplicate_task(
     
     db_log = ActivityLog(
         user_id=current_user.id,
+        category="task",
+        event_type="create",
         action="Task Duplicated",
         details=f"Task '{source_task.title}' was duplicated to '{new_task.title}'",
         target_type="Task",
@@ -454,6 +458,8 @@ def archive_task(
     db_task.is_archived = True
     db_log = ActivityLog(
         user_id=current_user.id,
+        category="task",
+        event_type="archive",
         action="Task Archived",
         details=f"Task '{db_task.title}' was archived",
         target_type="Task",
@@ -494,6 +500,8 @@ def restore_task(
     db_task.is_archived = False
     db_log = ActivityLog(
         user_id=current_user.id,
+        category="task",
+        event_type="restore",
         action="Task Restored",
         details=f"Task '{db_task.title}' was restored",
         target_type="Task",
@@ -640,8 +648,12 @@ def trash_task(
 
     log = ActivityLog(
         user_id=current_user.id,
+        category="task",
+        event_type="trash",
         action="Task Trashed",
-        details=f"Task '{task.title}' moved to trash."
+        details=f"Task '{task.title}' moved to trash.",
+        target_type="Task",
+        target_name=task.title,
     )
     db.add(log)
     db.commit()
@@ -663,8 +675,12 @@ def restore_task_trash(
 
     log = ActivityLog(
         user_id=current_user.id,
+        category="task",
+        event_type="restore",
         action="Task Restored",
-        details=f"Task '{task.title}' restored from trash."
+        details=f"Task '{task.title}' restored from trash.",
+        target_type="Task",
+        target_name=task.title,
     )
     db.add(log)
     db.commit()
@@ -685,8 +701,12 @@ def permanent_delete_task(
 
     log = ActivityLog(
         user_id=current_user.id,
+        category="task",
+        event_type="delete",
         action="Task Perm Deleted",
-        details=f"Task '{task.title}' permanently deleted."
+        details=f"Task '{task.title}' permanently deleted.",
+        target_type="Task",
+        target_name=task.title,
     )
     db.add(log)
     db.commit()

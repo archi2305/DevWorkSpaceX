@@ -29,7 +29,8 @@ import {
   Check,
   Sparkles
 } from 'lucide-react'
-import { generateCode, GeneratedFile, updateBlueprint, getBlueprintDetail } from '@/services/ai'
+import { generateCode, GeneratedFile, listBlueprints, updateBlueprint, getBlueprintDetail } from '@/services/ai'
+import { CodeBlock } from '@/components/ai/CodeBlock'
 
 const categories = [
   { id: 'backend', label: 'Backend', desc: 'APIs, services, logic', icon: Terminal, color: 'text-blue-500 bg-blue-500/10' },
@@ -102,30 +103,78 @@ export default function CodeGeneratorPage() {
   const [copiedFileIdx, setCopiedFileIdx] = useState<number | null>(null)
 
   useEffect(() => {
-    const saved = localStorage.getItem('devworkspace_active_blueprint')
-    if (saved) {
-      try {
-        const bp = JSON.parse(saved)
-        setBlueprint(bp)
-        
-        const tech = bp.project_plan?.tech_stack
-        if (tech) {
-          const backendStack = tech.backend || ''
-          if (backendStack.toLowerCase().includes('python') || backendStack.toLowerCase().includes('fastapi')) {
-            setLanguage('Python')
-            setFramework('FastAPI')
-          } else if (backendStack.toLowerCase().includes('node') || backendStack.toLowerCase().includes('express')) {
-            setLanguage('JavaScript')
-            setFramework('Express')
-          } else if (backendStack.toLowerCase().includes('go')) {
-            setLanguage('Go')
-            setFramework('Gin')
-          }
+    const applyBlueprint = (bp: any, persistedFiles?: GeneratedFile[]) => {
+      setBlueprint(bp)
+      if (Array.isArray(persistedFiles) && persistedFiles.length > 0) {
+        setGeneratedFiles(persistedFiles)
+        setActiveFileIdx(0)
+        setStage('ready')
+      }
+      const tech = bp?.project_plan?.tech_stack || bp?.tech_stack
+      if (tech) {
+        const backendStack = String(tech.backend || '').toLowerCase()
+        if (backendStack.includes('python') || backendStack.includes('fastapi')) {
+          setLanguage('Python')
+          setFramework('FastAPI')
+        } else if (backendStack.includes('node') || backendStack.includes('express')) {
+          setLanguage('JavaScript')
+          setFramework('Express')
+        } else if (backendStack.includes('go')) {
+          setLanguage('Go')
+          setFramework('Gin')
         }
-      } catch (e) {
-        console.error('Failed to parse active blueprint context', e)
       }
     }
+
+    const hydrate = async () => {
+      const savedId = localStorage.getItem('devworkspace_active_blueprint_id')
+      if (savedId) {
+        try {
+          const detail = await getBlueprintDetail(savedId)
+          const combined = {
+            project_plan: detail.overview || { title: detail.title, description: detail.description, tech_stack: detail.tech_stack, features: detail.features || [], milestones: [] },
+            milestone_plan: detail.milestones,
+            database_design: detail.database_design || { database: detail.tech_stack?.database || 'PostgreSQL', tables: [] },
+            api_design: detail.api_design,
+            architecture: detail.architecture,
+          }
+          localStorage.setItem('devworkspace_active_blueprint', JSON.stringify(combined))
+          applyBlueprint(combined, detail.generated_code)
+          return
+        } catch {
+          // Fall back to localStorage or latest saved blueprint
+        }
+      }
+      const saved = localStorage.getItem('devworkspace_active_blueprint')
+      if (saved) {
+        try {
+          applyBlueprint(JSON.parse(saved))
+          return
+        } catch {
+          localStorage.removeItem('devworkspace_active_blueprint')
+        }
+      }
+      // Automatically load most recent saved blueprint from PostgreSQL
+      try {
+        const list = await listBlueprints({ sort: 'recently_modified' })
+        if (list.length > 0) {
+          const latest = list[0]
+          const combined = {
+            project_plan: latest.overview || { title: latest.title, description: latest.description, tech_stack: latest.tech_stack, features: latest.features || [], milestones: [] },
+            milestone_plan: latest.milestones,
+            database_design: latest.database_design || { database: latest.tech_stack?.database || 'PostgreSQL', tables: [] },
+            api_design: latest.api_design,
+            architecture: latest.architecture,
+          }
+          localStorage.setItem('devworkspace_active_blueprint_id', latest.id)
+          localStorage.setItem('devworkspace_active_blueprint', JSON.stringify(combined))
+          applyBlueprint(combined, latest.generated_code)
+        }
+      } catch {
+        // Leave empty state visible when no blueprint exists or offline
+      }
+    }
+    hydrate()
   }, [])
 
   const handleCategoryChange = (catId: string) => {
@@ -151,16 +200,16 @@ export default function CodeGeneratorPage() {
       { nextStage: 'finalizing', delay: 5000 }
     ]
 
-    intervalMap.forEach(({ nextStage, delay }) => {
+    const timers = intervalMap.map(({ nextStage, delay }) =>
       setTimeout(() => {
         setStage((current) => (current !== 'idle' && current !== 'ready' ? (nextStage as GenerationStage) : current))
       }, delay)
-    })
+    )
 
     const startMs = performance.now()
     try {
       const response = await generateCode({
-        project_title: blueprint.project_plan.title,
+        project_title: blueprint.project_plan?.title || 'Project',
         blueprint_context: blueprint,
         category: activeCategory,
         module: selectedModule,
@@ -180,9 +229,13 @@ export default function CodeGeneratorPage() {
         const savedId = localStorage.getItem('devworkspace_active_blueprint_id')
         if (savedId) {
           const existing = await getBlueprintDetail(savedId)
-          const updatedCode = [...(existing.generated_code || []), ...(response.files || [])]
+          const existingFiles = Array.isArray(existing.generated_code) ? existing.generated_code : []
+          const newMap = new Map(existingFiles.map((f: GeneratedFile) => [f.filename, f]))
+          for (const f of response.files || []) {
+            newMap.set(f.filename, f)
+          }
           await updateBlueprint(savedId, {
-            generated_code: updatedCode
+            generated_code: Array.from(newMap.values())
           })
         }
       } catch (saveErr) {
@@ -191,6 +244,8 @@ export default function CodeGeneratorPage() {
     } catch (err: any) {
       setError(formatApiError(err, 'Unable to generate code. Please try again.'))
       setStage('idle')
+    } finally {
+      timers.forEach((t) => clearTimeout(t))
     }
   }
 
@@ -244,8 +299,17 @@ export default function CodeGeneratorPage() {
         </div>
 
         {error && (
-          <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/10 text-sm text-red-400 font-medium">
-            {error}
+          <div className="p-4 rounded-xl border border-red-500/25 bg-red-500/10 text-sm text-red-400 font-medium flex items-center justify-between gap-4">
+            <span>{error}</span>
+            {blueprint && (
+              <button
+                type="button"
+                onClick={() => handleGenerate()}
+                className="px-3 py-1.5 rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-xs font-bold text-red-300 shrink-0 cursor-pointer"
+              >
+                Retry
+              </button>
+            )}
           </div>
         )}
 
@@ -509,20 +573,12 @@ export default function CodeGeneratorPage() {
                   </div>
                 </div>
 
-                {/* Editor Content with Line Numbers */}
-                <div className="flex-1 overflow-y-auto p-4 font-mono text-[11px] text-slate-300 flex leading-relaxed">
-                  {/* Line numbers column */}
-                  <div className="text-right text-slate-600 select-none pr-3 border-r border-white/5 font-mono">
-                    {activeFile.content.split('\n').map((_, lineIdx) => (
-                      <div key={lineIdx} className="h-5">{lineIdx + 1}</div>
-                    ))}
-                  </div>
-                  {/* Code content column */}
-                  <div className="pl-3 overflow-x-auto w-full text-left font-mono">
-                    {activeFile.content.split('\n').map((line, idx) => (
-                      <div key={idx} className="h-5 whitespace-pre">{line || ' '}</div>
-                    ))}
-                  </div>
+                {/* Syntax-highlighted Code Output */}
+                <div className="flex-1 overflow-y-auto px-3 py-1">
+                  <CodeBlock
+                    language={activeFile.language || language.toLowerCase()}
+                    code={activeFile.content}
+                  />
                 </div>
 
                 {/* Bottom Bar */}

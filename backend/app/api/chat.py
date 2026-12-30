@@ -79,6 +79,16 @@ def create_channel(
         description=channel_data.description
     )
     db.add(db_channel)
+    from app.models.activity import ActivityLog
+    db.add(ActivityLog(
+        user_id=current_user.id,
+        category="message",
+        event_type="create",
+        action="Channel Created",
+        details=f"Created chat channel '#{db_channel.name}'",
+        target_type="Channel",
+        target_name=db_channel.name,
+    ))
     db.commit()
     db.refresh(db_channel)
     return db_channel

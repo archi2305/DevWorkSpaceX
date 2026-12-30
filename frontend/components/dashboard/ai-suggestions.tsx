@@ -1,13 +1,55 @@
 'use client'
 
 import React from 'react'
+import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { PremiumCard } from '../ui/premium-card'
-import { Sparkles, ArrowRight } from 'lucide-react'
+import {
+  Sparkles,
+  ArrowRight,
+  AlertTriangle,
+  FolderPlus,
+  ListTodo,
+  Zap,
+  Users,
+  TrendingUp,
+  Calendar,
+} from 'lucide-react'
 import { useDashboardData } from '@/hooks/useDashboardData'
 
+function getSuggestionIcon(iconName: string) {
+  switch (iconName) {
+    case 'AlertTriangle':
+      return <AlertTriangle className="h-4 w-4 text-amber-400" />
+    case 'FolderPlus':
+      return <FolderPlus className="h-4 w-4 text-primary" />
+    case 'ListTodo':
+      return <ListTodo className="h-4 w-4 text-blue-400" />
+    case 'Zap':
+      return <Zap className="h-4 w-4 text-amber-400" />
+    case 'Users':
+      return <Users className="h-4 w-4 text-sky-400" />
+    case 'TrendingUp':
+      return <TrendingUp className="h-4 w-4 text-primary" />
+    case 'Calendar':
+      return <Calendar className="h-4 w-4 text-primary" />
+    default:
+      return <Sparkles className="h-4 w-4 text-primary" />
+  }
+}
+
+function getActionHref(action: string): string {
+  const lower = action.toLowerCase()
+  if (lower.includes('sprint')) return '/sprints'
+  if (lower.includes('calendar')) return '/calendar'
+  if (lower.includes('task')) return '/projects'
+  if (lower.includes('project')) return '/projects'
+  if (lower.includes('review')) return '/projects/review'
+  return '/analytics'
+}
+
 export function AISuggestions() {
-  // Consume dashboard unified query
+  const router = useRouter()
   const { data: dashboardData, isLoading, error } = useDashboardData()
   const suggestions = dashboardData?.aiSuggestions || []
 
@@ -65,13 +107,17 @@ export function AISuggestions() {
               >
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-semibold text-foreground flex items-center gap-2 mb-1">
-                    <span className="text-lg group-hover:scale-110 transition-transform duration-200">{suggestion.icon}</span>
-                    {suggestion.title}
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-secondary/80 shrink-0">
+                      {getSuggestionIcon(suggestion.icon)}
+                    </span>
+                    <span className="truncate">{suggestion.title}</span>
                   </div>
                   <p className="text-sm text-muted-foreground leading-snug text-left">{suggestion.description}</p>
                 </div>
                 <motion.button
-                  whileHover={{ x: 6 }}
+                  type="button"
+                  whileHover={{ x: 4 }}
+                  onClick={() => router.push(getActionHref(suggestion.action))}
                   className="ml-3 flex flex-shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/20 transition-colors duration-200 whitespace-nowrap cursor-pointer"
                 >
                   {suggestion.action}
@@ -83,10 +129,12 @@ export function AISuggestions() {
         )}
 
         <motion.button
-          whileHover={{ scale: 1.02, y: -2 }}
+          type="button"
+          whileHover={{ scale: 1.01, y: -1 }}
+          onClick={() => router.push('/analytics')}
           className="w-full rounded-xl border border-primary/30 bg-gradient-to-r from-primary/8 to-transparent px-4 py-3 text-sm font-semibold text-foreground hover:border-primary/50 hover:shadow-md hover:shadow-primary/10 transition-all duration-200 cursor-pointer"
         >
-          View all suggestions
+          View workspace analytics
         </motion.button>
       </div>
     </PremiumCard>

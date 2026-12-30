@@ -3,10 +3,13 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { MainLayout } from '@/components/layout/main-layout'
 import { getStoredToken } from '@/lib/auth-token'
+import { formatApiError } from '@/lib/error'
 import { chatService, ChatChannelResponse, ChannelMessageResponse } from '@/services/chat'
 import { useAuth } from '@/hooks/useAuth'
-import { MessageSquare, Send, Plus, Hash, Users } from 'lucide-react'
+import { MessageSquare, Send, Plus, Hash, Wifi, WifiOff, AlertCircle } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
+
+type WsStatus = 'connecting' | 'connected' | 'reconnecting' | 'disconnected'
 
 export default function MessagesPage() {
   const { user } = useAuth()
@@ -18,20 +21,25 @@ export default function MessagesPage() {
   const [newChannelName, setNewChannelName] = useState('')
   const [newChannelDesc, setNewChannelDesc] = useState('')
   const [error, setError] = useState('')
-  
+  const [chatError, setChatError] = useState('')
+  const [wsStatus, setWsStatus] = useState<WsStatus>('disconnected')
+
   const socketRef = useRef<WebSocket | null>(null)
+  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const reconnectAttemptRef = useRef(0)
   const messagesEndRef = useRef<HTMLDivElement | null>(null)
 
   // 1. Fetch channels list
   const fetchChannels = async () => {
     try {
+      setChatError('')
       const data = await chatService.getChannels()
       setChannels(data)
       if (data.length > 0 && !selectedChannel) {
         setSelectedChannel(data[0])
       }
     } catch (err) {
-      console.error('Failed to fetch channels:', err)
+      setChatError(formatApiError(err, 'Failed to load chat channels.'))
     }
   }
 
@@ -39,44 +47,97 @@ export default function MessagesPage() {
     fetchChannels()
   }, [])
 
-  // 2. Fetch messages when channel changes
+  // 2. Fetch messages and maintain reconnecting WebSocket when channel changes
   useEffect(() => {
     if (!selectedChannel) return
 
+    let isCancelled = false
+
     const fetchMessages = async () => {
       try {
+        setChatError('')
         const data = await chatService.getChannelMessages(selectedChannel.id)
-        setMessages(data)
+        if (!isCancelled) {
+          setMessages(data)
+        }
       } catch (err) {
-        console.error('Failed to fetch messages:', err)
+        if (!isCancelled) {
+          setChatError(formatApiError(err, 'Failed to load channel messages.'))
+        }
       }
     }
 
     fetchMessages()
 
-    // 3. Configure WebSocket connection for live messages
     const token = getStoredToken()
-    if (!token) return
+    if (!token) {
+      setWsStatus('disconnected')
+      return
+    }
+
     const apiBase = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000').replace(/\/$/, '')
     const wsBase = apiBase.replace(/^http:\/\//, 'ws://').replace(/^https:\/\//, 'wss://')
     const wsUrl = `${wsBase}/collaboration/ws?token=${encodeURIComponent(token)}`
 
-    const ws = new WebSocket(wsUrl)
-    socketRef.current = ws
+    const connectSocket = () => {
+      if (isCancelled) return
+      setWsStatus(reconnectAttemptRef.current > 0 ? 'reconnecting' : 'connecting')
 
-    ws.onmessage = (event) => {
-      try {
-        const payload = JSON.parse(event.data)
-        if (payload.type === 'chat_message' && payload.channel_id === selectedChannel.id) {
-          setMessages((prev) => [...prev, payload])
+      const ws = new WebSocket(wsUrl)
+      socketRef.current = ws
+
+      ws.onopen = () => {
+        if (isCancelled) {
+          ws.close()
+          return
         }
-      } catch (err) {
-        console.error('WS message parse error:', err)
+        reconnectAttemptRef.current = 0
+        setWsStatus('connected')
+        setChatError('')
+      }
+
+      ws.onmessage = (event) => {
+        try {
+          const payload = JSON.parse(event.data)
+          if (payload.type === 'chat_message' && payload.channel_id === selectedChannel.id) {
+            setMessages((prev) => {
+              if (payload.id && prev.some((m) => m.id === payload.id)) return prev
+              return [...prev, payload]
+            })
+          }
+        } catch {
+          // Ignore malformed WS payloads
+        }
+      }
+
+      ws.onerror = () => {
+        if (!isCancelled) {
+          setWsStatus('reconnecting')
+        }
+      }
+
+      ws.onclose = () => {
+        if (isCancelled) return
+        setWsStatus('reconnecting')
+        const attempt = reconnectAttemptRef.current
+        const delayMs = Math.min(1000 * Math.pow(2, attempt), 15000)
+        reconnectAttemptRef.current = attempt + 1
+        reconnectTimerRef.current = setTimeout(connectSocket, delayMs)
       }
     }
 
+    connectSocket()
+
     return () => {
-      ws.close()
+      isCancelled = true
+      if (reconnectTimerRef.current) {
+        clearTimeout(reconnectTimerRef.current)
+        reconnectTimerRef.current = null
+      }
+      if (socketRef.current) {
+        socketRef.current.close()
+        socketRef.current = null
+      }
     }
   }, [selectedChannel])
 
@@ -88,19 +149,20 @@ export default function MessagesPage() {
   // 4. Send Message handler
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!newMessage.trim() || !selectedChannel || !socketRef.current) return
+    if (!newMessage.trim() || !selectedChannel) return
 
-    if (socketRef.current.readyState === WebSocket.OPEN) {
+    if (socketRef.current && socketRef.current.readyState === WebSocket.OPEN) {
       socketRef.current.send(
         JSON.stringify({
           type: 'chat_message',
           channel_id: selectedChannel.id,
-          content: newMessage
+          content: newMessage.trim()
         })
       )
       setNewMessage('')
+      setChatError('')
     } else {
-      console.error('WebSocket is not open')
+      setChatError('Real-time connection is reconnecting. Please wait a moment and resend.')
     }
   }
 
@@ -121,22 +183,24 @@ export default function MessagesPage() {
       await fetchChannels()
       setSelectedChannel(created)
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Failed to create channel')
+      setError(formatApiError(err, 'Failed to create channel'))
     }
   }
 
   return (
     <MainLayout>
-      <div className="flex h-[calc(100vh-8rem)] rounded-2xl border border-white/5 bg-[#171a1d]/60 overflow-hidden backdrop-blur-xl">
+      <div className="flex h-[calc(100vh-8rem)] rounded-2xl border border-border bg-card overflow-hidden">
         {/* Channels Sidebar */}
-        <div className="w-64 border-r border-white/5 bg-[#09090b]/40 flex flex-col">
-          <div className="p-4 border-b border-white/5 flex items-center justify-between">
-            <h2 className="font-semibold text-white flex items-center gap-2">
+        <div className="w-64 border-r border-border bg-sidebar flex flex-col">
+          <div className="p-4 border-b border-border flex items-center justify-between">
+            <h2 className="font-semibold text-foreground flex items-center gap-2">
               <MessageSquare className="h-4 w-4 text-primary" /> Channels
             </h2>
             <button
+              type="button"
               onClick={() => setShowCreateDialog(true)}
-              className="p-1 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-all"
+              aria-label="Create channel"
+              className="p-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-all cursor-pointer"
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -146,11 +210,12 @@ export default function MessagesPage() {
             {channels.map((chan) => (
               <button
                 key={chan.id}
+                type="button"
                 onClick={() => setSelectedChannel(chan)}
-                className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-left transition-all ${
+                className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-left transition-all cursor-pointer ${
                   selectedChannel?.id === chan.id
                     ? 'bg-primary/10 text-primary font-medium'
-                    : 'text-muted-foreground hover:bg-white/5 hover:text-white'
+                    : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
                 }`}
               >
                 <Hash className="h-4 w-4 shrink-0" />
@@ -165,16 +230,41 @@ export default function MessagesPage() {
           {selectedChannel ? (
             <>
               {/* Feed Header */}
-              <div className="p-4 border-b border-white/5 bg-[#09090b]/20 flex items-center justify-between">
+              <div className="p-4 border-b border-border bg-secondary/30 flex items-center justify-between gap-4">
                 <div>
-                  <h3 className="font-bold text-white flex items-center gap-1.5">
+                  <h3 className="font-bold text-foreground flex items-center gap-1.5">
                     <Hash className="h-4 w-4 text-primary" /> {selectedChannel.name}
                   </h3>
                   {selectedChannel.description && (
                     <p className="text-xs text-muted-foreground mt-0.5">{selectedChannel.description}</p>
                   )}
                 </div>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold border ${
+                    wsStatus === 'connected'
+                      ? 'border-primary/30 bg-primary/10 text-primary'
+                      : wsStatus === 'reconnecting' || wsStatus === 'connecting'
+                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-400'
+                      : 'border-border bg-secondary text-muted-foreground'
+                  }`}
+                >
+                  {wsStatus === 'connected' ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
+                  {wsStatus === 'connected'
+                    ? 'Connected'
+                    : wsStatus === 'connecting'
+                    ? 'Connecting...'
+                    : wsStatus === 'reconnecting'
+                    ? 'Reconnecting...'
+                    : 'Disconnected'}
+                </span>
               </div>
+
+              {chatError && (
+                <div className="mx-4 mt-3 flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-3.5 py-2 text-xs text-red-400">
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  <span>{chatError}</span>
+                </div>
+              )}
 
               {/* Messages Body */}
               <div className="flex-1 overflow-y-auto p-4 space-y-4">
@@ -207,17 +297,19 @@ export default function MessagesPage() {
               </div>
 
               {/* Chat Input */}
-              <form onSubmit={handleSendMessage} className="p-4 border-t border-white/5 bg-[#09090b]/20 flex gap-2">
+              <form onSubmit={handleSendMessage} className="p-4 border-t border-border bg-secondary/20 flex gap-2">
                 <input
                   type="text"
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
                   placeholder={`Message #${selectedChannel.name}`}
-                  className="flex-1 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-muted-foreground focus:outline-none focus:border-primary/50"
+                  className="flex-1 bg-background border border-border rounded-xl px-4 py-2.5 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/50"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-all flex items-center justify-center"
+                  disabled={!newMessage.trim() || wsStatus !== 'connected'}
+                  aria-label="Send message"
+                  className="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-all flex items-center justify-center disabled:opacity-40 cursor-pointer"
                 >
                   <Send className="h-4 w-4" />
                 </button>

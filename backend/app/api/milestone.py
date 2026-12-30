@@ -132,10 +132,12 @@ def validate_task_ids_for_milestone(db: Session, milestone: Milestone, task_ids:
     return tasks
 
 
-def add_activity(db: Session, user_id: uuid.UUID, action: str, title: str) -> None:
+def add_activity(db: Session, user_id: uuid.UUID, action: str, title: str, event_type: str = "update") -> None:
     db.add(
         ActivityLog(
             user_id=user_id,
+            category="milestone",
+            event_type=event_type,
             action=action,
             details=f"{action}: '{title}'",
             target_type="Milestone",
@@ -163,7 +165,7 @@ def create_milestone(
         is_archived=request.is_archived or False,
     )
     db.add(milestone)
-    add_activity(db, current_user.id, "Milestone Created", milestone.title)
+    add_activity(db, current_user.id, "Milestone Created", milestone.title, "create")
     db.commit()
     db.refresh(milestone)
     return milestone
@@ -240,7 +242,7 @@ def update_milestone(
         setattr(milestone, key, value)
 
     milestone.updated_at = datetime.utcnow()
-    add_activity(db, current_user.id, "Milestone Updated", milestone.title)
+    add_activity(db, current_user.id, "Milestone Updated", milestone.title, "update")
     db.commit()
     db.refresh(milestone)
     return milestone
@@ -254,7 +256,7 @@ def delete_milestone(
 ):
     milestone = get_milestone_or_404(db, id, current_user)
     db.query(Task).filter(Task.milestone_id == id).update({Task.milestone_id: None}, synchronize_session=False)
-    add_activity(db, current_user.id, "Milestone Deleted", milestone.title)
+    add_activity(db, current_user.id, "Milestone Deleted", milestone.title, "delete")
     db.delete(milestone)
     db.commit()
     return None
@@ -269,7 +271,7 @@ def archive_milestone(
     milestone = get_milestone_or_404(db, id, current_user)
     milestone.is_archived = True
     milestone.updated_at = datetime.utcnow()
-    add_activity(db, current_user.id, "Milestone Archived", milestone.title)
+    add_activity(db, current_user.id, "Milestone Archived", milestone.title, "archive")
     db.commit()
     db.refresh(milestone)
     return milestone

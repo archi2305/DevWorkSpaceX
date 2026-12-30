@@ -7,6 +7,7 @@ interface ProjectState {
   viewArchived: boolean
   activeModal: 'project' | 'task' | null
   isSidebarCollapsed: boolean
+  isCopilotOpen: boolean
 
   // Actions
   setSearchQuery: (query: string) => void
@@ -16,6 +17,8 @@ interface ProjectState {
   setActiveModal: (modal: 'project' | 'task' | null) => void
   setSidebarCollapsed: (collapsed: boolean) => void
   toggleSidebarCollapsed: () => void
+  setCopilotOpen: (open: boolean) => void
+  toggleCopilot: () => void
 }
 
 export const useProjectStore = create<ProjectState>((set) => ({
@@ -25,6 +28,7 @@ export const useProjectStore = create<ProjectState>((set) => ({
   viewArchived: false,
   activeModal: null,
   isSidebarCollapsed: false,
+  isCopilotOpen: false,
 
   setSearchQuery: (query) => set({ searchQuery: query }),
   setSortBy: (sort) => set({ sortBy: sort }),
@@ -33,4 +37,6 @@ export const useProjectStore = create<ProjectState>((set) => ({
   setActiveModal: (modal) => set({ activeModal: modal }),
   setSidebarCollapsed: (collapsed) => set({ isSidebarCollapsed: collapsed }),
   toggleSidebarCollapsed: () => set((state) => ({ isSidebarCollapsed: !state.isSidebarCollapsed })),
+  setCopilotOpen: (open) => set({ isCopilotOpen: open }),
+  toggleCopilot: () => set((state) => ({ isCopilotOpen: !state.isCopilotOpen })),
 }))

@@ -118,25 +118,44 @@ def build_sprint_stats(db: Session, sprint: Sprint) -> dict:
     total_points = story_points(tasks)
     completed_points = story_points(completed_tasks)
     remaining_points = max(total_points - completed_points, 0)
-    completion_percentage = round((completed_points / total_points) * 100, 2) if total_points else 0.0
+
+    # Zero-story-point handling: fall back to task-count completion ratio
+    if total_points > 0:
+        completion_percentage = round((completed_points / total_points) * 100, 2)
+    elif tasks:
+        completion_percentage = round((len(completed_tasks) / len(tasks)) * 100, 2)
+    else:
+        completion_percentage = 0.0
 
     start_dt = sprint.start_date or sprint.created_at
     end_dt = sprint.end_date or (start_dt + timedelta(weeks=sprint.duration_weeks))
+    # Normalize naive vs timezone-aware datetimes safely
+    if start_dt.tzinfo is not None:
+        start_dt = start_dt.replace(tzinfo=None)
+    if end_dt.tzinfo is not None:
+        end_dt = end_dt.replace(tzinfo=None)
+
     checkpoints = []
     steps = 9
     step_duration = (end_dt - start_dt) / steps if end_dt > start_dt else timedelta(days=1)
 
     for index in range(steps + 1):
         checkpoint_time = start_dt + (step_duration * index)
-        completed_before = [
-            task
-            for task in completed_tasks
-            if task.updated_at and task.updated_at <= checkpoint_time
-        ]
+        completed_before = []
+        for task in completed_tasks:
+            updated = task.updated_at
+            if updated is not None and updated.tzinfo is not None:
+                updated = updated.replace(tzinfo=None)
+            if updated and updated <= checkpoint_time:
+                completed_before.append(task)
+        if total_points > 0:
+            remaining_val = max(total_points - story_points(completed_before), 0)
+        else:
+            remaining_val = max(len(tasks) - len(completed_before), 0)
         checkpoints.append(
             {
                 "day": checkpoint_time.strftime("%b %d"),
-                "remaining": max(total_points - story_points(completed_before), 0),
+                "remaining": remaining_val,
             }
         )
 
@@ -206,7 +225,7 @@ def create_sprint(
     # Log sprint creation activity
     db_log = ActivityLog(
         user_id=current_user.id,
-        category="project",
+        category="sprint",
         event_type="create",
         action="Sprint Created",
         details=f"Sprint '{sprint.name}' was created with status: {sprint.status}",
@@ -268,10 +287,10 @@ def update_sprint(
     if status_value:
         if status_value == "Active":
             start_sprint(id, db, current_user)
-            return get_sprint_or_404(db, id)
+            return get_sprint_or_404(db, id, current_user)
         if status_value == "Completed":
             complete_sprint(id, db, current_user)
-            return get_sprint_or_404(db, id)
+            return get_sprint_or_404(db, id, current_user)
         sprint.status = status_value
 
     db.commit()
@@ -314,8 +333,8 @@ def start_sprint(
     # Log sprint start activity
     db_log = ActivityLog(
         user_id=current_user.id,
-        category="project",
-        event_type="create",
+        category="sprint",
+        event_type="update",
         action="Sprint Started",
         details=f"Sprint '{sprint.name}' was started",
         target_type="Sprint",
@@ -341,6 +360,16 @@ def complete_sprint(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Only active sprints can be completed.")
     sprint.status = "Completed"
     sprint.end_date = datetime.utcnow()
+    db.add(ActivityLog(
+        user_id=current_user.id,
+        category="sprint",
+        event_type="update",
+        action="Sprint Completed",
+        details=f"Sprint '{sprint.name}' was marked Completed",
+        target_type="Sprint",
+        target_name=sprint.name,
+        target_id=sprint.id,
+    ))
     dispatch_notification(db, current_user.id, "Sprint Completed", f"Sprint '{sprint.name}' has been completed.", "Info")
     db.commit()
     db.refresh(sprint)
@@ -358,6 +387,16 @@ def archive_sprint(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Complete active sprints before archiving.")
     sprint.is_archived = True
     sprint.archived_at = datetime.utcnow()
+    db.add(ActivityLog(
+        user_id=current_user.id,
+        category="sprint",
+        event_type="archive",
+        action="Sprint Archived",
+        details=f"Sprint '{sprint.name}' was archived",
+        target_type="Sprint",
+        target_name=sprint.name,
+        target_id=sprint.id,
+    ))
     db.commit()
     db.refresh(sprint)
     return sprint

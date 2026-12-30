@@ -1,31 +1,45 @@
 'use client'
 
 import React, { useState, useEffect, useRef } from 'react'
+import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Sparkles,
   Send,
   X,
   Loader,
-  MessageSquare,
   Bot,
-  HelpCircle,
-  AlertTriangle,
-  Play,
-  ClipboardList,
   History,
   Trash2,
-  Plus
+  Plus,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react'
 import { aiService, AIMessage, AIConversation, AIGeneratedTask } from '@/services/ai'
 import { taskService } from '@/services/task'
 import { useQueryClient } from '@tanstack/react-query'
+import { useProjectStore } from '@/store/useProjectStore'
 import { MarkdownRenderer } from './MarkdownRenderer'
 import { formatApiError } from '@/lib/error'
 
+// Routes where the bottom-right floating button would collide with composers or toolbars.
+// Users on these routes can always open Copilot from the TopNav button.
+const HIDE_FAB_ROUTES = [
+  '/messages',
+  '/projects/ai-planner',
+  '/projects/code-generator',
+  '/projects/review',
+  '/documentation',
+]
+
 export function FloatingAIPanel() {
   const queryClient = useQueryClient()
-  const [isOpen, setIsOpen] = useState(false)
+  const pathname = usePathname()
+  const { isCopilotOpen: isOpen, setCopilotOpen: setIsOpen, activeModal } = useProjectStore()
+  const [isExpanded, setIsExpanded] = useState(false)
+  const shouldHideFab = Boolean(
+    activeModal || HIDE_FAB_ROUTES.some((route) => pathname?.startsWith(route))
+  )
   
   // Chat thread states
   const [conversations, setConversations] = useState<AIConversation[]>([])
@@ -182,6 +196,20 @@ export function FloatingAIPanel() {
     }
   }
 
+  const handleDeleteConversation = async (id: string, e: React.MouseEvent) => {
+    e.stopPropagation()
+    try {
+      await aiService.deleteConversation(id)
+      setConversations((prev) => prev.filter((c) => c.id !== id))
+      if (activeConvoId === id) {
+        setActiveConvoId(undefined)
+        setMessages([])
+      }
+    } catch (err) {
+      console.error('Failed to delete conversation', err)
+    }
+  }
+
   const handleConfirmTask = async (taskItem: AIGeneratedTask, index: number) => {
     try {
       await taskService.createTask({
@@ -191,7 +219,8 @@ export function FloatingAIPanel() {
         status: 'todo'
       })
       queryClient.invalidateQueries({ queryKey: ['tasks'] })
-      queryClient.invalidateQueries({ queryKey: ['dashboard-data'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+      queryClient.invalidateQueries({ queryKey: ['analytics'] })
 
       setGeneratedTasks((prev) => prev.filter((_, idx) => idx !== index))
     } catch (err) {
@@ -201,28 +230,36 @@ export function FloatingAIPanel() {
 
   return (
     <>
-      {/* Floating Trigger Button (FAB) */}
-      <motion.button
-        id="ai-floating-fab"
-        onClick={() => setIsOpen(!isOpen)}
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.92 }}
-        className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-2xl hover:shadow-primary/30 transition-all cursor-pointer border border-primary/20"
-        title="Toggle AI Architect Copilot"
-      >
-        {isOpen ? <X className="h-6 w-6" /> : <Sparkles className="h-6 w-6" />}
-      </motion.button>
+      {/* Floating Trigger Button (FAB) — hidden on pages with composers/editors or open modals */}
+      {!shouldHideFab && (
+        <motion.button
+          id="ai-floating-fab"
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          whileHover={{ scale: 1.06 }}
+          whileTap={{ scale: 0.94 }}
+          aria-label="Toggle AI Architect Copilot"
+          className="fixed bottom-6 right-6 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl hover:shadow-primary/25 transition-all cursor-pointer border border-primary/20"
+          title="Toggle AI Architect Copilot"
+        >
+          {isOpen ? <X className="h-5 w-5" /> : <Sparkles className="h-5 w-5" />}
+        </motion.button>
+      )}
 
       {/* Slide-in Drawer Panel */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
             ref={panelRef}
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            initial={{ opacity: 0, y: 20, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            transition={{ duration: 0.25, ease: 'easeOut' }}
-            className="fixed bottom-24 right-6 w-[420px] max-w-[calc(100vw-3rem)] h-[620px] max-h-[calc(100vh-8rem)] rounded-3xl border border-border bg-card/95 backdrop-blur-xl shadow-2xl z-50 flex flex-col overflow-hidden text-left"
+            exit={{ opacity: 0, y: 20, scale: 0.96 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
+            className={`fixed right-6 ${
+              shouldHideFab ? 'bottom-6' : 'bottom-24'
+            } ${
+              isExpanded ? 'w-[680px] h-[calc(100vh-6rem)]' : 'w-[420px] h-[620px]'
+            } max-w-[calc(100vw-2rem)] max-h-[calc(100vh-6rem)] rounded-2xl border border-border bg-card/98 backdrop-blur-xl shadow-2xl z-40 flex flex-col overflow-hidden text-left transition-[width,height] duration-200`}
           >
             {/* Header */}
             <div className="p-4 border-b border-border bg-white/[0.01] flex items-center justify-between">
@@ -255,8 +292,18 @@ export function FloatingAIPanel() {
                 </button>
                 <button
                   type="button"
+                  onClick={() => setIsExpanded((prev) => !prev)}
+                  className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  title={isExpanded ? 'Shrink panel' : 'Expand panel'}
+                  aria-label={isExpanded ? 'Shrink panel' : 'Expand panel'}
+                >
+                  {isExpanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+                </button>
+                <button
+                  type="button"
                   onClick={() => setIsOpen(false)}
                   className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  aria-label="Close Copilot"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -272,18 +319,32 @@ export function FloatingAIPanel() {
                 ) : (
                   <div className="space-y-1">
                     {conversations.map((c) => (
-                      <button
+                      <div
                         key={c.id}
-                        onClick={() => {
-                          setActiveConvoId(c.id)
-                          setShowThreadHistory(false)
-                        }}
-                        className={`w-full p-2 rounded-lg text-left text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${
-                          activeConvoId === c.id ? 'bg-primary/10 text-primary' : 'hover:bg-white/5 text-foreground'
+                        className={`w-full px-2 py-1.5 rounded-lg text-left text-xs font-semibold flex items-center justify-between gap-2 transition-colors ${
+                          activeConvoId === c.id ? 'bg-primary/10 text-primary' : 'hover:bg-secondary text-foreground'
                         }`}
                       >
-                        <span className="truncate">{c.title || 'Untitled Session'}</span>
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveConvoId(c.id)
+                            setShowThreadHistory(false)
+                          }}
+                          className="truncate flex-1 text-left cursor-pointer"
+                        >
+                          {c.title || 'Untitled Session'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => handleDeleteConversation(c.id, e)}
+                          title="Delete conversation"
+                          aria-label="Delete conversation"
+                          className="p-1 rounded hover:bg-destructive/15 text-muted-foreground hover:text-destructive transition-colors cursor-pointer shrink-0"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
                     ))}
                   </div>
                 )}

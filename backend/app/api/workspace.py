@@ -72,7 +72,16 @@ def update_settings(
     update_data = request.model_dump(exclude_unset=True)
     for key, value in update_data.items():
         setattr(ws, key, value)
-        
+    db.add(ActivityLog(
+        user_id=current_user.id,
+        category="workspace",
+        event_type="update",
+        action="Workspace Settings Updated",
+        details=f"Updated settings fields: {', '.join(update_data.keys()) or 'none'}",
+        target_type="Workspace",
+        target_name=ws.name,
+        target_id=ws.id,
+    ))
     db.commit()
     db.refresh(ws)
     return ws

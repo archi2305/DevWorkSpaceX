@@ -30,7 +30,7 @@ def get_documents(
     Retrieves all documentation pages.
     Supports filtering by project_id, parent_id, is_favorite, and full-text keyword queries.
     """
-    query = db.query(Document)
+    query = db.query(Document).filter(Document.owner_id == current_user.id)
     
     if project_id:
         query = query.filter(Document.project_id == project_id)
@@ -58,7 +58,7 @@ def get_document(
     """
     Fetches a single document by its UUID.
     """
-    doc = db.query(Document).filter(Document.id == id).first()
+    doc = db.query(Document).filter(Document.id == id, Document.owner_id == current_user.id).first()
     if not doc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -92,6 +92,8 @@ def create_document(
     # Log activity
     db_log = ActivityLog(
         user_id=current_user.id,
+        category="document",
+        event_type="create",
         action="Document Created",
         details=f"Created documentation page '{doc.title}'",
         target_type="Document",
@@ -119,7 +121,7 @@ def update_document(
     If the content is modified, it automatically saves a new snapshot inside Version History
     when the version is incremented.
     """
-    doc = db.query(Document).filter(Document.id == id).first()
+    doc = db.query(Document).filter(Document.id == id, Document.owner_id == current_user.id).first()
     if not doc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -156,6 +158,8 @@ def update_document(
     if content_changed:
         db_log = ActivityLog(
             user_id=current_user.id,
+            category="document",
+            event_type="update",
             action="Document Updated",
             details=f"Updated content of document '{doc.title}' to version {doc.version}",
             target_type="Document",
@@ -190,7 +194,7 @@ def delete_document(
     """
     Permanently deletes a document page and all its nested children.
     """
-    doc = db.query(Document).filter(Document.id == id).first()
+    doc = db.query(Document).filter(Document.id == id, Document.owner_id == current_user.id).first()
     if not doc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -200,10 +204,12 @@ def delete_document(
     # Log activity
     db_log = ActivityLog(
         user_id=current_user.id,
+        category="document",
+        event_type="delete",
         action="Document Deleted",
         details=f"Deleted documentation page '{doc.title}'",
         target_type="Document",
-        target_name=doc.title
+        target_name=doc.title,
     )
     db.add(db_log)
     
@@ -224,6 +230,12 @@ def get_document_versions(
     """
     Lists the version history timeline for a document.
     """
+    doc = db.query(Document).filter(Document.id == id, Document.owner_id == current_user.id).first()
+    if not doc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Document not found"
+        )
     return db.query(DocumentVersion).filter(DocumentVersion.document_id == id).order_by(DocumentVersion.version_number.desc()).all()
 
 @router.post(
@@ -240,7 +252,7 @@ def restore_document_version(
     """
     Restores the content of a document to a specific historical snapshot.
     """
-    doc = db.query(Document).filter(Document.id == id).first()
+    doc = db.query(Document).filter(Document.id == id, Document.owner_id == current_user.id).first()
     if not doc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -276,10 +288,12 @@ def restore_document_version(
     # Log activity
     db_log = ActivityLog(
         user_id=current_user.id,
+        category="document",
+        event_type="restore",
         action="Document Restored",
         details=f"Restored document '{doc.title}' to version {version_number}",
         target_type="Document",
-        target_name=doc.title
+        target_name=doc.title,
     )
     db.add(db_log)
     

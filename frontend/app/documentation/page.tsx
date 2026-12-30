@@ -211,6 +211,7 @@ export default function DocumentationPage() {
     mutationFn: (data: { title: string; content: string }) => documentService.createDocument(data),
     onSuccess: (newDoc) => {
       queryClient.invalidateQueries({ queryKey: ['documents'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
       setSelectedId(newDoc.id)
     }
   })
@@ -230,6 +231,7 @@ export default function DocumentationPage() {
     mutationFn: (id: string) => documentService.deleteDocument(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['documents'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
       setSelectedId(null)
     }
   })

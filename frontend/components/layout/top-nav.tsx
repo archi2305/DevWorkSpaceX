@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { Search, Plus, Bell, Moon, Sun, Folder, CheckSquare, FileText, User as UserIcon } from 'lucide-react'
+import { Search, Plus, Bell, Moon, Sun, Folder, CheckSquare, FileText, User as UserIcon, Sparkles } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { useAuth } from '@/hooks/useAuth'
 import { useQueryClient } from '@tanstack/react-query'
@@ -20,7 +20,7 @@ export function TopNav({ onNotificationClick }: TopNavProps) {
   const router = useRouter()
   const { theme, setTheme } = useTheme()
   const queryClient = useQueryClient()
-  const { isSidebarCollapsed, setSearchQuery: setGlobalSearchQuery, setActiveModal } = useProjectStore()
+  const { isSidebarCollapsed, setSearchQuery: setGlobalSearchQuery, setActiveModal, isCopilotOpen, toggleCopilot } = useProjectStore()
 
   const handleThemeChange = async (newTheme: string) => {
     setTheme(newTheme)
@@ -292,6 +292,21 @@ export function TopNav({ onNotificationClick }: TopNavProps) {
           >
             <Plus className="h-4 w-4" />
             <span className="hidden sm:inline">New</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleCopilot}
+            aria-label="Toggle AI Copilot"
+            title="AI Copilot"
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold transition-all cursor-pointer ${
+              isCopilotOpen
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-border bg-secondary/70 text-foreground hover:border-primary/40 hover:text-primary'
+            }`}
+          >
+            <Sparkles className="h-4 w-4" />
+            <span className="hidden md:inline">Copilot</span>
           </button>
 
           <button

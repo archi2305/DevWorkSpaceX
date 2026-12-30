@@ -31,13 +31,25 @@ class TestProductionReadiness(unittest.TestCase):
         if os.path.exists("./test_suite.db"):
             os.remove("./test_suite.db")
 
+    _ip_counter = 0
+
     def _register_and_login(self, email: str, name: str, password: str = "Password123") -> tuple[str, dict]:
-        reg = self.client.post("/auth/register", json={"email": email, "full_name": name, "password": password})
+        TestProductionReadiness._ip_counter += 1
+        ip_hdr = {"X-Forwarded-For": f"10.0.0.{TestProductionReadiness._ip_counter}"}
+        reg = self.client.post(
+            "/auth/register",
+            json={"email": email, "full_name": name, "password": password},
+            headers=ip_hdr,
+        )
         self.assertIn(reg.status_code, (201, 400, 409), reg.text)
-        login = self.client.post("/auth/login", json={"email": email, "password": password})
+        login = self.client.post(
+            "/auth/login",
+            json={"email": email, "password": password},
+            headers=ip_hdr,
+        )
         self.assertEqual(login.status_code, 200, login.text)
         token = login.json()["access_token"]
-        return token, {"Authorization": f"Bearer {token}"}
+        return token, {"Authorization": f"Bearer {token}", **ip_hdr}
 
     def test_01_production_config_and_health(self):
         self.assertEqual(settings.ENVIRONMENT, "production")
@@ -81,7 +93,13 @@ class TestProductionReadiness(unittest.TestCase):
         self.assertEqual(data["recentProjects"], [])
         self.assertEqual(data["recentTasks"], [])
         self.assertEqual(data["notifications"], [])
-        self.assertEqual(data["aiSuggestions"], [])
+        # Evidence-based empty-workspace guidance (never fake dependency/slow-query claims)
+        suggestion_texts = " ".join(
+            f"{s['title']} {s['description']}" for s in data["aiSuggestions"]
+        ).lower()
+        self.assertNotIn("3 slow queries", suggestion_texts)
+        self.assertNotIn("5 packages", suggestion_texts)
+        self.assertNotIn("outdated dependencies", suggestion_texts)
         self.assertEqual(data["metrics"]["active_projects"], 0)
 
     def test_04_full_crud_sync_and_cross_user_isolation(self):
@@ -162,6 +180,136 @@ class TestProductionReadiness(unittest.TestCase):
             json={"idea": "x", "project_type": "Web", "difficulty": "Beginner", "timeline": "1 Week"},
         )
         self.assertEqual(res.status_code, 401)
+
+    def test_07_copilot_context_completed_sprints_and_isolation(self):
+        from app.database.db import SessionLocal
+        from app.models.user import User
+        from app.services.ai import AIService
+
+        _, hdr_a = self._register_and_login("suite_ctx_a@example.com", "Ctx Alpha")
+        _, hdr_b = self._register_and_login("suite_ctx_b@example.com", "Ctx Beta")
+
+        p_res = self.client.post("/projects", json={"name": "Context Secret Alpha", "status": "In Progress"}, headers=hdr_a)
+        self.assertEqual(p_res.status_code, 201, p_res.text)
+        pid = p_res.json()["id"]
+        sp_res = self.client.post("/sprints", json={"project_id": pid, "name": "Sprint Omega Done", "goal": "Ship v1"}, headers=hdr_a)
+        self.assertEqual(sp_res.status_code, 201, sp_res.text)
+        sid = sp_res.json()["id"]
+        self.assertEqual(self.client.post(f"/sprints/{sid}/start", headers=hdr_a).status_code, 200)
+        self.assertEqual(self.client.post(f"/sprints/{sid}/complete", headers=hdr_a).status_code, 200)
+        self.assertEqual(self.client.post("/milestones", json={"project_id": pid, "title": "Milestone Launch"}, headers=hdr_a).status_code, 201)
+
+        db = SessionLocal()
+        try:
+            user_a = db.query(User).filter(User.email == "suite_ctx_a@example.com").first()
+            user_b = db.query(User).filter(User.email == "suite_ctx_b@example.com").first()
+            ctx_a = AIService._get_workspace_context(db, user_a.id)
+            ctx_b = AIService._get_workspace_context(db, user_b.id)
+        finally:
+            db.close()
+
+        self.assertIn("Sprint Omega Done", ctx_a)
+        self.assertIn("Completed", ctx_a)
+        self.assertIn("Milestone Launch", ctx_a)
+        self.assertIn("Context Secret Alpha", ctx_a)
+        # User B must NOT see User A's project, sprint, or milestone
+        self.assertNotIn("Context Secret Alpha", ctx_b)
+        self.assertNotIn("Sprint Omega Done", ctx_b)
+        self.assertNotIn("Milestone Launch", ctx_b)
+
+    def test_08_zero_story_point_sprint_and_dynamic_audit_stats(self):
+        _, headers = self._register_and_login("suite_zero_sp@example.com", "Zero SP User")
+        p_res = self.client.post("/projects", json={"name": "ZeroSP Project", "status": "In Progress"}, headers=headers)
+        self.assertEqual(p_res.status_code, 201, p_res.text)
+        pid = p_res.json()["id"]
+
+        t1 = self.client.post("/tasks", json={"title": "Task One", "project_id": pid, "status": "Done", "completed": True, "story_points": 0}, headers=headers)
+        t2 = self.client.post("/tasks", json={"title": "Task Two", "project_id": pid, "status": "Todo", "completed": False, "story_points": 0}, headers=headers)
+        self.assertEqual(t1.status_code, 201)
+        self.assertEqual(t2.status_code, 201)
+
+        sp = self.client.post("/sprints", json={"project_id": pid, "name": "ZeroSP Sprint"}, headers=headers)
+        self.assertEqual(sp.status_code, 201)
+        sid = sp.json()["id"]
+        self.assertEqual(self.client.post(f"/sprints/{sid}/tasks", json={"task_ids": [t1.json()["id"], t2.json()["id"]]}, headers=headers).status_code, 200)
+        self.assertEqual(self.client.post(f"/sprints/{sid}/start", headers=headers).status_code, 200)
+
+        stats = self.client.get(f"/sprints/{sid}/stats", headers=headers)
+        self.assertEqual(stats.status_code, 200)
+        body = stats.json()
+        # With 0 story points, progress falls back to task count ratio (1/2 = 50%)
+        self.assertEqual(body["completion_percentage"], 50.0)
+        self.assertTrue(len(body["burndown"]) > 0)
+
+        # Create milestone and check dynamic audit dashboard counters include sprint, milestone, project, task
+        self.assertEqual(self.client.post("/milestones", json={"project_id": pid, "title": "M1"}, headers=headers).status_code, 201)
+        audit = self.client.get("/activities/audit/stats", headers=headers)
+        self.assertEqual(audit.status_code, 200, audit.text)
+        cats = audit.json()["category_counts"]
+        self.assertGreaterEqual(cats.get("project", 0), 1)
+        self.assertGreaterEqual(cats.get("task", 0), 2)
+        self.assertGreaterEqual(cats.get("sprint", 0), 2)
+        self.assertGreaterEqual(cats.get("milestone", 0), 1)
+        self.assertEqual(audit.json()["total_logs"], sum(cats.values()))
+
+    def test_09_document_and_workspace_export_cross_user_isolation(self):
+        _, hdr_a = self._register_and_login("suite_iso_a@example.com", "Iso Alpha")
+        _, hdr_b = self._register_and_login("suite_iso_b@example.com", "Iso Beta")
+
+        p_res = self.client.post("/projects", json={"name": "Private Export Proj", "status": "In Progress"}, headers=hdr_a)
+        self.assertEqual(p_res.status_code, 201)
+        pid = p_res.json()["id"]
+        self.assertEqual(self.client.post("/milestones", json={"project_id": pid, "title": "Private Milestone"}, headers=hdr_a).status_code, 201)
+
+        doc_res = self.client.post("/documents", json={"title": "Private Spec", "content": "Secret design"}, headers=hdr_a)
+        self.assertEqual(doc_res.status_code, 201, doc_res.text)
+        doc_id = doc_res.json()["id"]
+
+        # User B cannot read User A's document or version history
+        self.assertEqual(self.client.get(f"/documents/{doc_id}", headers=hdr_b).status_code, 404)
+        self.assertEqual(self.client.get(f"/documents/{doc_id}/versions", headers=hdr_b).status_code, 404)
+
+        # Workspace export for User A succeeds (including labels/milestones/sprints!) and contains A's records
+        exp_a = self.client.get("/workspace/export?format=json&data_types=projects,documents,milestones,labels,sprints", headers=hdr_a)
+        self.assertEqual(exp_a.status_code, 200, exp_a.text)
+        self.assertIn("Private Export Proj", exp_a.text)
+        self.assertIn("Private Spec", exp_a.text)
+        self.assertIn("Private Milestone", exp_a.text)
+
+        # Workspace export for User B MUST NOT contain User A's data
+        exp_b = self.client.get("/workspace/export?format=json&data_types=projects,documents,milestones,labels,sprints", headers=hdr_b)
+        self.assertEqual(exp_b.status_code, 200, exp_b.text)
+        self.assertNotIn("Private Export Proj", exp_b.text)
+        self.assertNotIn("Private Spec", exp_b.text)
+        self.assertNotIn("Private Milestone", exp_b.text)
+
+    def test_10_legacy_fake_suggestions_filtered(self):
+        from app.database.db import SessionLocal
+        from app.models.suggestion import AISuggestion
+        from app.models.user import User
+
+        _, headers = self._register_and_login("suite_sugg@example.com", "Sugg User")
+        db = SessionLocal()
+        try:
+            u = db.query(User).filter(User.email == "suite_sugg@example.com").first()
+            db.add(AISuggestion(
+                user_id=u.id,
+                priority="high",
+                title="5 outdated dependencies detected",
+                description="Found 3 slow queries and 5 packages needing updates.",
+                action="Review",
+                icon="AlertTriangle",
+            ))
+            db.commit()
+        finally:
+            db.close()
+
+        dash = self.client.get("/dashboard", headers=headers)
+        self.assertEqual(dash.status_code, 200, dash.text)
+        rendered = " ".join(f"{s['title']} {s['description']}" for s in dash.json()["aiSuggestions"]).lower()
+        self.assertNotIn("5 outdated dependencies", rendered)
+        self.assertNotIn("3 slow queries", rendered)
+        self.assertNotIn("5 packages", rendered)
 
 
 if __name__ == "__main__":
