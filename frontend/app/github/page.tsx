@@ -124,37 +124,37 @@ export default function GithubPage() {
       <div className="max-w-6xl mx-auto space-y-6">
         
         {/* Header section */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.06] pb-5 text-left">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5 text-left">
           <div>
-            <h1 className="text-2xl font-bold text-[#F5F5F5] flex items-center gap-2">
-              <svg className="h-6 w-6 text-[#A7ADB5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+              <svg className="h-6 w-6 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
               </svg> GitHub Integrations
             </h1>
-            <p className="text-xs text-[#A7ADB5] mt-1">Connect repositories, link issues, track pull requests, and audit branch pipelines.</p>
+            <p className="text-xs text-muted-foreground mt-1">Connect repositories, link issues, track pull requests, and audit branch pipelines.</p>
           </div>
 
           <div className="flex items-center gap-3">
             <button
               onClick={handleOAuthConnect}
-              className="px-4 py-2 border border-white/[0.08] hover:bg-[#1D2024] text-white font-bold rounded-xl text-xs flex items-center gap-2 cursor-pointer transition-colors"
+              className="px-4 py-2 border border-border hover:bg-elevated text-foreground font-bold rounded-xl text-xs flex items-center gap-2 cursor-pointer transition-colors"
             >
               <Settings className="h-4 w-4" /> Connect via OAuth
             </button>
-            <span className="text-[9px] bg-[#5BB98C]/15 text-[#5BB98C] px-2 py-0.5 rounded font-bold uppercase">Webhook Ready</span>
+            <span className="text-[9px] bg-primary/15 text-primary px-2 py-0.5 rounded font-bold uppercase">Webhook Ready</span>
           </div>
         </div>
 
         {/* Repository Selector */}
-        <div className="bg-[#171A1D] border border-white/[0.06] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="bg-card border border-border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3 text-left">
-            <Code className="h-5 w-5 text-[#A7ADB5]" />
+            <Code className="h-5 w-5 text-muted-foreground" />
             <div>
-              <label className="text-[10px] font-extrabold text-[#7E848C] uppercase tracking-wider block">Active Repository</label>
+              <label className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider block">Active Repository</label>
               <select
                 value={selectedRepoId}
                 onChange={(e) => setSelectedRepoId(e.target.value)}
-                className="bg-transparent border-none text-sm font-bold text-white outline-none cursor-pointer mt-0.5 focus:text-[#5BB98C]"
+                className="bg-transparent border-none text-sm font-bold text-foreground outline-none cursor-pointer mt-0.5 focus:text-primary"
               >
                 {repos.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -168,14 +168,14 @@ export default function GithubPage() {
 
           <button
             onClick={() => refetchRepos()}
-            className="p-2 rounded-xl border border-white/[0.06] bg-[#1D2024] hover:bg-[#23272B] text-white transition-colors cursor-pointer"
+            className="p-2 rounded-xl border border-border bg-elevated hover:bg-secondary text-foreground transition-colors cursor-pointer"
           >
             <RefreshCw className="h-4 w-4" />
           </button>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex border-b border-white/[0.06] gap-6">
+        <div className="flex border-b border-border gap-6">
           {(['prs', 'commits', 'issues', 'branches', 'deployments'] as const).map((tab) => {
             const isActive = activeTab === tab
             const label = tab === 'prs' ? 'Pull Requests' : tab.charAt(0).toUpperCase() + tab.slice(1)
@@ -184,7 +184,7 @@ export default function GithubPage() {
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 className={`pb-3 text-xs font-bold transition-colors cursor-pointer border-b-2 relative -bottom-[2px] ${
-                  isActive ? 'border-[#5BB98C] text-white' : 'border-transparent text-[#7E848C] hover:text-white'
+                  isActive ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {label}
@@ -196,7 +196,7 @@ export default function GithubPage() {
         {/* Main Body */}
         {loadingContent ? (
           <div className="flex h-64 items-center justify-center">
-            <Loader className="h-6 w-6 text-[#5BB98C] animate-spin" />
+            <Loader className="h-6 w-6 text-primary animate-spin" />
           </div>
         ) : (
           <div className="space-y-4">
@@ -205,17 +205,17 @@ export default function GithubPage() {
             {activeTab === 'prs' && (
               <div className="grid grid-cols-1 gap-3">
                 {prs.map((pr) => (
-                  <div key={pr.id} className="p-4 border border-white/[0.06] bg-[#171A1D] rounded-2xl flex flex-wrap items-center justify-between gap-4 text-left">
+                  <div key={pr.id} className="p-4 border border-border bg-card rounded-2xl flex flex-wrap items-center justify-between gap-4 text-left">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <GitPullRequest className="h-4 w-4 text-[#5BB98C]" />
-                        <span className="text-xs font-bold text-white">#{pr.number} {pr.title}</span>
+                        <GitPullRequest className="h-4 w-4 text-primary" />
+                        <span className="text-xs font-bold text-foreground">#{pr.number} {pr.title}</span>
                       </div>
-                      <div className="flex items-center gap-2.5 text-[10px] text-[#7E848C]">
+                      <div className="flex items-center gap-2.5 text-[10px] text-muted-foreground">
                         <span className={`px-2 py-0.5 rounded font-extrabold uppercase text-[9px] ${
-                          pr.state === 'open' ? 'bg-[#5BB98C]/15 text-[#5BB98C]' : 'bg-purple-500/15 text-purple-400'
+                          pr.state === 'open' ? 'bg-primary/15 text-primary' : 'bg-primary/15 text-primary'
                         }`}>{pr.state}</span>
-                        <a href={pr.html_url} target="_blank" rel="noopener noreferrer" className="hover:text-white flex items-center gap-1">
+                        <a href={pr.html_url} target="_blank" rel="noopener noreferrer" className="hover:text-foreground flex items-center gap-1">
                           View on GitHub <ExternalLink className="h-3 w-3" />
                         </a>
                       </div>
@@ -223,15 +223,15 @@ export default function GithubPage() {
 
                     <div className="flex items-center gap-2">
                       {pr.task_id ? (
-                        <span className="text-[10px] bg-white/[0.04] border border-white/5 rounded-lg px-2.5 py-1.5 text-white font-mono flex items-center gap-1">
-                          <Link2 className="h-3 w-3 text-[#5BB98C]" /> Linked to Task
+                        <span className="text-[10px] bg-elevated/40 border border-border/70 rounded-lg px-2.5 py-1.5 text-foreground font-mono flex items-center gap-1">
+                          <Link2 className="h-3 w-3 text-primary" /> Linked to Task
                         </span>
                       ) : linkPrId === pr.id ? (
-                        <div className="flex items-center gap-2 bg-[#1D2024] border border-white/[0.06] rounded-xl px-2 py-1">
+                        <div className="flex items-center gap-2 bg-elevated border border-border rounded-xl px-2 py-1">
                           <select
                             value={selectedTaskId}
                             onChange={(e) => setSelectedTaskId(e.target.value)}
-                            className="bg-transparent border-none text-[10px] text-[#A7ADB5] outline-none cursor-pointer focus:text-white"
+                            className="bg-transparent border-none text-[10px] text-muted-foreground outline-none cursor-pointer focus:text-foreground"
                           >
                             <option value="">Select Task...</option>
                             {tasks.map((t) => (
@@ -242,7 +242,7 @@ export default function GithubPage() {
                           </select>
                           <button
                             onClick={() => handleLinkPr(pr.id)}
-                            className="px-2.5 py-1 bg-[#5BB98C] hover:bg-[#5BB98C]/90 text-[#111315] font-bold rounded-lg text-[9px] cursor-pointer"
+                            className="px-2.5 py-1 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-lg text-[9px] cursor-pointer"
                           >
                             Save
                           </button>
@@ -250,7 +250,7 @@ export default function GithubPage() {
                       ) : (
                         <button
                           onClick={() => setLinkPrId(pr.id)}
-                          className="px-3 py-1.5 border border-white/[0.08] hover:bg-[#1D2024] text-white font-bold rounded-xl text-[10px] flex items-center gap-1.5 cursor-pointer transition-colors"
+                          className="px-3 py-1.5 border border-border hover:bg-elevated text-foreground font-bold rounded-xl text-[10px] flex items-center gap-1.5 cursor-pointer transition-colors"
                         >
                           <Link2 className="h-3 w-3" /> Link Task
                         </button>
@@ -259,7 +259,7 @@ export default function GithubPage() {
                   </div>
                 ))}
                 {prs.length === 0 && (
-                  <div className="py-12 border border-dashed border-white/10 rounded-2xl text-center bg-[#171A1D] text-[#7E848C] text-xs">
+                  <div className="py-12 border border-dashed border-border rounded-2xl text-center bg-card text-muted-foreground text-xs">
                     No pull requests detected in this repository.
                   </div>
                 )}
@@ -270,20 +270,20 @@ export default function GithubPage() {
             {activeTab === 'commits' && (
               <div className="grid grid-cols-1 gap-3">
                 {commits.map((c) => (
-                  <div key={c.id} className="p-4 border border-white/[0.06] bg-[#171A1D] rounded-2xl flex flex-wrap items-center justify-between gap-4 text-left">
+                  <div key={c.id} className="p-4 border border-border bg-card rounded-2xl flex flex-wrap items-center justify-between gap-4 text-left">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <GitCommit className="h-4 w-4 text-blue-400" />
-                        <span className="text-xs font-bold text-white">{c.message}</span>
+                        <GitCommit className="h-4 w-4 text-blue-700 dark:text-blue-400" />
+                        <span className="text-xs font-bold text-foreground">{c.message}</span>
                       </div>
-                      <span className="text-[10px] text-[#7E848C] block">Committed by {c.author}</span>
+                      <span className="text-[10px] text-muted-foreground block">Committed by {c.author}</span>
                     </div>
 
                     <a
                       href={c.html_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 bg-[#1D2024] hover:bg-[#23272B] border border-white/[0.06] text-white font-mono text-[9px] rounded-lg flex items-center gap-1"
+                      className="px-3 py-1.5 bg-elevated hover:bg-secondary border border-border text-foreground font-mono text-[9px] rounded-lg flex items-center gap-1"
                     >
                       {c.sha.slice(0, 7)} <ExternalLink className="h-3 w-3" />
                     </a>
@@ -296,16 +296,16 @@ export default function GithubPage() {
             {activeTab === 'issues' && (
               <div className="grid grid-cols-1 gap-3">
                 {issues.map((issue) => (
-                  <div key={issue.id} className="p-4 border border-white/[0.06] bg-[#171A1D] rounded-2xl flex flex-wrap items-center justify-between gap-4 text-left">
+                  <div key={issue.id} className="p-4 border border-border bg-card rounded-2xl flex flex-wrap items-center justify-between gap-4 text-left">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <AlertCircle className="h-4 w-4 text-yellow-500" />
-                        <span className="text-xs font-bold text-white">#{issue.number} {issue.title}</span>
+                        <span className="text-xs font-bold text-foreground">#{issue.number} {issue.title}</span>
                       </div>
-                      <span className="text-[9px] bg-yellow-500/15 text-yellow-400 px-2 py-0.5 rounded font-extrabold uppercase inline-block">{issue.state}</span>
+                      <span className="text-[9px] bg-yellow-500/15 text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded font-extrabold uppercase inline-block">{issue.state}</span>
                     </div>
 
-                    <a href={issue.html_url} target="_blank" rel="noopener noreferrer" className="p-2 rounded-xl border border-white/[0.06] bg-[#1D2024] hover:bg-[#23272B] text-white">
+                    <a href={issue.html_url} target="_blank" rel="noopener noreferrer" className="p-2 rounded-xl border border-border bg-elevated hover:bg-secondary text-foreground">
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   </div>
@@ -317,14 +317,14 @@ export default function GithubPage() {
             {activeTab === 'branches' && (
               <div className="grid grid-cols-1 gap-3">
                 {branches.map((b) => (
-                  <div key={b.id} className="p-4 border border-white/[0.06] bg-[#171A1D] rounded-2xl flex flex-wrap items-center justify-between gap-4 text-left">
+                  <div key={b.id} className="p-4 border border-border bg-card rounded-2xl flex flex-wrap items-center justify-between gap-4 text-left">
                     <div className="flex items-center gap-2">
-                      <GitBranch className="h-4 w-4 text-purple-400" />
-                      <span className="text-xs font-bold text-white">{b.name}</span>
+                      <GitBranch className="h-4 w-4 text-primary" />
+                      <span className="text-xs font-bold text-foreground">{b.name}</span>
                     </div>
 
                     {b.protected && (
-                      <span className="text-[9px] bg-red-500/15 text-red-400 px-2 py-0.5 rounded font-bold uppercase">
+                      <span className="text-[9px] bg-red-500/15 text-red-700 dark:text-red-400 px-2 py-0.5 rounded font-bold uppercase">
                         Protected
                       </span>
                     )}
@@ -337,17 +337,17 @@ export default function GithubPage() {
             {activeTab === 'deployments' && (
               <div className="grid grid-cols-1 gap-3">
                 {deployments.map((d) => (
-                  <div key={d.id} className="p-4 border border-white/[0.06] bg-[#171A1D] rounded-2xl flex flex-wrap items-center justify-between gap-4 text-left">
+                  <div key={d.id} className="p-4 border border-border bg-card rounded-2xl flex flex-wrap items-center justify-between gap-4 text-left">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <Server className="h-4 w-4 text-blue-400" />
-                        <span className="text-xs font-bold text-white">Deployed to {d.environment}</span>
+                        <Server className="h-4 w-4 text-blue-700 dark:text-blue-400" />
+                        <span className="text-xs font-bold text-foreground">Deployed to {d.environment}</span>
                       </div>
-                      <span className="text-[10px] text-[#7E848C] block">Updated: {new Date(d.updated_at).toLocaleString()}</span>
+                      <span className="text-[10px] text-muted-foreground block">Updated: {new Date(d.updated_at).toLocaleString()}</span>
                     </div>
 
                     <span className={`text-[9px] px-2.5 py-1 rounded font-extrabold uppercase ${
-                      d.status === 'success' ? 'bg-[#5BB98C]/15 text-[#5BB98C]' : 'bg-red-500/15 text-red-400'
+                      d.status === 'success' ? 'bg-primary/15 text-primary' : 'bg-red-500/15 text-red-700 dark:text-red-400'
                     }`}>{d.status}</span>
                   </div>
                 ))}

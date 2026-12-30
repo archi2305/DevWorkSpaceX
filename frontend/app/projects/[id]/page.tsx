@@ -56,11 +56,11 @@ const icons = ['🚀', '🎨', '💻', '🔒', '📊', '⚡', '🤖', '🌍', '�
 
 // Color mapping matching color theme values
 const colorClasses: Record<string, { bg: string; text: string; border: string; dot: string }> = {
-  blue: { bg: 'bg-[#5BB98C]/10', text: 'text-[#5BB98C]', border: 'border-[#5BB98C]/20', dot: 'bg-[#5BB98C]' },
-  green: { bg: 'bg-[#5BB98C]/10', text: 'text-[#5BB98C]', border: 'border-[#5BB98C]/20', dot: 'bg-[#5BB98C]' },
-  yellow: { bg: 'bg-[#F2C94C]/10', text: 'text-[#F2C94C]', border: 'border-[#F2C94C]/20', dot: 'bg-[#F2C94C]' },
-  purple: { bg: 'bg-purple-500/10', text: 'text-purple-400', border: 'border-purple-500/20', dot: 'bg-purple-500' },
-  red: { bg: 'bg-[#EB5757]/10', text: 'text-[#EB5757]', border: 'border-[#EB5757]/20', dot: 'bg-[#EB5757]' },
+  blue: { bg: 'bg-primary/10', text: 'text-primary', border: 'border-primary/20', dot: 'bg-primary' },
+  green: { bg: 'bg-primary/10', text: 'text-primary', border: 'border-primary/20', dot: 'bg-primary' },
+  yellow: { bg: 'bg-amber-500/10', text: 'text-amber-600 dark:text-amber-400', border: 'border-amber-500/20', dot: 'bg-amber-500' },
+  purple: { bg: 'bg-primary/10', text: 'text-primary', border: 'border-primary/20', dot: 'bg-primary/15' },
+  red: { bg: 'bg-destructive/10', text: 'text-destructive', border: 'border-destructive/20', dot: 'bg-destructive' },
   indigo: { bg: 'bg-indigo-500/10', text: 'text-indigo-400', border: 'border-indigo-500/20', dot: 'bg-indigo-500' },
   pink: { bg: 'bg-pink-500/10', text: 'text-pink-400', border: 'border-pink-500/20', dot: 'bg-pink-500' },
   orange: { bg: 'bg-orange-500/10', text: 'text-orange-400', border: 'border-orange-500/20', dot: 'bg-orange-500' },
@@ -703,22 +703,22 @@ export default function ProjectDetailsPage({ params }: PageProps) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#111315] text-[#F5F5F5] p-8 flex flex-col items-center justify-center space-y-4">
-        <div className="h-8 w-8 border-4 border-[#5BB98C]/20 border-t-[#5BB98C] rounded-full animate-spin" />
-        <p className="text-sm text-[#A7ADB5]">Loading project details...</p>
+      <div className="min-h-screen bg-background text-foreground p-8 flex flex-col items-center justify-center space-y-4">
+        <div className="h-8 w-8 border-4 border-primary/20 border-t-[#5BB98C] rounded-full animate-spin" />
+        <p className="text-sm text-muted-foreground">Loading project details...</p>
       </div>
     )
   }
 
   if (error || !project) {
     return (
-      <div className="min-h-screen bg-[#111315] text-[#F5F5F5] p-8 flex flex-col items-center justify-center space-y-4">
-        <AlertCircle className="h-12 w-12 text-[#EB5757]" />
-        <h2 className="text-lg font-semibold text-[#F5F5F5]">Project Not Found</h2>
-        <p className="text-sm text-[#A7ADB5]">This project does not exist or you lack access permissions.</p>
+      <div className="min-h-screen bg-background text-foreground p-8 flex flex-col items-center justify-center space-y-4">
+        <AlertCircle className="h-12 w-12 text-destructive" />
+        <h2 className="text-lg font-semibold text-foreground">Project Not Found</h2>
+        <p className="text-sm text-muted-foreground">This project does not exist or you lack access permissions.</p>
         <button
           onClick={() => router.push('/')}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#5BB98C] px-4 py-2 text-xs font-semibold text-[#111315] hover:bg-[#5BB98C]/90 transition-all cursor-pointer shadow-md"
+          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-all cursor-pointer shadow-md"
         >
           <ArrowLeft className="h-4 w-4" /> Go back to Dashboard
         </button>
@@ -809,61 +809,61 @@ export default function ProjectDetailsPage({ params }: PageProps) {
     const progress = totalPoints > 0 ? Math.round((completedPoints / totalPoints) * 100) : 0
 
     return (
-      <div key={sprint.id} className="rounded-2xl border border-white/[0.06] bg-[#171A1D] p-5 space-y-4">
+      <div key={sprint.id} className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[9px] font-bold uppercase text-[#A7ADB5]">
+            <span className="rounded-md border border-border bg-elevated/50 px-2 py-0.5 text-[9px] font-bold uppercase text-muted-foreground">
               {sprint.status}
             </span>
-            <h3 className="mt-2 text-sm font-bold text-white">{sprint.name}</h3>
-            <p className="mt-1 text-xs text-[#A7ADB5]">{sprint.goal || 'No sprint goal set'}</p>
+            <h3 className="mt-2 text-sm font-bold text-foreground">{sprint.name}</h3>
+            <p className="mt-1 text-xs text-muted-foreground">{sprint.goal || 'No sprint goal set'}</p>
           </div>
           <div className="flex items-center gap-2">
             {sprint.status === 'Planned' && (
-              <button onClick={() => handleStartProjectSprint(sprint.id)} className="rounded-lg border border-[#5BB98C]/20 bg-[#5BB98C]/10 px-3 py-1.5 text-[10px] font-bold text-[#5BB98C]">
+              <button onClick={() => handleStartProjectSprint(sprint.id)} className="rounded-lg border border-primary/20 bg-primary/10 px-3 py-1.5 text-[10px] font-bold text-primary">
                 Start
               </button>
             )}
             {sprint.status === 'Active' && (
-              <button onClick={() => handleCompleteProjectSprint(sprint.id)} className="rounded-lg bg-[#5BB98C] px-3 py-1.5 text-[10px] font-bold text-[#111315]">
+              <button onClick={() => handleCompleteProjectSprint(sprint.id)} className="rounded-lg bg-primary px-3 py-1.5 text-[10px] font-bold text-primary-foreground">
                 Complete
               </button>
             )}
             {sprint.status !== 'Active' && (
-              <button onClick={() => handleArchiveProjectSprint(sprint.id)} className="rounded-lg border border-white/[0.06] px-3 py-1.5 text-[10px] font-bold text-[#A7ADB5] hover:text-[#F2C94C]">
+              <button onClick={() => handleArchiveProjectSprint(sprint.id)} className="rounded-lg border border-border px-3 py-1.5 text-[10px] font-bold text-muted-foreground hover:text-amber-600 dark:text-amber-400">
                 Archive
               </button>
             )}
           </div>
         </div>
         <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-xl bg-[#1D2024] p-3">
-            <p className="text-[9px] uppercase text-[#7E848C]">Progress</p>
-            <p className="text-lg font-bold text-white">{progress}%</p>
+          <div className="rounded-xl bg-elevated p-3">
+            <p className="text-[9px] uppercase text-muted-foreground">Progress</p>
+            <p className="text-lg font-bold text-foreground">{progress}%</p>
           </div>
-          <div className="rounded-xl bg-[#1D2024] p-3">
-            <p className="text-[9px] uppercase text-[#7E848C]">Points</p>
-            <p className="text-lg font-bold text-white">{completedPoints}/{totalPoints}</p>
+          <div className="rounded-xl bg-elevated p-3">
+            <p className="text-[9px] uppercase text-muted-foreground">Points</p>
+            <p className="text-lg font-bold text-foreground">{completedPoints}/{totalPoints}</p>
           </div>
-          <div className="rounded-xl bg-[#1D2024] p-3">
-            <p className="text-[9px] uppercase text-[#7E848C]">Tasks</p>
-            <p className="text-lg font-bold text-white">{sprintTasks.length}</p>
+          <div className="rounded-xl bg-elevated p-3">
+            <p className="text-[9px] uppercase text-muted-foreground">Tasks</p>
+            <p className="text-lg font-bold text-foreground">{sprintTasks.length}</p>
           </div>
         </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-[#2E3339]">
-          <div className="h-full rounded-full bg-[#5BB98C]" style={{ width: `${progress}%` }} />
+        <div className="h-1.5 overflow-hidden rounded-full bg-elevated">
+          <div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
         </div>
         <div className="space-y-2">
           {sprintTasks.map(task => (
-            <div key={task.id} className="flex items-center justify-between rounded-lg border border-white/[0.04] bg-[#1D2024] px-3 py-2">
-              <span className="text-xs font-semibold text-white">{task.title}</span>
-              <button onClick={() => handleRemoveTaskFromProjectSprint(sprint.id, task.id)} className="text-[10px] font-bold text-[#A7ADB5] hover:text-[#EB5757]">
+            <div key={task.id} className="flex items-center justify-between rounded-lg border border-border bg-elevated px-3 py-2">
+              <span className="text-xs font-semibold text-foreground">{task.title}</span>
+              <button onClick={() => handleRemoveTaskFromProjectSprint(sprint.id, task.id)} className="text-[10px] font-bold text-muted-foreground hover:text-destructive">
                 Remove
               </button>
             </div>
           ))}
           {sprintTasks.length === 0 && (
-            <p className="rounded-lg border border-dashed border-white/[0.06] py-4 text-center text-xs text-[#7E848C]">
+            <p className="rounded-lg border border-dashed border-border py-4 text-center text-xs text-muted-foreground">
               No tasks in this sprint.
             </p>
           )}
@@ -873,57 +873,57 @@ export default function ProjectDetailsPage({ params }: PageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#111315] text-[#F5F5F5] p-8 space-y-8 transition-colors duration-300">
+    <div className="min-h-screen bg-background text-foreground p-8 space-y-8 transition-colors duration-300">
       {/* Cover Image Banner */}
       {project.cover_image && (
-        <div className="w-full h-48 rounded-2xl overflow-hidden border border-white/[0.06] relative bg-[#171A1D]/30 shadow-inner">
+        <div className="w-full h-48 rounded-2xl overflow-hidden border border-border relative bg-card/30 shadow-inner">
           <img src={project.cover_image} alt={project.name} className="w-full h-full object-cover opacity-90 transition-opacity hover:opacity-100 duration-500" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#111315] via-transparent to-transparent" />
         </div>
       )}
 
       {/* Header Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.06] pb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-6">
         <div className="flex items-center gap-4">
           <button
             onClick={() => router.push('/')}
-            className="rounded-xl border border-white/[0.06] bg-[#171A1D] p-2.5 text-[#A7ADB5] hover:bg-[#23272B] hover:text-[#F5F5F5] transition-all cursor-pointer shadow-sm"
+            className="rounded-xl border border-border bg-card p-2.5 text-muted-foreground hover:bg-secondary hover:text-foreground transition-all cursor-pointer shadow-sm"
           >
             <ArrowLeft className="h-4.5 w-4.5" />
           </button>
           
           <div className="flex items-center gap-3">
-            <span className="text-4xl p-2.5 bg-[#171A1D] rounded-xl border border-white/[0.06] shadow-sm hover:scale-105 transition-transform duration-300">{project.icon || '🚀'}</span>
+            <span className="text-4xl p-2.5 bg-card rounded-xl border border-border shadow-sm hover:scale-105 transition-transform duration-300">{project.icon || '🚀'}</span>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-bold text-[#F5F5F5] tracking-tight">{project.name}</h1>
+                <h1 className="text-2xl font-bold text-foreground tracking-tight">{project.name}</h1>
                 <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold border ${themeClass.text} ${themeClass.border} ${themeClass.bg}`}>
                   {project.status}
                 </span>
-                <span className="text-xs rounded-full border border-white/[0.06] bg-[#1D2024] px-2.5 py-0.5 text-[#A7ADB5] font-medium">
+                <span className="text-xs rounded-full border border-border bg-elevated px-2.5 py-0.5 text-muted-foreground font-medium">
                   {project.visibility}
                 </span>
                 {project.is_archived && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#F2C94C]/10 px-2.5 py-0.5 text-xs font-semibold text-[#F2C94C] border border-[#F2C94C]/20">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-600 dark:text-amber-400 border border-amber-500/20">
                     Archived
                   </span>
                 )}
-                <div className="flex items-center gap-1.5 border-l border-white/[0.06] pl-2.5 ml-1">
+                <div className="flex items-center gap-1.5 border-l border-border pl-2.5 ml-1">
                   <button
                     onClick={handleFavoriteToggle}
-                    className="text-[#7E848C] hover:text-[#F2C94C] transition-colors cursor-pointer"
+                    className="text-muted-foreground hover:text-amber-600 dark:text-amber-400 transition-colors cursor-pointer"
                   >
-                    <Star className={`h-4.5 w-4.5 ${project.is_favorite ? 'text-[#F2C94C] fill-current' : ''}`} />
+                    <Star className={`h-4.5 w-4.5 ${project.is_favorite ? 'text-amber-600 dark:text-amber-400 fill-current' : ''}`} />
                   </button>
                   <button
                     onClick={handlePinToggle}
-                    className="text-[#7E848C] hover:text-[#5BB98C] transition-colors cursor-pointer"
+                    className="text-muted-foreground hover:text-primary transition-colors cursor-pointer"
                   >
-                    <Pin className={`h-4.5 w-4.5 ${project.is_pinned ? 'text-[#5BB98C]' : ''}`} />
+                    <Pin className={`h-4.5 w-4.5 ${project.is_pinned ? 'text-primary' : ''}`} />
                   </button>
                 </div>
               </div>
-              <p className="text-xs text-[#7E848C] mt-1.5 flex items-center gap-1.5">
+              <p className="text-xs text-muted-foreground mt-1.5 flex items-center gap-1.5">
                 <Calendar className="h-3 w-3" />
                 Created {new Date(project.created_at).toLocaleDateString()}
               </p>
@@ -937,21 +937,21 @@ export default function ProjectDetailsPage({ params }: PageProps) {
               onClick={() => setIsAdvancedFiltersOpen(!isAdvancedFiltersOpen)}
               className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-all cursor-pointer shadow-sm hover:-translate-y-0.5 ${
                 isAdvancedFiltersOpen
-                  ? 'bg-[#5BB98C]/10 border-[#5BB98C]/20 text-[#5BB98C]'
-                  : 'bg-[#171A1D] border-white/[0.06] text-[#F5F5F5] hover:bg-[#23272B]'
+                  ? 'bg-primary/10 border-primary/20 text-primary'
+                  : 'bg-card border-border text-foreground hover:bg-secondary'
               }`}
             >
               <Filter className="h-3.5 w-3.5" /> Filters
             </button>
             <button
               onClick={() => setIsLabelManagerOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.06] bg-[#171A1D] px-4 py-2.5 text-xs font-semibold text-[#F5F5F5] hover:bg-[#23272B] transition-all cursor-pointer shadow-sm hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-semibold text-foreground hover:bg-secondary transition-all cursor-pointer shadow-sm hover:-translate-y-0.5"
             >
               <Tag className="h-3.5 w-3.5" /> Manage Tags
             </button>
             <button
               onClick={() => setIsEditOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.06] bg-[#171A1D] px-4 py-2.5 text-xs font-semibold text-[#F5F5F5] hover:bg-[#23272B] transition-all cursor-pointer shadow-sm hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-semibold text-foreground hover:bg-secondary transition-all cursor-pointer shadow-sm hover:-translate-y-0.5"
             >
               <Edit3 className="h-3.5 w-3.5" /> Edit Project
             </button>
@@ -959,8 +959,8 @@ export default function ProjectDetailsPage({ params }: PageProps) {
               onClick={handleArchiveToggle}
               className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-all cursor-pointer shadow-sm hover:-translate-y-0.5 ${
                 project.is_archived
-                  ? 'bg-[#F2C94C]/10 border-[#F2C94C]/20 text-[#F2C94C] hover:bg-[#F2C94C]/20'
-                  : 'bg-[#171A1D] border-white/[0.06] text-[#F5F5F5] hover:bg-[#23272B]'
+                  ? 'bg-amber-500/10 border-amber-500/20 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20'
+                  : 'bg-card border-border text-foreground hover:bg-secondary'
               }`}
             >
               {project.is_archived ? <ArchiveRestore className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
@@ -968,7 +968,7 @@ export default function ProjectDetailsPage({ params }: PageProps) {
             </button>
             <button
               onClick={() => setIsDeleteOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#EB5757]/10 border border-[#EB5757]/20 px-4 py-2.5 text-xs font-semibold text-[#EB5757] hover:bg-[#EB5757]/20 transition-all cursor-pointer shadow-sm hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 rounded-xl bg-destructive/10 border border-destructive/20 px-4 py-2.5 text-xs font-semibold text-destructive hover:bg-destructive/20 transition-all cursor-pointer shadow-sm hover:-translate-y-0.5"
             >
               <Trash2 className="h-3.5 w-3.5" /> Delete
             </button>
@@ -1006,13 +1006,13 @@ export default function ProjectDetailsPage({ params }: PageProps) {
         </motion.div>
       )}
 
-      <div className="flex items-center gap-2 border-b border-white/[0.06]">
+      <div className="flex items-center gap-2 border-b border-border">
         <button
           onClick={() => setActiveProjectTab('kanban')}
           className={`px-4 py-3 text-xs font-bold transition-colors ${
             activeProjectTab === 'kanban'
-              ? 'border-b-2 border-[#5BB98C] text-[#5BB98C]'
-              : 'text-[#A7ADB5] hover:text-white'
+              ? 'border-b-2 border-primary text-primary'
+              : 'text-muted-foreground hover:text-foreground'
           }`}
         >
           Kanban
@@ -1021,8 +1021,8 @@ export default function ProjectDetailsPage({ params }: PageProps) {
           onClick={() => setActiveProjectTab('sprints')}
           className={`px-4 py-3 text-xs font-bold transition-colors ${
             activeProjectTab === 'sprints'
-              ? 'border-b-2 border-[#5BB98C] text-[#5BB98C]'
-              : 'text-[#A7ADB5] hover:text-white'
+              ? 'border-b-2 border-primary text-primary'
+              : 'text-muted-foreground hover:text-foreground'
           }`}
         >
           Sprints
@@ -1031,8 +1031,8 @@ export default function ProjectDetailsPage({ params }: PageProps) {
           onClick={() => setActiveProjectTab('milestones')}
           className={`px-4 py-3 text-xs font-bold transition-colors ${
             activeProjectTab === 'milestones'
-              ? 'border-b-2 border-[#5BB98C] text-[#5BB98C]'
-              : 'text-[#A7ADB5] hover:text-white'
+              ? 'border-b-2 border-primary text-primary'
+              : 'text-muted-foreground hover:text-foreground'
           }`}
         >
           Milestones
@@ -1041,8 +1041,8 @@ export default function ProjectDetailsPage({ params }: PageProps) {
           onClick={() => setActiveProjectTab('discussions')}
           className={`px-4 py-3 text-xs font-bold transition-colors ${
             activeProjectTab === 'discussions'
-              ? 'border-b-2 border-[#5BB98C] text-[#5BB98C]'
-              : 'text-[#A7ADB5] hover:text-white'
+              ? 'border-b-2 border-primary text-primary'
+              : 'text-muted-foreground hover:text-foreground'
           }`}
         >
           Discussions
@@ -1066,12 +1066,12 @@ export default function ProjectDetailsPage({ params }: PageProps) {
           <div className="space-y-6">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-xs font-bold uppercase tracking-wider text-[#7E848C]">Project Sprints</h2>
-                <p className="mt-1 text-xs text-[#A7ADB5]">Plan sprint goals, start cycles, complete work, and track story points.</p>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Project Sprints</h2>
+                <p className="mt-1 text-xs text-muted-foreground">Plan sprint goals, start cycles, complete work, and track story points.</p>
               </div>
               <button
                 onClick={handleCreateProjectSprint}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#5BB98C] px-4 py-2 text-xs font-bold text-[#111315]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground"
               >
                 <Plus className="h-4 w-4" /> Create Sprint
               </button>
@@ -1079,36 +1079,36 @@ export default function ProjectDetailsPage({ params }: PageProps) {
 
             {projectActiveSprint && (
               <div className="space-y-3">
-                <h3 className="text-[10px] font-bold uppercase tracking-wider text-[#5BB98C]">Active Sprint</h3>
+                <h3 className="text-[10px] font-bold uppercase tracking-wider text-primary">Active Sprint</h3>
                 {renderProjectSprintCard(projectActiveSprint)}
               </div>
             )}
 
             <div className="space-y-3">
-              <h3 className="text-[10px] font-bold uppercase tracking-wider text-[#7E848C]">Planned ({projectPlannedSprints.length})</h3>
+              <h3 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Planned ({projectPlannedSprints.length})</h3>
               {projectPlannedSprints.map(renderProjectSprintCard)}
               {projectPlannedSprints.length === 0 && (
-                <p className="rounded-2xl border border-dashed border-white/[0.06] py-8 text-center text-xs text-[#7E848C]">No planned sprints.</p>
+                <p className="rounded-2xl border border-dashed border-border py-8 text-center text-xs text-muted-foreground">No planned sprints.</p>
               )}
             </div>
 
             <div className="space-y-3">
-              <h3 className="text-[10px] font-bold uppercase tracking-wider text-[#7E848C]">Completed ({projectCompletedSprints.length})</h3>
+              <h3 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Completed ({projectCompletedSprints.length})</h3>
               {projectCompletedSprints.map(renderProjectSprintCard)}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/[0.06] bg-[#171A1D] p-5 space-y-4">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
             <div>
-              <h3 className="text-sm font-bold text-white">Backlog</h3>
-              <p className="mt-1 text-[10px] text-[#A7ADB5]">Unassigned tasks ready for sprint planning.</p>
+              <h3 className="text-sm font-bold text-foreground">Backlog</h3>
+              <p className="mt-1 text-[10px] text-muted-foreground">Unassigned tasks ready for sprint planning.</p>
             </div>
             <div className="space-y-2 max-h-[680px] overflow-y-auto pr-1">
               {projectBacklogTasks.map(task => (
-                <div key={task.id} className="rounded-xl border border-white/[0.04] bg-[#1D2024] p-3 space-y-2">
+                <div key={task.id} className="rounded-xl border border-border bg-elevated p-3 space-y-2">
                   <div>
-                    <p className="text-xs font-bold text-white">{task.title}</p>
-                    <p className="mt-1 text-[10px] text-[#7E848C]">{task.story_points || 0} pts · {task.priority}</p>
+                    <p className="text-xs font-bold text-foreground">{task.title}</p>
+                    <p className="mt-1 text-[10px] text-muted-foreground">{task.story_points || 0} pts · {task.priority}</p>
                   </div>
                   <select
                     defaultValue=""
@@ -1118,7 +1118,7 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                         e.currentTarget.value = ''
                       }
                     }}
-                    className="w-full rounded-lg border border-white/[0.06] bg-[#171A1D] px-2 py-1.5 text-[10px] text-white outline-none"
+                    className="w-full rounded-lg border border-border bg-card px-2 py-1.5 text-[10px] text-foreground outline-none"
                   >
                     <option value="">Add to sprint</option>
                     {projectSprints.filter(sprint => sprint.status !== 'Completed').map(sprint => (
@@ -1128,7 +1128,7 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                 </div>
               ))}
               {projectBacklogTasks.length === 0 && (
-                <p className="rounded-xl border border-dashed border-white/[0.06] py-8 text-center text-xs text-[#7E848C]">No backlog tasks.</p>
+                <p className="rounded-xl border border-dashed border-border py-8 text-center text-xs text-muted-foreground">No backlog tasks.</p>
               )}
             </div>
           </div>
@@ -1139,24 +1139,24 @@ export default function ProjectDetailsPage({ params }: PageProps) {
       {activeProjectTab === 'kanban' && <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           {/* About Project Card */}
-          <div className="rounded-2xl border border-white/[0.06] bg-gradient-to-br from-[#171A1D] to-[#111315] p-6 space-y-4 shadow-lg hover:shadow-xl transition-all duration-300">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#7E848C] text-left">About Project</h2>
-            <p className="text-sm text-[#A7ADB5] leading-relaxed text-left font-medium">
+          <div className="rounded-2xl border border-border bg-gradient-to-br from-card to-[#111315] p-6 space-y-4 shadow-lg hover:shadow-xl transition-all duration-300">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground text-left">About Project</h2>
+            <p className="text-sm text-muted-foreground leading-relaxed text-left font-medium">
               {project.description || 'No description provided for this project.'}
             </p>
             
             {/* Progress Visual */}
             <div className="space-y-2 pt-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#7E848C] uppercase tracking-wide">Overall Progress</span>
-                <span className="text-sm font-bold text-[#5BB98C]">{project.progress}%</span>
+                <span className="text-xs font-bold text-muted-foreground uppercase tracking-wide">Overall Progress</span>
+                <span className="text-sm font-bold text-primary">{project.progress}%</span>
               </div>
-              <div className="h-2 w-full rounded-full bg-[#1D2024] overflow-hidden shadow-inner">
+              <div className="h-2 w-full rounded-full bg-elevated overflow-hidden shadow-inner">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${project.progress}%` }}
                   transition={{ duration: 0.8, ease: 'easeOut' }}
-                  className="h-full bg-gradient-to-r from-[#5BB98C] to-[#B7E4C7] rounded-full shadow"
+                  className="h-full bg-gradient-to-r from-primary to-[#B7E4C7] rounded-full shadow"
                 />
               </div>
             </div>
@@ -1165,10 +1165,10 @@ export default function ProjectDetailsPage({ params }: PageProps) {
           {/* Kanban Section with Real Tasks */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[#7E848C]">Sprint Kanban Board</h2>
+              <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Sprint Kanban Board</h2>
               <button
                 onClick={() => setIsTaskCreateOpen(true)}
-                className="inline-flex items-center gap-1.5 text-xs text-[#5BB98C] hover:text-[#B7E4C7] transition-colors font-bold cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs text-primary hover:text-secondary-foreground transition-colors font-bold cursor-pointer"
               >
                 <Plus className="h-4 w-4" /> Create Task
               </button>
@@ -1176,12 +1176,12 @@ export default function ProjectDetailsPage({ params }: PageProps) {
 
             {/* Labels filter pill bar */}
             {allLabels.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 bg-[#171A1D] border border-white/[0.04] p-2 rounded-xl text-left">
-                <span className="text-[10px] font-bold text-[#7E848C] uppercase px-1">Filter:</span>
+              <div className="flex flex-wrap items-center gap-2 bg-card border border-border p-2 rounded-xl text-left">
+                <span className="text-[10px] font-bold text-muted-foreground uppercase px-1">Filter:</span>
                 <button
                   onClick={() => setFilterLabelId('')}
                   className={`text-[9px] px-2.5 py-1 rounded-lg font-bold transition-all border cursor-pointer ${
-                    !filterLabelId ? 'bg-white/10 text-white border-white/20' : 'bg-transparent text-[#A7ADB5] border-transparent'
+                    !filterLabelId ? 'bg-elevated text-foreground border-border' : 'bg-transparent text-muted-foreground border-transparent'
                   }`}
                 >
                   All Tasks
@@ -1191,7 +1191,7 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                     key={lbl.id}
                     onClick={() => setFilterLabelId(lbl.id)}
                     className={`text-[9px] px-2.5 py-1 rounded-lg font-bold transition-all border cursor-pointer ${
-                      filterLabelId === lbl.id ? 'border-white/40 font-extrabold scale-105 shadow-sm' : 'border-transparent opacity-65 hover:opacity-100'
+                      filterLabelId === lbl.id ? 'border-primary font-extrabold scale-105 shadow-sm' : 'border-transparent opacity-65 hover:opacity-100'
                     }`}
                     style={{
                       backgroundColor: lbl.color,
@@ -1206,18 +1206,18 @@ export default function ProjectDetailsPage({ params }: PageProps) {
             
             {/* Multi-select Actions Toolbar */}
             {selectedTaskIds.length > 0 && (
-              <div className="flex items-center justify-between bg-[#5BB98C]/15 border border-[#5BB98C]/30 p-3.5 rounded-2xl text-left">
-                <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <Check className="h-4.5 w-4.5 text-[#5BB98C]" /> {selectedTaskIds.length} tasks selected
+              <div className="flex items-center justify-between bg-primary/15 border border-primary/30 p-3.5 rounded-2xl text-left">
+                <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                  <Check className="h-4.5 w-4.5 text-primary" /> {selectedTaskIds.length} tasks selected
                 </span>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold text-[#A7ADB5] uppercase">Bulk Move to:</span>
+                  <span className="text-[10px] font-bold text-muted-foreground uppercase">Bulk Move to:</span>
                   <select
                     onChange={(e) => {
                       if (e.target.value) handleBulkMove(e.target.value)
                     }}
                     value=""
-                    className="px-3 py-1.5 bg-[#1D2024] border border-white/5 rounded-xl text-xs text-white outline-none cursor-pointer"
+                    className="px-3 py-1.5 bg-elevated border border-border/70 rounded-xl text-xs text-foreground outline-none cursor-pointer"
                   >
                     <option value="">Choose Column...</option>
                     {getSyncedColumns().map(col => (
@@ -1226,7 +1226,7 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                   </select>
                   <button
                     onClick={() => setSelectedTaskIds([])}
-                    className="text-xs font-bold text-[#EB5757] hover:underline px-2.5 py-1.5"
+                    className="text-xs font-bold text-destructive hover:underline px-2.5 py-1.5"
                   >
                     Clear Selection
                   </button>
@@ -1270,15 +1270,15 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                 </SortableContext>
 
                 {/* Column CRUD: Create Column Button */}
-                <div className="w-80 flex-shrink-0 rounded-2xl border border-dashed border-white/[0.06] bg-[#171A1D]/20 p-4 h-48 flex flex-col justify-center items-center text-center">
-                  <p className="text-xs font-bold text-[#7E848C]">Add Custom Status</p>
+                <div className="w-80 flex-shrink-0 rounded-2xl border border-dashed border-border bg-card/20 p-4 h-48 flex flex-col justify-center items-center text-center">
+                  <p className="text-xs font-bold text-muted-foreground">Add Custom Status</p>
                   <div className="mt-3 flex gap-1.5 w-full">
                     <input
                       type="text"
                       placeholder="Column Title"
                       value={newColTitle}
                       onChange={(e) => setNewColTitle(e.target.value)}
-                      className="flex-1 px-3 py-1.5 bg-[#1D2024] border border-white/[0.06] rounded-xl text-xs text-white outline-none focus:border-[#5BB98C]"
+                      className="flex-1 px-3 py-1.5 bg-elevated border border-border rounded-xl text-xs text-foreground outline-none focus:border-primary"
                     />
                     <button
                       onClick={() => {
@@ -1287,7 +1287,7 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                           setNewColTitle('')
                         }
                       }}
-                      className="px-3 py-1.5 bg-[#5BB98C] text-[#111315] font-bold rounded-xl text-xs"
+                      className="px-3 py-1.5 bg-primary text-primary-foreground font-bold rounded-xl text-xs"
                     >
                       Add
                     </button>
@@ -1298,13 +1298,13 @@ export default function ProjectDetailsPage({ params }: PageProps) {
               {/* Drag Overlay Portal */}
               <DragOverlay>
                 {activeTask ? (
-                  <div className="p-3 rounded-xl border border-[#5BB98C]/40 bg-[#1D2024] flex flex-col gap-1.5 text-left opacity-90 shadow-2xl w-72">
-                    <span className="text-xs font-semibold text-[#F5F5F5]">{activeTask.title}</span>
-                    <span className="text-[9px] text-[#A7ADB5]">{activeTask.priority}</span>
+                  <div className="p-3 rounded-xl border border-primary/40 bg-elevated flex flex-col gap-1.5 text-left opacity-90 shadow-2xl w-72">
+                    <span className="text-xs font-semibold text-foreground">{activeTask.title}</span>
+                    <span className="text-[9px] text-muted-foreground">{activeTask.priority}</span>
                   </div>
                 ) : activeColumnId ? (
-                  <div className="w-80 rounded-2xl border border-white/10 bg-[#171A1D] p-4 flex flex-col min-h-[340px] opacity-90 shadow-2xl text-left">
-                    <span className="text-xs font-bold text-[#F5F5F5] uppercase tracking-wider">
+                  <div className="w-80 rounded-2xl border border-border bg-card p-4 flex flex-col min-h-[340px] opacity-90 shadow-2xl text-left">
+                    <span className="text-xs font-bold text-foreground uppercase tracking-wider">
                       {getSyncedColumns().find(c => c.id === activeColumnId)?.title || "Column"}
                     </span>
                   </div>
@@ -1315,16 +1315,16 @@ export default function ProjectDetailsPage({ params }: PageProps) {
 
           {/* Empty Documentation Placeholder */}
           <div className="space-y-4">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#7E848C] text-left">Documentation Docs</h2>
-            <div className="rounded-2xl border border-dashed border-white/[0.06] bg-[#171A1D]/40 p-10 flex flex-col items-center justify-center text-center shadow-inner">
-              <FileText className="h-10 w-10 text-[#7E848C]/40 mb-3 animate-pulse" />
-              <h3 className="text-sm font-bold text-[#F5F5F5]">No Documentation Yet</h3>
-              <p className="text-xs text-[#A7ADB5] mt-1.5 max-w-[280px]">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground text-left">Documentation Docs</h2>
+            <div className="rounded-2xl border border-dashed border-border bg-card/40 p-10 flex flex-col items-center justify-center text-center shadow-inner">
+              <FileText className="h-10 w-10 text-muted-foreground/40 mb-3 animate-pulse" />
+              <h3 className="text-sm font-bold text-foreground">No Documentation Yet</h3>
+              <p className="text-xs text-muted-foreground mt-1.5 max-w-[280px]">
                 Create specs, guidelines, and resource links to keep your team aligned.
               </p>
               <button
                 onClick={() => alert('Create Documentation is under development.')}
-                className="mt-4 px-4 py-2 text-xs font-bold bg-[#1D2024] hover:bg-[#23272B] border border-white/[0.06] text-[#5BB98C] hover:text-[#B7E4C7] rounded-xl transition-all cursor-pointer shadow-sm"
+                className="mt-4 px-4 py-2 text-xs font-bold bg-elevated hover:bg-secondary border border-border text-primary hover:text-secondary-foreground rounded-xl transition-all cursor-pointer shadow-sm"
               >
                 + Create Document
               </button>
@@ -1338,54 +1338,54 @@ export default function ProjectDetailsPage({ params }: PageProps) {
           <TimerWidget />
 
           {/* Project Time Tracking */}
-          <div className="rounded-2xl border border-white/[0.06] bg-[#171A1D] p-5 space-y-4 shadow-lg">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#7E848C] text-left flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5 text-[#5BB98C]" /> Project Time
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-lg">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground text-left flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5 text-primary" /> Project Time
             </h2>
             <TimeLogsManager projectId={id} />
           </div>
 
           {/* Metadata Card */}
-          <div className="rounded-2xl border border-white/[0.06] bg-[#171A1D] p-6 space-y-4 shadow-lg">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#7E848C] text-left">Project Metadata</h2>
+          <div className="rounded-2xl border border-border bg-card p-6 space-y-4 shadow-lg">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground text-left">Project Metadata</h2>
             
             <div className="space-y-3.5 pt-2 text-xs">
-              <div className="flex items-center justify-between py-1 border-b border-white/[0.06]">
-                <span className="text-[#A7ADB5] font-medium">Created by</span>
-                <span className="font-semibold text-[#F5F5F5] flex items-center gap-1.5">
-                  <UserIcon className="h-3.5 w-3.5 text-[#7E848C]" />
+              <div className="flex items-center justify-between py-1 border-b border-border">
+                <span className="text-muted-foreground font-medium">Created by</span>
+                <span className="font-semibold text-foreground flex items-center gap-1.5">
+                  <UserIcon className="h-3.5 w-3.5 text-muted-foreground" />
                   {isOwner ? 'You' : 'Workspace Collaborator'}
                 </span>
               </div>
-              <div className="flex items-center justify-between py-1 border-b border-white/[0.06]">
-                <span className="text-[#A7ADB5] font-medium">Current Status</span>
-                <span className="font-semibold text-[#F5F5F5] flex items-center gap-1.5">
+              <div className="flex items-center justify-between py-1 border-b border-border">
+                <span className="text-muted-foreground font-medium">Current Status</span>
+                <span className="font-semibold text-foreground flex items-center gap-1.5">
                   <span className={`h-1.5 w-1.5 rounded-full ${themeClass.dot}`} />
                   {project.status}
                 </span>
               </div>
-              <div className="flex items-center justify-between py-1 border-b border-white/[0.06]">
-                <span className="text-[#A7ADB5] font-medium">Priority Level</span>
-                <span className="font-bold text-[#F5F5F5] uppercase tracking-wide text-[10px]">{project.priority}</span>
+              <div className="flex items-center justify-between py-1 border-b border-border">
+                <span className="text-muted-foreground font-medium">Priority Level</span>
+                <span className="font-bold text-foreground uppercase tracking-wide text-[10px]">{project.priority}</span>
               </div>
-              <div className="flex items-center justify-between py-1 border-b border-white/[0.06]">
-                <span className="text-[#A7ADB5] font-medium">Visibility Level</span>
-                <span className="font-bold text-[#F5F5F5] uppercase tracking-wide text-[10px]">{project.visibility}</span>
+              <div className="flex items-center justify-between py-1 border-b border-border">
+                <span className="text-muted-foreground font-medium">Visibility Level</span>
+                <span className="font-bold text-foreground uppercase tracking-wide text-[10px]">{project.visibility}</span>
               </div>
-              <div className="flex items-center justify-between py-1 border-b border-white/[0.06]">
-                <span className="text-[#A7ADB5] font-medium">Team Size</span>
-                <span className="font-semibold text-[#F5F5F5]">{project.members?.length || 0} members</span>
+              <div className="flex items-center justify-between py-1 border-b border-border">
+                <span className="text-muted-foreground font-medium">Team Size</span>
+                <span className="font-semibold text-foreground">{project.members?.length || 0} members</span>
               </div>
             </div>
           </div>
 
           {/* Project Members Section */}
-          <div className="rounded-2xl border border-white/[0.06] bg-[#171A1D] p-6 space-y-4 shadow-lg text-left">
-            <div className="flex items-center justify-between border-b border-white/[0.06] pb-2">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[#7E848C]">Assigned Team</h2>
+          <div className="rounded-2xl border border-border bg-card p-6 space-y-4 shadow-lg text-left">
+            <div className="flex items-center justify-between border-b border-border pb-2">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Assigned Team</h2>
               <button
                 onClick={() => setIsAddMemberOpen(!isAddMemberOpen)}
-                className="text-[10px] font-bold text-[#5BB98C] hover:text-[#B7E4C7] transition-all cursor-pointer"
+                className="text-[10px] font-bold text-primary hover:text-secondary-foreground transition-all cursor-pointer"
               >
                 + Add Member
               </button>
@@ -1404,18 +1404,18 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                   return (
                     <div key={m.id} className="flex items-center justify-between group/member text-xs">
                       <div className="flex items-center gap-2">
-                        <div className="h-6 w-6 rounded-full bg-[#1D2024] border border-white/[0.06] flex items-center justify-center font-bold text-[10px] text-[#5BB98C]">
+                        <div className="h-6 w-6 rounded-full bg-elevated border border-border flex items-center justify-center font-bold text-[10px] text-primary">
                           {m.profile_image ? (
                             <img src={m.profile_image} alt={m.full_name} className="h-full w-full rounded-full object-cover" />
                           ) : (
                             initials || '?'
                           )}
                         </div>
-                        <span className="text-[#F5F5F5] font-medium truncate w-32">{m.full_name}</span>
+                        <span className="text-foreground font-medium truncate w-32">{m.full_name}</span>
                       </div>
                       <button
                         onClick={() => handleRemoveProjectMember(m.id)}
-                        className="text-[10px] text-[#EB5757] hover:text-red-400 opacity-0 group-hover/member:opacity-100 transition-opacity cursor-pointer font-bold"
+                        className="text-[10px] text-destructive hover:text-red-700 dark:text-red-400 opacity-0 group-hover/member:opacity-100 transition-opacity cursor-pointer font-bold"
                       >
                         Remove
                       </button>
@@ -1423,14 +1423,14 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                   )
                 })
               ) : (
-                <p className="text-[10px] text-[#7E848C]">No members assigned to this project yet.</p>
+                <p className="text-[10px] text-muted-foreground">No members assigned to this project yet.</p>
               )}
             </div>
 
             {/* Add Member Dropdown/List panel */}
             {isAddMemberOpen && (
-              <div className="pt-2 border-t border-white/[0.06] space-y-2">
-                <p className="text-[9px] font-bold text-[#7E848C] uppercase tracking-wider">Select Teammate</p>
+              <div className="pt-2 border-t border-border space-y-2">
+                <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider">Select Teammate</p>
                 <div className="max-h-[140px] overflow-y-auto space-y-1 pr-1">
                   {allWorkspaceMembers
                     .filter((wm) => !project.members?.some((pm: any) => pm.id === wm.user.id))
@@ -1438,13 +1438,13 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                       <button
                         key={member.user.id}
                         onClick={() => handleAssignProjectMember(member.user.id)}
-                        className="w-full text-left p-1.5 rounded-lg hover:bg-[#1D2024] text-[10px] text-[#A7ADB5] hover:text-[#F5F5F5] transition-all cursor-pointer truncate block"
+                        className="w-full text-left p-1.5 rounded-lg hover:bg-elevated text-[10px] text-muted-foreground hover:text-foreground transition-all cursor-pointer truncate block"
                       >
                         {member.user.full_name} ({member.role})
                       </button>
                     ))}
                   {allWorkspaceMembers.filter((wm) => !project.members?.some((pm: any) => pm.id === wm.user.id)).length === 0 && (
-                    <p className="text-[9px] text-[#7E848C]">All workspace members are already assigned.</p>
+                    <p className="text-[9px] text-muted-foreground">All workspace members are already assigned.</p>
                   )}
                 </div>
               </div>
@@ -1452,25 +1452,25 @@ export default function ProjectDetailsPage({ params }: PageProps) {
           </div>
 
           {/* Project Discussions Panel */}
-          <div className="rounded-2xl border border-white/[0.06] bg-[#171A1D] p-6 space-y-4 shadow-lg">
+          <div className="rounded-2xl border border-border bg-card p-6 space-y-4 shadow-lg">
             <CommentsList projectId={project.id} />
           </div>
 
           {/* Task Counter */}
-          <div className="rounded-2xl border border-white/[0.06] bg-[#171A1D] p-6 space-y-4 shadow-lg">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#7E848C] text-left">Upcoming Project Tasks</h2>
+          <div className="rounded-2xl border border-border bg-card p-6 space-y-4 shadow-lg">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground text-left">Upcoming Project Tasks</h2>
             
             {tasks.filter(t => !t.completed).length === 0 ? (
               <div className="flex flex-col items-center justify-center text-center py-6">
-                <CheckSquare className="h-8 w-8 text-[#7E848C]/40 mb-2" />
-                <p className="text-xs text-[#7E848C] font-semibold">No upcoming deadlines assigned</p>
+                <CheckSquare className="h-8 w-8 text-muted-foreground/40 mb-2" />
+                <p className="text-xs text-muted-foreground font-semibold">No upcoming deadlines assigned</p>
               </div>
             ) : (
               <div className="space-y-2 text-xs">
                 {tasks.filter(t => !t.completed).slice(0, 3).map(task => (
-                  <div key={task.id} className="p-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] hover:bg-[#23272B] transition-colors flex justify-between items-center text-left">
-                    <span className="truncate w-36 text-[#F5F5F5] font-semibold">{task.title}</span>
-                    <span className="text-[10px] text-[#A7ADB5] font-medium">{task.due_date ? new Date(task.due_date).toLocaleDateString() : 'No date'}</span>
+                  <div key={task.id} className="p-2.5 rounded-xl border border-border bg-elevated hover:bg-secondary transition-colors flex justify-between items-center text-left">
+                    <span className="truncate w-36 text-foreground font-semibold">{task.title}</span>
+                    <span className="text-[10px] text-muted-foreground font-medium">{task.due_date ? new Date(task.due_date).toLocaleDateString() : 'No date'}</span>
                   </div>
                 ))}
               </div>
@@ -1478,15 +1478,15 @@ export default function ProjectDetailsPage({ params }: PageProps) {
           </div>
 
           {/* Recent Activity */}
-          <div className="rounded-2xl border border-white/[0.06] bg-[#171A1D] p-6 space-y-4 shadow-lg">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#7E848C] text-left">Recent Activity</h2>
+          <div className="rounded-2xl border border-border bg-card p-6 space-y-4 shadow-lg">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground text-left">Recent Activity</h2>
             
             <div className="space-y-3 text-xs">
               <div className="flex gap-2">
-                <Sparkles className="h-4.5 w-4.5 text-[#5BB98C] flex-shrink-0" />
+                <Sparkles className="h-4.5 w-4.5 text-primary flex-shrink-0" />
                 <div className="text-left">
-                  <p className="text-[#F5F5F5] font-semibold">Project initialized</p>
-                  <p className="text-[10px] text-[#7E848C] mt-0.5">By Owner • {new Date(project.created_at).toLocaleDateString()}</p>
+                  <p className="text-foreground font-semibold">Project initialized</p>
+                  <p className="text-[10px] text-muted-foreground mt-0.5">By Owner • {new Date(project.created_at).toLocaleDateString()}</p>
                 </div>
               </div>
             </div>
@@ -1502,26 +1502,26 @@ export default function ProjectDetailsPage({ params }: PageProps) {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="w-full max-w-md rounded-2xl border border-white/[0.06] bg-[#171A1D] p-6 shadow-2xl relative"
+              className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl relative"
             >
               <button
                 onClick={() => setIsEditOpen(false)}
-                className="absolute right-4 top-4 rounded-xl p-1.5 text-[#A7ADB5] hover:bg-white/5 hover:text-[#F5F5F5] transition-all cursor-pointer"
+                className="absolute right-4 top-4 rounded-xl p-1.5 text-muted-foreground hover:bg-elevated/70 hover:text-foreground transition-all cursor-pointer"
               >
                 <X className="h-4.5 w-4.5" />
               </button>
 
-              <h3 className="text-lg font-bold text-[#F5F5F5] mb-2 text-left">Edit Project Settings</h3>
+              <h3 className="text-lg font-bold text-foreground mb-2 text-left">Edit Project Settings</h3>
               <form onSubmit={handleUpdate} className="space-y-4">
                 {saveError && (
-                  <div className="p-3 text-xs font-medium rounded-xl bg-[#EB5757]/10 border border-[#EB5757]/20 text-[#EB5757]">
+                  <div className="p-3 text-xs font-medium rounded-xl bg-destructive/10 border border-destructive/20 text-destructive">
                     {saveError}
                   </div>
                 )}
 
                 {/* Name */}
                 <div className="space-y-1.5">
-                  <label htmlFor="epname" className="text-xs font-semibold text-[#A7ADB5] block text-left">Project Name</label>
+                  <label htmlFor="epname" className="text-xs font-semibold text-muted-foreground block text-left">Project Name</label>
                   <input
                     id="epname"
                     type="text"
@@ -1529,59 +1529,59 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
                     placeholder="Project name"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-sm text-[#F5F5F5] outline-none focus:border-[#5BB98C]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-elevated text-sm text-foreground outline-none focus:border-primary"
                   />
                 </div>
 
                 {/* Description */}
                 <div className="space-y-1.5">
-                  <label htmlFor="epdesc" className="text-xs font-semibold text-[#A7ADB5] block text-left">Description</label>
+                  <label htmlFor="epdesc" className="text-xs font-semibold text-muted-foreground block text-left">Description</label>
                   <textarea
                     id="epdesc"
                     value={editDescription}
                     onChange={(e) => setEditDescription(e.target.value)}
                     placeholder="Project description"
                     rows={2}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-sm text-[#F5F5F5] outline-none focus:border-[#5BB98C] resize-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-elevated text-sm text-foreground outline-none focus:border-primary resize-none"
                   />
                 </div>
 
                 {/* Status & Priority Row */}
                 <div className="grid grid-cols-2 gap-3 text-left">
                   <div className="space-y-1.5">
-                    <label htmlFor="epstatus" className="text-xs font-semibold text-[#A7ADB5] block">Status</label>
+                    <label htmlFor="epstatus" className="text-xs font-semibold text-muted-foreground block">Status</label>
                     <select
                       id="epstatus"
                       value={editStatus}
                       onChange={(e) => setEditStatus(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-sm text-[#F5F5F5] outline-none focus:border-[#5BB98C] cursor-pointer"
+                      className="w-full px-3 py-2.5 rounded-xl border border-border bg-elevated text-sm text-foreground outline-none focus:border-primary cursor-pointer"
                     >
-                      <option value="Pending" className="bg-[#171A1D]">Pending</option>
-                      <option value="In Progress" className="bg-[#171A1D]">In Progress</option>
-                      <option value="Review" className="bg-[#171A1D]">Review</option>
-                      <option value="Completed" className="bg-[#171A1D]">Completed</option>
+                      <option value="Pending" className="bg-card">Pending</option>
+                      <option value="In Progress" className="bg-card">In Progress</option>
+                      <option value="Review" className="bg-card">Review</option>
+                      <option value="Completed" className="bg-card">Completed</option>
                     </select>
                   </div>
 
                   <div className="space-y-1.5">
-                    <label htmlFor="eppriority" className="text-xs font-semibold text-[#A7ADB5] block">Priority</label>
+                    <label htmlFor="eppriority" className="text-xs font-semibold text-muted-foreground block">Priority</label>
                     <select
                       id="eppriority"
                       value={editPriority}
                       onChange={(e) => setEditPriority(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-sm text-[#F5F5F5] outline-none focus:border-[#5BB98C] cursor-pointer"
+                      className="w-full px-3 py-2.5 rounded-xl border border-border bg-elevated text-sm text-foreground outline-none focus:border-primary cursor-pointer"
                     >
-                      <option value="Low" className="bg-[#171A1D]">Low</option>
-                      <option value="Medium" className="bg-[#171A1D]">Medium</option>
-                      <option value="High" className="bg-[#171A1D]">High</option>
-                      <option value="Urgent" className="bg-[#171A1D]">Urgent</option>
+                      <option value="Low" className="bg-card">Low</option>
+                      <option value="Medium" className="bg-card">Medium</option>
+                      <option value="High" className="bg-card">High</option>
+                      <option value="Urgent" className="bg-card">Urgent</option>
                     </select>
                   </div>
                 </div>
 
                 {/* Progress Slider */}
                 <div className="space-y-1.5 text-left">
-                  <label htmlFor="epprogress" className="text-xs font-semibold text-[#A7ADB5] block">Progress ({editProgress}%)</label>
+                  <label htmlFor="epprogress" className="text-xs font-semibold text-muted-foreground block">Progress ({editProgress}%)</label>
                   <input
                     id="epprogress"
                     type="range"
@@ -1595,35 +1595,35 @@ export default function ProjectDetailsPage({ params }: PageProps) {
 
                 {/* Visibility selector */}
                 <div className="space-y-1.5 text-left">
-                  <label htmlFor="epvisibility" className="text-xs font-semibold text-[#A7ADB5] block">Visibility Level</label>
+                  <label htmlFor="epvisibility" className="text-xs font-semibold text-muted-foreground block">Visibility Level</label>
                   <select
                     id="epvisibility"
                     value={editVisibility}
                     onChange={(e) => setEditVisibility(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-sm text-[#F5F5F5] outline-none focus:border-[#5BB98C] cursor-pointer"
+                    className="w-full px-3 py-2.5 rounded-xl border border-border bg-elevated text-sm text-foreground outline-none focus:border-primary cursor-pointer"
                   >
-                    <option value="Workspace" className="bg-[#171A1D]">Workspace</option>
-                    <option value="Private" className="bg-[#171A1D]">Private</option>
-                    <option value="Public" className="bg-[#171A1D]">Public</option>
+                    <option value="Workspace" className="bg-card">Workspace</option>
+                    <option value="Private" className="bg-card">Private</option>
+                    <option value="Public" className="bg-card">Public</option>
                   </select>
                 </div>
 
                 {/* Cover Image Input */}
                 <div className="space-y-1.5 text-left">
-                  <label htmlFor="epcover" className="text-xs font-semibold text-[#A7ADB5] block">Cover Image URL</label>
+                  <label htmlFor="epcover" className="text-xs font-semibold text-muted-foreground block">Cover Image URL</label>
                   <input
                     id="epcover"
                     type="text"
                     value={editCoverImage}
                     onChange={(e) => setEditCoverImage(e.target.value)}
                     placeholder="https://images.unsplash.com/photo-..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-sm text-[#F5F5F5] outline-none focus:border-[#5BB98C]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-elevated text-sm text-foreground outline-none focus:border-primary"
                   />
                 </div>
 
                 {/* Icon selection */}
                 <div className="space-y-1.5 text-left">
-                  <label className="text-xs font-semibold text-[#A7ADB5] block">Project Icon</label>
+                  <label className="text-xs font-semibold text-muted-foreground block">Project Icon</label>
                   <div className="flex gap-2">
                     {icons.map((ico) => (
                       <button
@@ -1631,7 +1631,7 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                         type="button"
                         onClick={() => setEditIcon(ico)}
                         className={`text-xl p-2 rounded-xl border transition-all cursor-pointer ${
-                          editIcon === ico ? 'border-[#5BB98C] bg-[#5BB98C]/10' : 'border-white/[0.06] bg-[#1D2024] hover:bg-[#23272B]'
+                          editIcon === ico ? 'border-primary bg-primary/10' : 'border-border bg-elevated hover:bg-secondary'
                         }`}
                       >
                         {ico}
@@ -1642,7 +1642,7 @@ export default function ProjectDetailsPage({ params }: PageProps) {
 
                 {/* Color selection */}
                 <div className="space-y-1.5 text-left">
-                  <label className="text-xs font-semibold text-[#A7ADB5] block">Project Color Theme</label>
+                  <label className="text-xs font-semibold text-muted-foreground block">Project Color Theme</label>
                   <div className="flex gap-2">
                     {colors.map((col) => (
                       <button
@@ -1650,28 +1650,28 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                         type="button"
                         onClick={() => setEditColor(col)}
                         className={`h-7 w-7 rounded-full border-2 transition-all cursor-pointer ${
-                          colorClasses[col]?.dot || 'bg-[#5BB98C]'
+                          colorClasses[col]?.dot || 'bg-primary'
                         } ${
-                          editColor === col ? 'border-[#F5F5F5] scale-110 shadow-lg' : 'border-transparent opacity-60 hover:opacity-100'
+                          editColor === col ? 'border-foreground scale-110 shadow-lg' : 'border-transparent opacity-60 hover:opacity-100'
                         }`}
                       />
                     ))}
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-2 pt-2 border-t border-white/[0.06]">
+                <div className="flex justify-end gap-2 pt-2 border-t border-border">
                   <button
                     type="button"
                     onClick={() => setIsEditOpen(false)}
                     disabled={saveLoading}
-                    className="rounded-xl px-4 py-2.5 text-xs font-bold text-[#A7ADB5] hover:bg-[#1D2024] hover:text-[#F5F5F5] transition-all cursor-pointer"
+                    className="rounded-xl px-4 py-2.5 text-xs font-bold text-muted-foreground hover:bg-elevated hover:text-foreground transition-all cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={saveLoading}
-                    className="rounded-xl bg-[#5BB98C] hover:bg-[#5BB98C]/90 text-[#111315] font-bold px-4 py-2.5 text-xs transition-all cursor-pointer shadow-md"
+                    className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-4 py-2.5 text-xs transition-all cursor-pointer shadow-md"
                   >
                     Save Changes
                   </button>
@@ -1690,73 +1690,73 @@ export default function ProjectDetailsPage({ params }: PageProps) {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-sm rounded-2xl border border-white/[0.06] bg-[#171A1D] p-6 shadow-2xl relative"
+              className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-2xl relative"
             >
               <button
                 onClick={() => setIsTaskCreateOpen(false)}
-                className="absolute right-4 top-4 rounded-xl p-1.5 text-[#A7ADB5] hover:bg-white/5 hover:text-[#F5F5F5] transition-all cursor-pointer"
+                className="absolute right-4 top-4 rounded-xl p-1.5 text-muted-foreground hover:bg-elevated/70 hover:text-foreground transition-all cursor-pointer"
               >
                 <X className="h-4.5 w-4.5" />
               </button>
 
-              <h3 className="text-base font-bold text-[#F5F5F5] mb-4 text-left">Create New Project Task</h3>
+              <h3 className="text-base font-bold text-foreground mb-4 text-left">Create New Project Task</h3>
               <form onSubmit={handleCreateTask} className="space-y-4">
                 <div className="space-y-1.5 text-left">
-                  <label className="text-xs font-semibold text-[#A7ADB5] block">Task Title</label>
+                  <label className="text-xs font-semibold text-muted-foreground block">Task Title</label>
                   <input
                     type="text"
                     required
                     value={taskTitle}
                     onChange={(e) => setTaskTitle(e.target.value)}
                     placeholder="e.g. Build API Schema validations"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-sm text-[#F5F5F5] focus:border-[#5BB98C] outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-elevated text-sm text-foreground focus:border-primary outline-none"
                   />
                 </div>
 
                 <div className="space-y-1.5 text-left">
-                  <label className="text-xs font-semibold text-[#A7ADB5] block">Description</label>
+                  <label className="text-xs font-semibold text-muted-foreground block">Description</label>
                   <textarea
                     value={taskDesc}
                     onChange={(e) => setTaskDesc(e.target.value)}
                     placeholder="Provide details about this action item..."
                     rows={2}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-sm text-[#F5F5F5] focus:border-[#5BB98C] outline-none resize-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-elevated text-sm text-foreground focus:border-primary outline-none resize-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 text-left">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#A7ADB5] block">Status</label>
+                    <label className="text-xs font-semibold text-muted-foreground block">Status</label>
                     <select
                       value={taskStatus}
                       onChange={(e) => setTaskStatus(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-xs text-[#F5F5F5] outline-none focus:border-[#5BB98C] cursor-pointer"
+                      className="w-full px-3 py-2.5 rounded-xl border border-border bg-elevated text-xs text-foreground outline-none focus:border-primary cursor-pointer"
                     >
-                      <option value="Todo" className="bg-[#171A1D]">Todo</option>
-                      <option value="In Progress" className="bg-[#171A1D]">In Progress</option>
-                      <option value="Review" className="bg-[#171A1D]">Review</option>
-                      <option value="Done" className="bg-[#171A1D]">Done</option>
+                      <option value="Todo" className="bg-card">Todo</option>
+                      <option value="In Progress" className="bg-card">In Progress</option>
+                      <option value="Review" className="bg-card">Review</option>
+                      <option value="Done" className="bg-card">Done</option>
                     </select>
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#A7ADB5] block">Priority</label>
+                    <label className="text-xs font-semibold text-muted-foreground block">Priority</label>
                     <select
                       value={taskPriority}
                       onChange={(e) => setTaskPriority(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-xs text-[#F5F5F5] outline-none focus:border-[#5BB98C] cursor-pointer"
+                      className="w-full px-3 py-2.5 rounded-xl border border-border bg-elevated text-xs text-foreground outline-none focus:border-primary cursor-pointer"
                     >
-                      <option value="Low" className="bg-[#171A1D]">Low</option>
-                      <option value="Medium" className="bg-[#171A1D]">Medium</option>
-                      <option value="High" className="bg-[#171A1D]">High</option>
-                      <option value="Urgent" className="bg-[#171A1D]">Urgent</option>
+                      <option value="Low" className="bg-card">Low</option>
+                      <option value="Medium" className="bg-card">Medium</option>
+                      <option value="High" className="bg-card">High</option>
+                      <option value="Urgent" className="bg-card">Urgent</option>
                     </select>
                   </div>
                 </div>
 
                 <div className="space-y-1.5 text-left">
-                  <label className="text-xs font-semibold text-[#A7ADB5] block">Tags & Labels</label>
-                  <div className="flex flex-wrap gap-1.5 max-h-[80px] overflow-y-auto p-2 border border-white/[0.06] bg-[#1D2024] rounded-xl">
+                  <label className="text-xs font-semibold text-muted-foreground block">Tags & Labels</label>
+                  <div className="flex flex-wrap gap-1.5 max-h-[80px] overflow-y-auto p-2 border border-border bg-elevated rounded-xl">
                     {allLabels.map((lbl) => {
                       const isSelected = selectedLabelIds.includes(lbl.id)
                       return (
@@ -1770,7 +1770,7 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                           }}
                           className={`text-[9px] px-2 py-0.5 rounded-md font-bold transition-all border cursor-pointer ${
                             isSelected
-                              ? 'border-white/40 shadow-sm'
+                              ? 'border-primary shadow-sm'
                               : 'opacity-50 border-transparent'
                           }`}
                           style={{
@@ -1783,21 +1783,21 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                       )
                     })}
                     {allLabels.length === 0 && (
-                      <span className="text-[10px] text-[#7E848C] italic">No project labels created yet.</span>
+                      <span className="text-[10px] text-muted-foreground italic">No project labels created yet.</span>
                     )}
                   </div>
                 </div>
 
                 <div className="space-y-1.5 text-left">
-                  <label className="text-xs font-semibold text-[#A7ADB5] block">Assignee (Optional)</label>
+                  <label className="text-xs font-semibold text-muted-foreground block">Assignee (Optional)</label>
                   <select
                     value={taskAssigneeId}
                     onChange={(e) => setTaskAssigneeId(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-xs text-[#F5F5F5] outline-none focus:border-[#5BB98C] cursor-pointer"
+                    className="w-full px-3 py-2.5 rounded-xl border border-border bg-elevated text-xs text-foreground outline-none focus:border-primary cursor-pointer"
                   >
-                    <option value="" className="bg-[#171A1D]">Unassigned</option>
+                    <option value="" className="bg-card">Unassigned</option>
                     {allWorkspaceMembers.map((member) => (
-                      <option key={member.user.id} value={member.user.id} className="bg-[#171A1D]">
+                      <option key={member.user.id} value={member.user.id} className="bg-card">
                         {member.user.full_name} ({member.role})
                       </option>
                     ))}
@@ -1806,40 +1806,40 @@ export default function ProjectDetailsPage({ params }: PageProps) {
 
                 <div className="grid grid-cols-2 gap-3 text-left">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#A7ADB5] block">Story Points</label>
+                    <label className="text-xs font-semibold text-muted-foreground block">Story Points</label>
                     <input
                       type="number"
                       value={taskStoryPoints}
                       onChange={(e) => setTaskStoryPoints(e.target.value === '' ? '' : Number(e.target.value))}
                       placeholder="e.g. 5"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-xs text-[#F5F5F5] focus:border-[#5BB98C] outline-none"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-elevated text-xs text-foreground focus:border-primary outline-none"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#A7ADB5] block">Estimate (Hours)</label>
+                    <label className="text-xs font-semibold text-muted-foreground block">Estimate (Hours)</label>
                     <input
                       type="number"
                       value={taskEstimatedTime}
                       onChange={(e) => setTaskEstimatedTime(e.target.value === '' ? '' : Number(e.target.value))}
                       placeholder="e.g. 16"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-xs text-[#F5F5F5] focus:border-[#5BB98C] outline-none"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-elevated text-xs text-foreground focus:border-primary outline-none"
                     />
                   </div>
                 </div>
 
-                <div className="flex gap-2 justify-end pt-2 border-t border-white/[0.06]">
+                <div className="flex gap-2 justify-end pt-2 border-t border-border">
                   <button
                     type="button"
                     onClick={() => setIsTaskCreateOpen(false)}
-                    className="rounded-xl px-4 py-2.5 text-xs font-bold text-[#A7ADB5] hover:bg-[#1D2024] hover:text-[#F5F5F5] transition-all cursor-pointer"
+                    className="rounded-xl px-4 py-2.5 text-xs font-bold text-muted-foreground hover:bg-elevated hover:text-foreground transition-all cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={saveLoading}
-                    className="rounded-xl bg-[#5BB98C] hover:bg-[#5BB98C]/90 text-[#111315] font-bold px-4 py-2.5 text-xs transition-all cursor-pointer shadow-md"
+                    className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-4 py-2.5 text-xs transition-all cursor-pointer shadow-md"
                   >
                     {saveLoading ? 'Creating...' : 'Create Task'}
                   </button>
@@ -1858,11 +1858,11 @@ export default function ProjectDetailsPage({ params }: PageProps) {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-3xl rounded-2xl border border-white/[0.06] bg-[#171A1D] p-6 shadow-2xl relative flex flex-col md:flex-row gap-6"
+              className="w-full max-w-3xl rounded-2xl border border-border bg-card p-6 shadow-2xl relative flex flex-col md:flex-row gap-6"
             >
               <button
                 onClick={() => setEditTargetTask(null)}
-                className="absolute right-4 top-4 rounded-xl p-1.5 text-[#A7ADB5] hover:bg-white/5 hover:text-[#F5F5F5] transition-all cursor-pointer"
+                className="absolute right-4 top-4 rounded-xl p-1.5 text-muted-foreground hover:bg-elevated/70 hover:text-foreground transition-all cursor-pointer"
               >
                 <X className="h-4.5 w-4.5" />
               </button>
@@ -1871,13 +1871,13 @@ export default function ProjectDetailsPage({ params }: PageProps) {
               <div className="w-full md:w-1/2 flex flex-col justify-between">
                 <div>
                   <div className="flex justify-between items-center mb-4">
-                    <h3 className="text-base font-bold text-[#F5F5F5] text-left">Edit Task Details</h3>
+                    <h3 className="text-base font-bold text-foreground text-left">Edit Task Details</h3>
                     <div className="flex gap-2 mr-6">
                       <button
                         type="button"
                         onClick={() => handleDuplicateTask(editTargetTask.id)}
                         title="Duplicate Task"
-                        className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg bg-elevated/50 hover:bg-elevated text-foreground transition-colors cursor-pointer"
                       >
                         <Layers className="h-3.5 w-3.5" />
                       </button>
@@ -1891,7 +1891,7 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                           }
                         }}
                         title={editTargetTask.is_archived ? "Restore Task" : "Archive Task"}
-                        className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg bg-elevated/50 hover:bg-elevated text-foreground transition-colors cursor-pointer"
                       >
                         {editTargetTask.is_archived ? <ArchiveRestore className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
                       </button>
@@ -1899,7 +1899,7 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                         type="button"
                         onClick={() => handleDeleteTaskDirect(editTargetTask.id)}
                         title="Delete Task"
-                        className="p-1.5 rounded-lg bg-[#EB5757]/10 hover:bg-[#EB5757]/20 text-[#EB5757] transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg bg-destructive/10 hover:bg-destructive/20 text-destructive transition-colors cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -1907,59 +1907,59 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                   </div>
                   <form onSubmit={handleSaveTaskEdit} className="space-y-4">
                 <div className="space-y-1.5 text-left">
-                  <label className="text-xs font-semibold text-[#A7ADB5] block">Task Title</label>
+                  <label className="text-xs font-semibold text-muted-foreground block">Task Title</label>
                   <input
                     type="text"
                     required
                     value={editTaskTitle}
                     onChange={(e) => setEditTaskTitle(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-sm text-[#F5F5F5] focus:border-[#5BB98C] outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-elevated text-sm text-foreground focus:border-primary outline-none"
                   />
                 </div>
 
                 <div className="space-y-1.5 text-left">
-                  <label className="text-xs font-semibold text-[#A7ADB5] block">Description</label>
+                  <label className="text-xs font-semibold text-muted-foreground block">Description</label>
                   <textarea
                     value={editTaskDesc}
                     onChange={(e) => setEditTaskDesc(e.target.value)}
                     rows={2}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-sm text-[#F5F5F5] focus:border-[#5BB98C] outline-none resize-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-elevated text-sm text-foreground focus:border-primary outline-none resize-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 text-left">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#A7ADB5] block">Status</label>
+                    <label className="text-xs font-semibold text-muted-foreground block">Status</label>
                     <select
                       value={editTaskStatus}
                       onChange={(e) => setEditTaskStatus(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-xs text-[#F5F5F5] outline-none focus:border-[#5BB98C] cursor-pointer"
+                      className="w-full px-3 py-2.5 rounded-xl border border-border bg-elevated text-xs text-foreground outline-none focus:border-primary cursor-pointer"
                     >
-                      <option value="Todo" className="bg-[#171A1D]">Todo</option>
-                      <option value="In Progress" className="bg-[#171A1D]">In Progress</option>
-                      <option value="Review" className="bg-[#171A1D]">Review</option>
-                      <option value="Done" className="bg-[#171A1D]">Done</option>
+                      <option value="Todo" className="bg-card">Todo</option>
+                      <option value="In Progress" className="bg-card">In Progress</option>
+                      <option value="Review" className="bg-card">Review</option>
+                      <option value="Done" className="bg-card">Done</option>
                     </select>
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#A7ADB5] block">Priority</label>
+                    <label className="text-xs font-semibold text-muted-foreground block">Priority</label>
                     <select
                       value={editTaskPriority}
                       onChange={(e) => setEditTaskPriority(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-xs text-[#F5F5F5] outline-none focus:border-[#5BB98C] cursor-pointer"
+                      className="w-full px-3 py-2.5 rounded-xl border border-border bg-elevated text-xs text-foreground outline-none focus:border-primary cursor-pointer"
                     >
-                      <option value="Low" className="bg-[#171A1D]">Low</option>
-                      <option value="Medium" className="bg-[#171A1D]">Medium</option>
-                      <option value="High" className="bg-[#171A1D]">High</option>
-                      <option value="Urgent" className="bg-[#171A1D]">Urgent</option>
+                      <option value="Low" className="bg-card">Low</option>
+                      <option value="Medium" className="bg-card">Medium</option>
+                      <option value="High" className="bg-card">High</option>
+                      <option value="Urgent" className="bg-card">Urgent</option>
                     </select>
                   </div>
                 </div>
 
                 <div className="space-y-1.5 text-left">
-                  <label className="text-xs font-semibold text-[#A7ADB5] block">Tags & Labels</label>
-                  <div className="flex flex-wrap gap-1.5 max-h-[80px] overflow-y-auto p-2 border border-white/[0.06] bg-[#1D2024] rounded-xl">
+                  <label className="text-xs font-semibold text-muted-foreground block">Tags & Labels</label>
+                  <div className="flex flex-wrap gap-1.5 max-h-[80px] overflow-y-auto p-2 border border-border bg-elevated rounded-xl">
                     {allLabels.map((lbl) => {
                       const isSelected = editLabelIds.includes(lbl.id)
                       return (
@@ -1973,7 +1973,7 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                           }}
                           className={`text-[9px] px-2 py-0.5 rounded-md font-bold transition-all border cursor-pointer ${
                             isSelected
-                              ? 'border-white/40 shadow-sm'
+                              ? 'border-primary shadow-sm'
                               : 'opacity-50 border-transparent'
                           }`}
                           style={{
@@ -1986,21 +1986,21 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                       )
                     })}
                     {allLabels.length === 0 && (
-                      <span className="text-[10px] text-[#7E848C] italic">No project labels created yet.</span>
+                      <span className="text-[10px] text-muted-foreground italic">No project labels created yet.</span>
                     )}
                   </div>
                 </div>
 
                 <div className="space-y-1.5 text-left">
-                  <label className="text-xs font-semibold text-[#A7ADB5] block">Assignee (Optional)</label>
+                  <label className="text-xs font-semibold text-muted-foreground block">Assignee (Optional)</label>
                   <select
                     value={editTaskAssigneeId}
                     onChange={(e) => setEditTaskAssigneeId(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-xs text-[#F5F5F5] outline-none focus:border-[#5BB98C] cursor-pointer"
+                    className="w-full px-3 py-2.5 rounded-xl border border-border bg-elevated text-xs text-foreground outline-none focus:border-primary cursor-pointer"
                   >
-                    <option value="" className="bg-[#171A1D]">Unassigned</option>
+                    <option value="" className="bg-card">Unassigned</option>
                     {allWorkspaceMembers.map((member) => (
-                      <option key={member.user.id} value={member.user.id} className="bg-[#171A1D]">
+                      <option key={member.user.id} value={member.user.id} className="bg-card">
                         {member.user.full_name} ({member.role})
                       </option>
                     ))}
@@ -2008,15 +2008,15 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                 </div>
 
                 <div className="space-y-1.5 text-left">
-                  <label className="text-xs font-semibold text-[#A7ADB5] block">Parent Task (Optional)</label>
+                  <label className="text-xs font-semibold text-muted-foreground block">Parent Task (Optional)</label>
                   <select
                     value={editParentTaskId}
                     onChange={(e) => setEditParentTaskId(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-xs text-[#F5F5F5] outline-none focus:border-[#5BB98C] cursor-pointer"
+                    className="w-full px-3 py-2.5 rounded-xl border border-border bg-elevated text-xs text-foreground outline-none focus:border-primary cursor-pointer"
                   >
-                    <option value="" className="bg-[#171A1D]">None (Root Task)</option>
+                    <option value="" className="bg-card">None (Root Task)</option>
                     {tasks.filter(t => t.id !== editTargetTask.id && !t.parent_id).map((t) => (
-                      <option key={t.id} value={t.id} className="bg-[#171A1D]">
+                      <option key={t.id} value={t.id} className="bg-card">
                         {t.title}
                       </option>
                     ))}
@@ -2025,30 +2025,30 @@ export default function ProjectDetailsPage({ params }: PageProps) {
 
                 <div className="grid grid-cols-2 gap-3 text-left">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#A7ADB5] block">Story Points</label>
+                    <label className="text-xs font-semibold text-muted-foreground block">Story Points</label>
                     <input
                       type="number"
                       value={editStoryPoints}
                       onChange={(e) => setEditStoryPoints(e.target.value === '' ? '' : Number(e.target.value))}
                       placeholder="e.g. 5"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-xs text-[#F5F5F5] focus:border-[#5BB98C] outline-none"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-elevated text-xs text-foreground focus:border-primary outline-none"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#A7ADB5] block">Estimate (Hours)</label>
+                    <label className="text-xs font-semibold text-muted-foreground block">Estimate (Hours)</label>
                     <input
                       type="number"
                       value={editEstimatedTime}
                       onChange={(e) => setEditEstimatedTime(e.target.value === '' ? '' : Number(e.target.value))}
                       placeholder="e.g. 16"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-xs text-[#F5F5F5] focus:border-[#5BB98C] outline-none"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-elevated text-xs text-foreground focus:border-primary outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1.5 text-left">
-                  <label className="text-xs font-semibold text-[#A7ADB5] block">Attachments</label>
+                  <label className="text-xs font-semibold text-muted-foreground block">Attachments</label>
                   <div className="space-y-2">
                     <div className="flex gap-2">
                       <input
@@ -2056,14 +2056,14 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                         value={newAttachmentName}
                         onChange={(e) => setNewAttachmentName(e.target.value)}
                         placeholder="File name (e.g. Design Spec)"
-                        className="flex-1 px-3 py-1.5 border border-white/[0.06] bg-[#1D2024] text-xs text-white rounded-lg outline-none"
+                        className="flex-1 px-3 py-1.5 border border-border bg-elevated text-xs text-foreground rounded-lg outline-none"
                       />
                       <input
                         type="text"
                         value={newAttachmentUrl}
                         onChange={(e) => setNewAttachmentUrl(e.target.value)}
                         placeholder="Link URL"
-                        className="flex-1 px-3 py-1.5 border border-white/[0.06] bg-[#1D2024] text-xs text-white rounded-lg outline-none"
+                        className="flex-1 px-3 py-1.5 border border-border bg-elevated text-xs text-foreground rounded-lg outline-none"
                       />
                       <button
                         type="button"
@@ -2074,7 +2074,7 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                             setNewAttachmentUrl('')
                           }
                         }}
-                        className="px-3 py-1.5 bg-[#5BB98C] text-[#111315] font-bold rounded-lg text-xs"
+                        className="px-3 py-1.5 bg-primary text-primary-foreground font-bold rounded-lg text-xs"
                       >
                         Add
                       </button>
@@ -2082,12 +2082,12 @@ export default function ProjectDetailsPage({ params }: PageProps) {
 
                     <div className="flex flex-wrap gap-1.5">
                       {editAttachments.map((att, idx) => (
-                        <div key={idx} className="flex items-center gap-1.5 px-2.5 py-1 bg-white/5 border border-white/10 rounded-lg text-[10px] text-white">
+                        <div key={idx} className="flex items-center gap-1.5 px-2.5 py-1 bg-elevated/50 border border-border rounded-lg text-[10px] text-foreground">
                           <a href={att.url} target="_blank" rel="noopener noreferrer" className="hover:underline">{att.name}</a>
                           <button
                             type="button"
                             onClick={() => setEditAttachments(prev => prev.filter((_, i) => i !== idx))}
-                            className="text-[#EB5757] hover:text-white"
+                            className="text-destructive hover:text-foreground"
                           >
                             ×
                           </button>
@@ -2098,27 +2098,27 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                 </div>
 
                 <div className="space-y-1.5 text-left">
-                  <label className="text-xs font-semibold text-[#A7ADB5] block">Due Date</label>
+                  <label className="text-xs font-semibold text-muted-foreground block">Due Date</label>
                   <input
                     type="date"
                     value={editTaskDueDate}
                     onChange={(e) => setEditTaskDueDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-xs text-[#F5F5F5] focus:border-[#5BB98C] outline-none cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-elevated text-xs text-foreground focus:border-primary outline-none cursor-pointer"
                   />
                 </div>
 
-                <div className="flex gap-2 justify-end pt-2 border-t border-white/[0.06]">
+                <div className="flex gap-2 justify-end pt-2 border-t border-border">
                   <button
                     type="button"
                     onClick={() => setEditTargetTask(null)}
-                    className="rounded-xl px-4 py-2.5 text-xs font-bold text-[#A7ADB5] hover:bg-[#1D2024] hover:text-[#F5F5F5] transition-all cursor-pointer"
+                    className="rounded-xl px-4 py-2.5 text-xs font-bold text-muted-foreground hover:bg-elevated hover:text-foreground transition-all cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={saveLoading}
-                    className="rounded-xl bg-[#5BB98C] hover:bg-[#5BB98C]/90 text-[#111315] font-bold px-4 py-2.5 text-xs transition-all cursor-pointer shadow-md"
+                    className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-4 py-2.5 text-xs transition-all cursor-pointer shadow-md"
                   >
                     Save Changes
                   </button>
@@ -2128,20 +2128,20 @@ export default function ProjectDetailsPage({ params }: PageProps) {
               </div>
 
               {/* Right Column: Subtasks, Dependencies, Visual Graph, Time Tracking & Comments */}
-              <div className="w-full md:w-1/2 border-t md:border-t-0 md:border-l border-white/[0.06] pt-6 md:pt-0 md:pl-6 overflow-y-auto max-h-[600px] space-y-6 text-left">
+              <div className="w-full md:w-1/2 border-t md:border-t-0 md:border-l border-border pt-6 md:pt-0 md:pl-6 overflow-y-auto max-h-[600px] space-y-6 text-left">
                 
                 {/* Custom Fields Section */}
                 <CustomFieldsSection entityId={editTargetTask.id} targetType="Task" />
 
                 {/* 1. Subtasks Widget */}
                 <div className="space-y-3">
-                  <h4 className="text-xs font-bold text-[#A7ADB5] uppercase tracking-wider flex items-center gap-1.5">
-                    <Layers className="h-3.5 w-3.5 text-[#5BB98C]" /> Subtasks ({subtasksList.filter(s => s.completed).length}/{subtasksList.length})
+                  <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                    <Layers className="h-3.5 w-3.5 text-primary" /> Subtasks ({subtasksList.filter(s => s.completed).length}/{subtasksList.length})
                   </h4>
 
                   <div className="space-y-2 max-h-[140px] overflow-y-auto pr-1">
                     {subtasksList.map((sub) => (
-                      <div key={sub.id} className="flex items-center justify-between p-2.5 bg-[#1D2024]/80 border border-white/[0.04] rounded-xl hover:border-white/10 transition-all">
+                      <div key={sub.id} className="flex items-center justify-between p-2.5 bg-elevated/80 border border-border rounded-xl hover:border-primary/40 transition-all">
                         <div className="flex items-center gap-2">
                           <input
                             type="checkbox"
@@ -2155,9 +2155,9 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                                 alert('Failed to update subtask status.')
                               }
                             }}
-                            className="rounded border-white/10 bg-[#1D2024] text-[#5BB98C] focus:ring-[#5BB98C] h-3.5 w-3.5 cursor-pointer"
+                            className="rounded border-border bg-elevated text-primary focus:ring-primary h-3.5 w-3.5 cursor-pointer"
                           />
-                          <span className={`text-xs ${sub.completed ? 'line-through text-[#7E848C]' : 'text-white'}`}>{sub.title}</span>
+                          <span className={`text-xs ${sub.completed ? 'line-through text-muted-foreground' : 'text-foreground'}`}>{sub.title}</span>
                         </div>
                         <button
                           type="button"
@@ -2172,14 +2172,14 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                               }
                             }
                           }}
-                          className="text-[#EB5757] hover:text-red-400 p-1 rounded hover:bg-white/5"
+                          className="text-destructive hover:text-red-700 dark:text-red-400 p-1 rounded hover:bg-elevated/70"
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>
                       </div>
                     ))}
                     {subtasksList.length === 0 && (
-                      <p className="text-[10px] text-[#7E848C] italic">No subtasks created for this task.</p>
+                      <p className="text-[10px] text-muted-foreground italic">No subtasks created for this task.</p>
                     )}
                   </div>
 
@@ -2189,11 +2189,11 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                       placeholder="Add new subtask..."
                       value={newSubtaskTitle}
                       onChange={(e) => setNewSubtaskTitle(e.target.value)}
-                      className="flex-1 px-3 py-1.5 border border-white/[0.06] bg-[#1D2024] text-xs text-white rounded-lg outline-none focus:border-[#5BB98C]"
+                      className="flex-1 px-3 py-1.5 border border-border bg-elevated text-xs text-foreground rounded-lg outline-none focus:border-primary"
                     />
                     <button
                       type="submit"
-                      className="px-3 py-1.5 bg-[#5BB98C] text-[#111315] font-bold rounded-lg text-xs hover:bg-[#5BB98C]/90"
+                      className="px-3 py-1.5 bg-primary text-primary-foreground font-bold rounded-lg text-xs hover:bg-primary/90"
                     >
                       Add
                     </button>
@@ -2201,9 +2201,9 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                 </div>
 
                 {/* 2. Task Dependencies Widget */}
-                <div className="border-t border-white/[0.06] pt-4 space-y-3">
-                  <h4 className="text-xs font-bold text-[#A7ADB5] uppercase tracking-wider flex items-center gap-1.5">
-                    <Link2 className="h-3.5 w-3.5 text-[#5BB98C]" /> Task Dependencies
+                <div className="border-t border-border pt-4 space-y-3">
+                  <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                    <Link2 className="h-3.5 w-3.5 text-primary" /> Task Dependencies
                   </h4>
 
                   <div className="space-y-2 max-h-[140px] overflow-y-auto pr-1">
@@ -2214,19 +2214,19 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                         : tasks.find(t => t.id === dep.task_id)
                       if (!otherTask) return null
                       return (
-                        <div key={dep.id} className="flex items-center justify-between p-2.5 bg-[#1D2024]/80 border border-white/[0.04] rounded-xl hover:border-white/10 transition-all">
+                        <div key={dep.id} className="flex items-center justify-between p-2.5 bg-elevated/80 border border-border rounded-xl hover:border-primary/40 transition-all">
                           <div className="flex flex-col gap-0.5">
-                            <span className="text-xs font-semibold text-white truncate max-w-[200px]" title={otherTask.title}>
+                            <span className="text-xs font-semibold text-foreground truncate max-w-[200px]" title={otherTask.title}>
                               {otherTask.title}
                             </span>
-                            <span className="text-[9px] text-[#A7ADB5] flex items-center gap-1">
+                            <span className="text-[9px] text-muted-foreground flex items-center gap-1">
                               {isOutgoing ? (
                                 <>
-                                  <Lock className="h-2.5 w-2.5 text-[#EB5757]" /> Blocked By ({otherTask.status})
+                                  <Lock className="h-2.5 w-2.5 text-destructive" /> Blocked By ({otherTask.status})
                                 </>
                               ) : (
                                 <>
-                                  <AlertOctagon className="h-2.5 w-2.5 text-[#F2C94C]" /> Blocks ({otherTask.status})
+                                  <AlertOctagon className="h-2.5 w-2.5 text-amber-600 dark:text-amber-400" /> Blocks ({otherTask.status})
                                 </>
                               )}
                             </span>
@@ -2234,7 +2234,7 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                           <button
                             type="button"
                             onClick={() => handleRemoveDependency(dep.id)}
-                            className="text-[#EB5757] hover:text-red-400 p-1 rounded hover:bg-white/5"
+                            className="text-destructive hover:text-red-700 dark:text-red-400 p-1 rounded hover:bg-elevated/70"
                           >
                             Remove
                           </button>
@@ -2242,7 +2242,7 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                       )
                     })}
                     {dependenciesList.length === 0 && (
-                      <p className="text-[10px] text-[#7E848C] italic">No dependency links established yet.</p>
+                      <p className="text-[10px] text-muted-foreground italic">No dependency links established yet.</p>
                     )}
                   </div>
 
@@ -2250,7 +2250,7 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                     <select
                       value={newDepTargetId}
                       onChange={(e) => setNewDepTargetId(e.target.value)}
-                      className="flex-1 px-2.5 py-1.5 border border-white/[0.06] bg-[#1D2024] text-xs text-white rounded-lg outline-none cursor-pointer"
+                      className="flex-1 px-2.5 py-1.5 border border-border bg-elevated text-xs text-foreground rounded-lg outline-none cursor-pointer"
                     >
                       <option value="">Select task to link...</option>
                       {tasks.filter(t => t.id !== editTargetTask.id).map(t => (
@@ -2260,7 +2260,7 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                     <select
                       value={newDepType}
                       onChange={(e) => setNewDepType(e.target.value)}
-                      className="px-2 py-1.5 border border-white/[0.06] bg-[#1D2024] text-xs text-white rounded-lg outline-none cursor-pointer"
+                      className="px-2 py-1.5 border border-border bg-elevated text-xs text-foreground rounded-lg outline-none cursor-pointer"
                     >
                       <option value="blocked_by">Blocked By</option>
                       <option value="relates">Relates To</option>
@@ -2268,7 +2268,7 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                     <button
                       type="button"
                       onClick={handleAddDependency}
-                      className="px-3 py-1.5 bg-[#5BB98C] text-[#111315] font-bold rounded-lg text-xs hover:bg-[#5BB98C]/90"
+                      className="px-3 py-1.5 bg-primary text-primary-foreground font-bold rounded-lg text-xs hover:bg-primary/90"
                     >
                       Link
                     </button>
@@ -2277,11 +2277,11 @@ export default function ProjectDetailsPage({ params }: PageProps) {
 
                 {/* 3. Visual Dependency Graph Flow */}
                 {dependenciesList.length > 0 && (
-                  <div className="border-t border-white/[0.06] pt-4 space-y-3">
-                    <h4 className="text-xs font-bold text-[#A7ADB5] uppercase tracking-wider flex items-center gap-1.5">
-                      <Network className="h-3.5 w-3.5 text-[#5BB98C]" /> Dependency Visualizer Flow
+                  <div className="border-t border-border pt-4 space-y-3">
+                    <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                      <Network className="h-3.5 w-3.5 text-primary" /> Dependency Visualizer Flow
                     </h4>
-                    <div className="bg-[#111315]/40 border border-white/[0.06] rounded-xl p-3.5 flex flex-col gap-4.5 overflow-x-auto min-h-[140px] justify-center items-center">
+                    <div className="bg-background/40 border border-border rounded-xl p-3.5 flex flex-col gap-4.5 overflow-x-auto min-h-[140px] justify-center items-center">
                       <div className="flex flex-wrap items-center justify-center gap-4 text-center">
                         
                         {/* Blocking tasks nodes */}
@@ -2291,28 +2291,28 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                             if (!other) return null
                             return (
                               <div key={dep.id} className={`px-2.5 py-1.5 rounded-lg border text-[10px] font-semibold max-w-[120px] truncate ${
-                                other.completed ? 'bg-[#5BB98C]/10 border-[#5BB98C]/20 text-[#5BB98C]' : 'bg-[#EB5757]/10 border-[#EB5757]/20 text-[#EB5757]'
+                                other.completed ? 'bg-primary/10 border-primary/20 text-primary' : 'bg-destructive/10 border-destructive/20 text-destructive'
                               }`} title={other.title}>
                                 {other.title}
                               </div>
                             )
                           })}
                           {dependenciesList.filter(d => d.task_id === editTargetTask.id).length === 0 && (
-                            <span className="text-[9px] text-[#7E848C] italic">No Blockers</span>
+                            <span className="text-[9px] text-muted-foreground italic">No Blockers</span>
                           )}
                         </div>
 
                         {/* Arrow Right connector */}
-                        <div className="text-white/20 font-bold">➔</div>
+                        <div className="text-foreground/20 font-bold">➔</div>
 
                         {/* Center Current Task node */}
-                        <div className="px-3.5 py-2.5 rounded-xl border border-[#5BB98C] bg-[#5BB98C]/10 text-[#5BB98C] text-[11px] font-bold max-w-[140px] text-center shadow-md">
+                        <div className="px-3.5 py-2.5 rounded-xl border border-primary bg-primary/10 text-primary text-[11px] font-bold max-w-[140px] text-center shadow-md">
                           {editTargetTask.title}
-                          <span className="block text-[8px] text-[#A7ADB5] mt-1 font-semibold uppercase">{editTargetTask.status}</span>
+                          <span className="block text-[8px] text-muted-foreground mt-1 font-semibold uppercase">{editTargetTask.status}</span>
                         </div>
 
                         {/* Arrow Right connector */}
-                        <div className="text-white/20 font-bold">➔</div>
+                        <div className="text-foreground/20 font-bold">➔</div>
 
                         {/* Blocked tasks nodes */}
                         <div className="flex flex-col gap-2">
@@ -2321,14 +2321,14 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                             if (!other) return null
                             return (
                               <div key={dep.id} className={`px-2.5 py-1.5 rounded-lg border text-[10px] font-semibold max-w-[120px] truncate ${
-                                other.completed ? 'bg-[#5BB98C]/10 border-[#5BB98C]/20 text-[#5BB98C]' : 'bg-white/5 border-white/10 text-white'
+                                other.completed ? 'bg-primary/10 border-primary/20 text-primary' : 'bg-elevated/50 border-border text-foreground'
                               }`} title={other.title}>
                                 {other.title}
                               </div>
                             )
                           })}
                           {dependenciesList.filter(d => d.depends_on_id === editTargetTask.id).length === 0 && (
-                            <span className="text-[9px] text-[#7E848C] italic">Blocks None</span>
+                            <span className="text-[9px] text-muted-foreground italic">Blocks None</span>
                           )}
                         </div>
 
@@ -2338,10 +2338,10 @@ export default function ProjectDetailsPage({ params }: PageProps) {
                 )}
 
                 {/* 4. Time Tracking & Comments */}
-                <div className="border-t border-white/[0.06] pt-4">
+                <div className="border-t border-border pt-4">
                   <TimeLogsManager projectId={id} taskId={editTargetTask.id} />
                 </div>
-                <div className="border-t border-white/[0.06] pt-4">
+                <div className="border-t border-border pt-4">
                   <CommentsList taskId={editTargetTask.id} />
                 </div>
               </div>
@@ -2358,28 +2358,28 @@ export default function ProjectDetailsPage({ params }: PageProps) {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="w-full max-w-sm rounded-2xl border border-[#EB5757]/20 bg-[#171A1D] p-6 shadow-2xl text-center"
+              className="w-full max-w-sm rounded-2xl border border-destructive/20 bg-card p-6 shadow-2xl text-center"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#EB5757]/10 mx-auto mb-4 border border-[#EB5757]/20">
-                <Trash2 className="h-6 w-6 text-[#EB5757]" />
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 mx-auto mb-4 border border-destructive/20">
+                <Trash2 className="h-6 w-6 text-destructive" />
               </div>
-              <h3 className="text-base font-bold text-[#F5F5F5] mb-2">Delete Project?</h3>
-              <p className="text-xs text-[#A7ADB5] mb-6 font-medium">
-                Are you sure you want to delete <span className="text-[#F5F5F5] font-bold">&quot;{project.name}&quot;</span>? This action is permanent and deletes all associated workspace metadata.
+              <h3 className="text-base font-bold text-foreground mb-2">Delete Project?</h3>
+              <p className="text-xs text-muted-foreground mb-6 font-medium">
+                Are you sure you want to delete <span className="text-foreground font-bold">&quot;{project.name}&quot;</span>? This action is permanent and deletes all associated workspace metadata.
               </p>
 
               <div className="flex gap-2">
                 <button
                   onClick={() => setIsDeleteOpen(false)}
                   disabled={saveLoading}
-                  className="flex-1 rounded-xl border border-white/[0.06] bg-[#1D2024] px-4 py-2.5 text-xs font-bold text-[#A7ADB5] hover:bg-[#23272B] hover:text-[#F5F5F5] transition-all cursor-pointer"
+                  className="flex-1 rounded-xl border border-border bg-elevated px-4 py-2.5 text-xs font-bold text-muted-foreground hover:bg-secondary hover:text-foreground transition-all cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleDelete}
                   disabled={saveLoading}
-                  className="flex-1 rounded-xl bg-[#EB5757] hover:bg-red-600 text-white font-bold px-4 py-2.5 text-xs transition-all cursor-pointer shadow-md"
+                  className="flex-1 rounded-xl bg-destructive hover:bg-red-600 text-white font-bold px-4 py-2.5 text-xs transition-all cursor-pointer shadow-md"
                 >
                   Confirm Delete
                 </button>
@@ -2461,11 +2461,11 @@ function SortableColumn({
     <div
       ref={setNodeRef}
       style={style}
-      className="w-80 flex-shrink-0 rounded-2xl border border-white/[0.06] bg-[#171A1D] p-4 flex flex-col min-h-[340px] shadow-sm text-left"
+      className="w-80 flex-shrink-0 rounded-2xl border border-border bg-card p-4 flex flex-col min-h-[340px] shadow-sm text-left"
     >
-      <div className="flex items-center justify-between border-b border-white/[0.06] pb-2 mb-4">
+      <div className="flex items-center justify-between border-b border-border pb-2 mb-4">
         <div className="flex items-center gap-2 flex-1 min-w-0" {...attributes} {...listeners}>
-          <Move className="h-3.5 w-3.5 text-[#7E848C] cursor-grab active:cursor-grabbing flex-shrink-0" />
+          <Move className="h-3.5 w-3.5 text-muted-foreground cursor-grab active:cursor-grabbing flex-shrink-0" />
           {editingColId === col.id ? (
             <input
               type="text"
@@ -2482,7 +2482,7 @@ function SortableColumn({
                 }
               }}
               autoFocus
-              className="bg-[#1D2024] border border-[#5BB98C] rounded-lg px-2 py-0.5 text-xs text-white outline-none w-full"
+              className="bg-elevated border border-primary rounded-lg px-2 py-0.5 text-xs text-foreground outline-none w-full"
             />
           ) : (
             <span
@@ -2490,7 +2490,7 @@ function SortableColumn({
                 setEditingColId(col.id)
                 setRenameTitle(col.title)
               }}
-              className="text-xs font-bold text-[#F5F5F5] uppercase tracking-wider truncate cursor-pointer hover:text-white"
+              className="text-xs font-bold text-foreground uppercase tracking-wider truncate cursor-pointer hover:text-foreground"
               title="Double click to rename"
             >
               {col.title}
@@ -2499,7 +2499,7 @@ function SortableColumn({
         </div>
 
         <div className="flex items-center gap-1.5 ml-2">
-          <span className="text-[10px] bg-[#1D2024] text-[#A7ADB5] rounded-full px-2 py-0.5 border border-white/[0.06] font-semibold">
+          <span className="text-[10px] bg-elevated text-muted-foreground rounded-full px-2 py-0.5 border border-border font-semibold">
             {matchedTasks.length}
           </span>
           <button
@@ -2508,7 +2508,7 @@ function SortableColumn({
               setEditingColId(col.id)
               setRenameTitle(col.title)
             }}
-            className="text-[#7E848C] hover:text-white p-0.5 transition-colors cursor-pointer"
+            className="text-muted-foreground hover:text-foreground p-0.5 transition-colors cursor-pointer"
             title="Rename Column"
           >
             <Edit className="h-3 w-3" />
@@ -2516,7 +2516,7 @@ function SortableColumn({
           <button
             type="button"
             onClick={() => handleDeleteColumn(col.id)}
-            className="text-[#7E848C] hover:text-[#EB5757] p-0.5 transition-colors cursor-pointer"
+            className="text-muted-foreground hover:text-destructive p-0.5 transition-colors cursor-pointer"
             title="Delete Column"
           >
             <Trash2 className="h-3 w-3" />
@@ -2545,13 +2545,13 @@ function SortableColumn({
           ))}
 
           {matchedTasks.length === 0 && (
-            <div className="h-36 flex flex-col items-center justify-center text-center p-4 border border-dashed border-white/[0.06] rounded-xl bg-[#111315]/40">
-              <Layers className="h-7 w-7 text-[#7E848C]/40 mb-2" />
-              <p className="text-xs text-[#7E848C] font-semibold">No tasks here</p>
+            <div className="h-36 flex flex-col items-center justify-center text-center p-4 border border-dashed border-border rounded-xl bg-background/40">
+              <Layers className="h-7 w-7 text-muted-foreground/40 mb-2" />
+              <p className="text-xs text-muted-foreground font-semibold">No tasks here</p>
               <button
                 type="button"
                 onClick={() => setIsTaskCreateOpen(true)}
-                className="mt-3 text-[10px] font-bold text-[#5BB98C] hover:text-[#B7E4C7] transition-all cursor-pointer"
+                className="mt-3 text-[10px] font-bold text-primary hover:text-secondary-foreground transition-all cursor-pointer"
               >
                 + Create Task
               </button>
@@ -2608,8 +2608,8 @@ function SortableTask({
     <div
       ref={setNodeRef}
       style={style}
-      className={`p-3 rounded-xl border border-white/[0.06] bg-[#1D2024] hover:bg-[#23272B] hover:border-[#5BB98C]/30 transition-all duration-200 flex flex-col gap-1.5 text-left relative group shadow-sm ${
-        isSelected ? 'border-[#5BB98C]' : ''
+      className={`p-3 rounded-xl border border-border bg-elevated hover:bg-secondary hover:border-primary/30 transition-all duration-200 flex flex-col gap-1.5 text-left relative group shadow-sm ${
+        isSelected ? 'border-primary' : ''
       }`}
     >
       <div className="flex items-start gap-2">
@@ -2623,13 +2623,13 @@ function SortableTask({
         />
 
         <div className="flex-1 min-w-0" {...attributes} {...listeners}>
-          <span className={`text-xs font-semibold text-[#F5F5F5] break-words cursor-grab active:cursor-grabbing ${task.completed ? 'line-through opacity-60' : ''}`}>
+          <span className={`text-xs font-semibold text-foreground break-words cursor-grab active:cursor-grabbing ${task.completed ? 'line-through opacity-60' : ''}`}>
             {task.title}
           </span>
           {task.labels && task.labels.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-1">
               {task.labels.map(lbl => (
-                <span key={lbl.id} className="text-[7.5px] px-1 py-0.5 rounded font-bold text-[#111315]" style={{ backgroundColor: lbl.color }}>
+                <span key={lbl.id} className="text-[7.5px] px-1 py-0.5 rounded font-bold text-primary-foreground" style={{ backgroundColor: lbl.color }}>
                   {lbl.name}
                 </span>
               ))}
@@ -2639,17 +2639,17 @@ function SortableTask({
           {/* Dependency badges */}
           <div className="flex flex-wrap gap-1 mt-1.5">
             {isBlocked && (
-              <span className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-[#EB5757]/10 text-[#EB5757] text-[8px] font-bold border border-[#EB5757]/20">
+              <span className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-destructive/10 text-destructive text-[8px] font-bold border border-destructive/20">
                 <Lock className="h-2.5 w-2.5" /> Blocked
               </span>
             )}
             {task.parent_id && (
-              <span className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-white/5 text-[#A7ADB5] text-[8px] font-bold border border-white/10">
+              <span className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-elevated/50 text-muted-foreground text-[8px] font-bold border border-border">
                 Subtask
               </span>
             )}
             {subtasks.length > 0 && (
-              <span className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-[#5BB98C]/10 text-[#5BB98C] text-[8px] font-bold border border-[#5BB98C]/20">
+              <span className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-primary/10 text-primary text-[8px] font-bold border border-primary/20">
                 <Layers className="h-2.5 w-2.5" /> Subtasks {completedSubCount}/{subtasks.length}
               </span>
             )}
@@ -2669,20 +2669,20 @@ function SortableTask({
         </button>
       </div>
 
-      <div className="flex justify-between items-center text-[9px] text-[#A7ADB5] mt-1">
+      <div className="flex justify-between items-center text-[9px] text-muted-foreground mt-1">
         <div className="flex items-center gap-2 font-semibold">
           <span>{task.priority}</span>
           {task.assignee && (
-            <span title={`Assigned to ${task.assignee.full_name}`} className="text-[8px] bg-[#1D2024] border border-white/[0.06] text-[#5BB98C] rounded-full px-1.5 py-0.5 font-bold uppercase">
+            <span title={`Assigned to ${task.assignee.full_name}`} className="text-[8px] bg-elevated border border-border text-primary rounded-full px-1.5 py-0.5 font-bold uppercase">
               {task.assignee.full_name.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2)}
             </span>
           )}
         </div>
         <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-          <button onClick={() => setEditTargetTask(task)} className="text-[#5BB98C] hover:text-[#B7E4C7] font-semibold cursor-pointer">
+          <button onClick={() => setEditTargetTask(task)} className="text-primary hover:text-secondary-foreground font-semibold cursor-pointer">
             Edit
           </button>
-          <button onClick={() => handleDeleteTask(task.id)} className="text-[#EB5757] hover:text-red-400 font-semibold cursor-pointer">
+          <button onClick={() => handleDeleteTask(task.id)} className="text-destructive hover:text-red-700 dark:text-red-400 font-semibold cursor-pointer">
             Delete
           </button>
         </div>

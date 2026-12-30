@@ -46,15 +46,15 @@ function formatRelativeTime(dateStr?: string | null) {
 
 function getPriorityStyles(priority?: string | null) {
   const p = (priority || 'Medium').toUpperCase()
-  if (p === 'URGENT' || p === 'HIGH') return 'bg-red-500/10 text-red-400 border-red-500/20'
-  if (p === 'MEDIUM') return 'bg-amber-500/10 text-amber-400 border-amber-500/20'
-  return 'bg-blue-500/10 text-blue-400 border-blue-500/20'
+  if (p === 'URGENT' || p === 'HIGH') return 'bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20'
+  if (p === 'MEDIUM') return 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
+  return 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20'
 }
 
 function getStatusStyles(status?: string | null) {
   const s = (status || '').toLowerCase()
-  if (s === 'completed' || s === 'done') return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-  if (s === 'review') return 'bg-blue-500/10 text-blue-400 border-blue-500/20'
+  if (s === 'completed' || s === 'done') return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
+  if (s === 'review') return 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20'
   if (s === 'in progress') return 'bg-primary/10 text-primary border-primary/20'
   return 'bg-secondary text-muted-foreground border-border'
 }
@@ -197,14 +197,14 @@ export default function HomePage() {
         {/* Real Error Banner (never substitutes fake data) */}
         {isError && (
           <div className="rounded-2xl border border-red-500/20 bg-red-500/10 p-5 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3 text-sm text-red-400">
+            <div className="flex items-center gap-3 text-sm text-red-700 dark:text-red-400">
               <AlertTriangle className="h-5 w-5 shrink-0" />
               <span>{formatApiError(error, 'Failed to load workspace dashboard data from the server.')}</span>
             </div>
             <button
               type="button"
               onClick={() => refetch()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-xs font-bold text-red-300 cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-xs font-bold text-red-700 dark:text-red-300 cursor-pointer shrink-0"
             >
               <RefreshCw className="h-3.5 w-3.5" /> Retry
             </button>

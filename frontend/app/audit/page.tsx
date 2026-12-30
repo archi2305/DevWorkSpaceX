@@ -9,7 +9,7 @@ import { format } from 'date-fns'
 
 const CATEGORY_OPTIONS = [
   { value: 'login', label: 'Logins', icon: Lock, color: 'bg-blue-500' },
-  { value: 'permission', label: 'Permission Changes', icon: Shield, color: 'bg-purple-500' },
+  { value: 'permission', label: 'Permission Changes', icon: Shield, color: 'bg-primary/15' },
   { value: 'project', label: 'Project Changes', icon: FolderKanban, color: 'bg-green-500' },
   { value: 'task', label: 'Task Changes', icon: CheckCircle, color: 'bg-orange-500' },
   { value: 'document', label: 'Document Changes', icon: FileText, color: 'bg-pink-500' },
@@ -103,7 +103,7 @@ export default function AuditDashboardPage() {
               <Shield className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <h1 className="text-xl font-semibold text-white">Audit Dashboard</h1>
+              <h1 className="text-xl font-semibold text-foreground">Audit Dashboard</h1>
               <p className="text-sm text-muted-foreground">Track and monitor workspace activity</p>
             </div>
           </div>
@@ -122,17 +122,17 @@ export default function AuditDashboardPage() {
         {/* Statistics Cards */}
         {stats && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-4 rounded-lg border border-white/5 bg-white/[0.02]">
-              <div className="text-2xl font-bold text-white">{stats.total_logs}</div>
+            <div className="p-4 rounded-lg border border-border/70 bg-elevated/40">
+              <div className="text-2xl font-bold text-foreground">{stats.total_logs}</div>
               <div className="text-sm text-muted-foreground">Total Logs</div>
             </div>
             {CATEGORY_OPTIONS.map(cat => {
               const count = stats.category_counts[cat.value] || 0
               return (
-                <div key={cat.value} className="p-4 rounded-lg border border-white/5 bg-white/[0.02]">
+                <div key={cat.value} className="p-4 rounded-lg border border-border/70 bg-elevated/40">
                   <div className="flex items-center gap-2">
                     <div className={`h-2 w-2 rounded-full ${cat.color}`} />
-                    <div className="text-2xl font-bold text-white">{count}</div>
+                    <div className="text-2xl font-bold text-foreground">{count}</div>
                   </div>
                   <div className="text-sm text-muted-foreground">{cat.label}</div>
                 </div>
@@ -142,7 +142,7 @@ export default function AuditDashboardPage() {
         )}
 
         {/* Filters */}
-        <div className="p-4 rounded-lg border border-white/5 bg-white/[0.02]">
+        <div className="p-4 rounded-lg border border-border/70 bg-elevated/40">
           <div className="flex items-center gap-2 mb-4">
             <Filter className="h-4 w-4 text-muted-foreground" />
             <span className="text-sm font-medium">Filters</span>
@@ -156,7 +156,7 @@ export default function AuditDashboardPage() {
                 type="date"
                 value={dateRange.start}
                 onChange={(e) => setDateRange({ ...dateRange, start: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-white/10 bg-white/5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full px-3 py-2 rounded-lg border border-border bg-elevated/50 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
             <div>
@@ -165,7 +165,7 @@ export default function AuditDashboardPage() {
                 type="date"
                 value={dateRange.end}
                 onChange={(e) => setDateRange({ ...dateRange, end: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-white/10 bg-white/5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full px-3 py-2 rounded-lg border border-border bg-elevated/50 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
 
@@ -175,7 +175,7 @@ export default function AuditDashboardPage() {
               <select
                 value={selectedCategory || ''}
                 onChange={(e) => setSelectedCategory(e.target.value || null)}
-                className="w-full px-3 py-2 rounded-lg border border-white/10 bg-white/5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full px-3 py-2 rounded-lg border border-border bg-elevated/50 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               >
                 <option value="">All Categories</option>
                 {CATEGORY_OPTIONS.map(cat => (
@@ -190,7 +190,7 @@ export default function AuditDashboardPage() {
               <select
                 value={selectedEventType || ''}
                 onChange={(e) => setSelectedEventType(e.target.value || null)}
-                className="w-full px-3 py-2 rounded-lg border border-white/10 bg-white/5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full px-3 py-2 rounded-lg border border-border bg-elevated/50 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               >
                 <option value="">All Events</option>
                 {EVENT_TYPE_OPTIONS.map(event => (
@@ -207,7 +207,7 @@ export default function AuditDashboardPage() {
                 placeholder="Search by action text..."
                 value={searchAction}
                 onChange={(e) => setSearchAction(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-white/10 bg-white/5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full px-3 py-2 rounded-lg border border-border bg-elevated/50 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
 
@@ -221,11 +221,11 @@ export default function AuditDashboardPage() {
         </div>
 
         {/* Logs Table */}
-        <div className="rounded-lg border border-white/5 bg-white/[0.02] overflow-hidden">
+        <div className="rounded-lg border border-border/70 bg-elevated/40 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-white/5">
+                <tr className="border-b border-border/70">
                   <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase">Timestamp</th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase">User</th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase">Category</th>
@@ -250,7 +250,7 @@ export default function AuditDashboardPage() {
                   </tr>
                 ) : (
                   logs.map((log) => (
-                    <tr key={log.id} className="border-b border-white/5 hover:bg-white/[0.02]">
+                    <tr key={log.id} className="border-b border-border/70 hover:bg-elevated/60">
                       <td className="px-4 py-3 text-sm text-muted-foreground">
                         {format(new Date(log.created_at), 'MMM dd, HH:mm')}
                       </td>
@@ -260,7 +260,7 @@ export default function AuditDashboardPage() {
                             <User className="h-3 w-3 text-primary" />
                           </div>
                           <div>
-                            <div className="text-sm text-white">{log.user.full_name}</div>
+                            <div className="text-sm text-foreground">{log.user.full_name}</div>
                             <div className="text-xs text-muted-foreground">{log.user.email}</div>
                           </div>
                         </div>
@@ -269,18 +269,18 @@ export default function AuditDashboardPage() {
                         {log.category && (
                           <div className="flex items-center gap-2">
                             <div className={`h-2 w-2 rounded-full ${getCategoryColor(log.category)}`} />
-                            <span className="text-sm text-white capitalize">{log.category}</span>
+                            <span className="text-sm text-foreground capitalize">{log.category}</span>
                           </div>
                         )}
                       </td>
                       <td className="px-4 py-3">
                         {log.event_type && (
-                          <span className="text-xs px-2 py-1 rounded-full bg-white/5 text-white capitalize">
+                          <span className="text-xs px-2 py-1 rounded-full bg-elevated/50 text-foreground capitalize">
                             {log.event_type}
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-sm text-white">{log.action}</td>
+                      <td className="px-4 py-3 text-sm text-foreground">{log.action}</td>
                       <td className="px-4 py-3 text-sm text-muted-foreground">
                         {log.target_name || log.target_type || '-'}
                       </td>

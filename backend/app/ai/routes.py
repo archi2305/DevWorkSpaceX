@@ -215,69 +215,10 @@ async def generate_project_plan(
         config_details.append(f"- Preferred Technologies: {request.tech_stack}")
         
     config_context = "\n".join(config_details)
-
-    system_prompt = (
-        "Generate a complete structured project plan in strictly valid JSON format. "
-        "Your reply must contain ONLY a single JSON block and no additional commentary, conversational text, or markdown code blocks. "
-        "The JSON object must match exactly the following structure:\n"
-        "{\n"
-        "  \"project_name\": \"\",\n"
-        "  \"description\": \"\",\n"
-        "  \"estimated_duration_weeks\": 0,\n"
-        "  \"recommended_tech_stack\": [\"\", \"\"],\n"
-        "  \"folder_structure\": \"\",\n"
-        "  \"architecture_style\": \"\",\n"
-        "  \"recommended_database\": \"\",\n"
-        "  \"auth_strategy\": \"\",\n"
-        "  \"deployment_suggestion\": \"\",\n"
-        "  \"testing_strategy\": \"\",\n"
-        "  \"potential_risks\": [\"\", \"\"],\n"
-        "  \"final_deliverables\": [\"\", \"\"],\n"
-        "  \"milestones\": [\n"
-        "    {\n"
-        "      \"title\": \"\",\n"
-        "      \"description\": \"\",\n"
-        "      \"acceptance_criteria\": \"\",\n"
-        "      \"tasks\": [\n"
-        "        {\n"
-        "          \"title\": \"\",\n"
-        "          \"description\": \"\",\n"
-        "          \"priority\": \"LOW | MEDIUM | HIGH\",\n"
-        "          \"estimated_hours\": 0\n"
-        "        }\n"
-        "      ]\n"
-        "    }\n"
-        "  ]\n"
-        "}"
+    return service.generate_project_planner(
+        prompt_spec=request.prompt,
+        config_context=config_context,
     )
-    
-    full_prompt = f"{system_prompt}\n\nProject request spec: {request.prompt}\n\nConfiguration constraints:\n{config_context}"
-    raw_reply = await service.generate_response(full_prompt)
-    
-    # Strip any markdown wrappers if returned by the model
-    cleaned_reply = raw_reply.strip()
-    if cleaned_reply.startswith("```json"):
-        cleaned_reply = cleaned_reply[7:]
-    elif cleaned_reply.startswith("```"):
-        cleaned_reply = cleaned_reply[3:]
-    if cleaned_reply.endswith("```"):
-        cleaned_reply = cleaned_reply[:-3]
-    cleaned_reply = cleaned_reply.strip()
-    
-    try:
-        # Validate AI output matches the schema structure
-        parsed_payload = ProjectPlannerResponse.model_validate_json(cleaned_reply)
-        return parsed_payload
-    except ValidationError as e:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"AI provider failed validation rules: {str(e)}"
-        )
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"AI provider failed to return valid project plan schema: {str(e)}"
-        )
 
 @router.post(
     "/copilot-chat",

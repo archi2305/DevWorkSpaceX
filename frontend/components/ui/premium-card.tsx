@@ -26,10 +26,9 @@ export function PremiumCard({
       whileHover={hoverable ? { scale: 1.02, y: -6 } : undefined}
       onClick={onClick}
       className={`
-        relative rounded-2xl border border-border/50 bg-card p-6 text-card-foreground
-        backdrop-blur-sm shadow-sm transition-all duration-300 ease-out
-        dark:border-border/40 dark:shadow-md dark:shadow-primary/5
-        ${hoverable ? 'cursor-pointer hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 dark:hover:shadow-primary/15' : ''}
+        relative rounded-2xl border border-border bg-card p-6 text-card-foreground
+        shadow-[var(--card-shadow)] transition-all duration-300 ease-out
+        ${hoverable ? 'cursor-pointer hover:border-primary/45 hover:shadow-[var(--card-shadow-hover)]' : ''}
         ${className}
       `}
     >

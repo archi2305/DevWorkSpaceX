@@ -20,15 +20,15 @@ import { useDashboardData } from '@/hooks/useDashboardData'
 function getSuggestionIcon(iconName: string) {
   switch (iconName) {
     case 'AlertTriangle':
-      return <AlertTriangle className="h-4 w-4 text-amber-400" />
+      return <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-400" />
     case 'FolderPlus':
       return <FolderPlus className="h-4 w-4 text-primary" />
     case 'ListTodo':
-      return <ListTodo className="h-4 w-4 text-blue-400" />
+      return <ListTodo className="h-4 w-4 text-blue-700 dark:text-blue-400" />
     case 'Zap':
-      return <Zap className="h-4 w-4 text-amber-400" />
+      return <Zap className="h-4 w-4 text-amber-700 dark:text-amber-400" />
     case 'Users':
-      return <Users className="h-4 w-4 text-sky-400" />
+      return <Users className="h-4 w-4 text-blue-700 dark:text-sky-400" />
     case 'TrendingUp':
       return <TrendingUp className="h-4 w-4 text-primary" />
     case 'Calendar':
@@ -84,15 +84,15 @@ export function AISuggestions() {
           // Skeleton Loader
           <div className="space-y-3">
             {[1, 2].map((placeholder) => (
-              <div key={placeholder} className="h-16 rounded-xl border border-white/5 bg-[#18181b]/30 p-4 animate-pulse" />
+              <div key={placeholder} className="h-16 rounded-xl border border-border/70 bg-secondary p-4 animate-pulse" />
             ))}
           </div>
         ) : error ? (
-          <div className="text-sm text-red-400 p-4 border border-red-500/10 bg-red-500/5 rounded-lg">
+          <div className="text-sm text-red-700 dark:text-red-400 p-4 border border-red-500/10 bg-red-500/5 rounded-lg">
             Failed to load AI suggestions.
           </div>
         ) : suggestions.length === 0 ? (
-          <div className="text-center py-6 text-xs text-muted-foreground border border-dashed border-white/5 rounded-xl bg-white/[0.005]">
+          <div className="text-center py-6 text-xs text-muted-foreground border border-dashed border-border/70 rounded-xl bg-elevated/40">
             No Suggestions Available
           </div>
         ) : (

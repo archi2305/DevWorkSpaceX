@@ -311,6 +311,66 @@ class TestProductionReadiness(unittest.TestCase):
         self.assertNotIn("3 slow queries", rendered)
         self.assertNotIn("5 packages", rendered)
 
+    def test_11_blueprint_review_persistence_and_ownership(self):
+        _, hdr_a = self._register_and_login("suite_bp_a@example.com", "BP Owner")
+        _, hdr_b = self._register_and_login("suite_bp_b@example.com", "BP Other")
+
+        bp1 = self.client.post(
+            "/api/ai/blueprints",
+            json={
+                "title": "Collab Board",
+                "description": "Real-time board",
+                "status": "Completed",
+                "overview": {"title": "Collab Board", "description": "Real-time board"},
+                "tech_stack": {"frontend": "Next.js", "backend": "FastAPI", "database": "PostgreSQL"},
+                "metadata_info": {"source": "ai-architect"},
+            },
+            headers=hdr_a,
+        )
+        self.assertEqual(bp1.status_code, 201, bp1.text)
+        id1 = bp1.json()["id"]
+
+        bp2 = self.client.post(
+            "/api/ai/blueprints",
+            json={"title": "Billing SaaS", "description": "Stripe billing", "status": "Draft"},
+            headers=hdr_a,
+        )
+        self.assertEqual(bp2.status_code, 201, bp2.text)
+        id2 = bp2.json()["id"]
+
+        # Persist review against bp1 while preserving existing metadata_info keys
+        review_payload = {
+            "scores": {"architecture": 88, "database": 84, "overall": 86},
+            "categories": [],
+            "overall_summary": "Well-structured architecture.",
+        }
+        save_res = self.client.put(
+            f"/api/ai/blueprints/{id1}",
+            json={"metadata_info": {"source": "ai-architect", "audit_review": review_payload}},
+            headers=hdr_a,
+        )
+        self.assertEqual(save_res.status_code, 200, save_res.text)
+
+        # Reopen bp1 -> audit report persists; bp2 -> has no stale report from bp1
+        reopen1 = self.client.get(f"/api/ai/blueprints/{id1}", headers=hdr_a)
+        self.assertEqual(reopen1.status_code, 200)
+        self.assertEqual(reopen1.json()["metadata_info"]["audit_review"]["scores"]["overall"], 86)
+        self.assertEqual(reopen1.json()["metadata_info"]["source"], "ai-architect")
+
+        reopen2 = self.client.get(f"/api/ai/blueprints/{id2}", headers=hdr_a)
+        self.assertEqual(reopen2.status_code, 200)
+        self.assertIsNone((reopen2.json().get("metadata_info") or {}).get("audit_review"))
+
+        # Cross-user ownership enforcement -> 404
+        self.assertEqual(self.client.get(f"/api/ai/blueprints/{id1}", headers=hdr_b).status_code, 404)
+        self.assertEqual(self.client.put(f"/api/ai/blueprints/{id1}", json={"title": "Hijacked"}, headers=hdr_b).status_code, 404)
+        self.assertEqual(self.client.delete(f"/api/ai/blueprints/{id1}", headers=hdr_b).status_code, 404)
+
+        # Delete bp1 -> returns 404 on subsequent lookup/update
+        self.assertEqual(self.client.delete(f"/api/ai/blueprints/{id1}", headers=hdr_a).status_code, 204)
+        self.assertEqual(self.client.get(f"/api/ai/blueprints/{id1}", headers=hdr_a).status_code, 404)
+        self.assertEqual(self.client.put(f"/api/ai/blueprints/{id1}", json={"metadata_info": {}}, headers=hdr_a).status_code, 404)
+
 
 if __name__ == "__main__":
     unittest.main()

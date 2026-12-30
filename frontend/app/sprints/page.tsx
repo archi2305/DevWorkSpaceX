@@ -238,10 +238,10 @@ export default function SprintsPage() {
   }
 
   const renderTask = (task: TaskResponse, sprint?: Sprint) => (
-    <div key={task.id} className="flex items-center justify-between gap-3 rounded-lg border border-white/[0.05] bg-[#1D2024] px-3 py-2">
+    <div key={task.id} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-elevated px-3 py-2">
       <div className="min-w-0">
-        <p className="truncate text-xs font-semibold text-white">{task.title}</p>
-        <p className="mt-1 text-[10px] text-[#7E848C]">
+        <p className="truncate text-xs font-semibold text-foreground">{task.title}</p>
+        <p className="mt-1 text-[10px] text-muted-foreground">
           {task.status} · {task.story_points || 0} pts · {task.priority}
         </p>
       </div>
@@ -257,7 +257,7 @@ export default function SprintsPage() {
               })
               event.currentTarget.value = ''
             }}
-            className="rounded-md border border-white/[0.06] bg-[#171A1D] px-2 py-1 text-[10px] text-white outline-none"
+            className="rounded-md border border-border bg-card px-2 py-1 text-[10px] text-foreground outline-none"
           >
             <option value="">Move</option>
             <option value="__backlog">Backlog</option>
@@ -269,7 +269,7 @@ export default function SprintsPage() {
           </select>
           <button
             onClick={() => removeTaskMutation.mutate({ sprintId: sprint.id, taskId: task.id })}
-            className="rounded-md p-1 text-[#7E848C] hover:bg-white/5 hover:text-[#EB5757]"
+            className="rounded-md p-1 text-muted-foreground hover:bg-elevated/70 hover:text-destructive"
             title="Remove from sprint"
           >
             <X className="h-3.5 w-3.5" />
@@ -284,7 +284,7 @@ export default function SprintsPage() {
               event.currentTarget.value = ''
             }
           }}
-          className="rounded-md border border-white/[0.06] bg-[#171A1D] px-2 py-1 text-[10px] text-white outline-none"
+          className="rounded-md border border-border bg-card px-2 py-1 text-[10px] text-foreground outline-none"
         >
           <option value="">Add to sprint</option>
           {sprints.filter((target) => target.status !== 'Completed' && !target.is_archived).map((target) => (
@@ -302,83 +302,83 @@ export default function SprintsPage() {
     const progress = totalPoints > 0 ? Math.round((completedPoints / totalPoints) * 100) : 0
 
     return (
-      <section key={sprint.id} className="rounded-xl border border-white/[0.06] bg-[#171A1D] p-5">
+      <section key={sprint.id} className="rounded-xl border border-border bg-card p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-bold uppercase text-[#A7ADB5]">
+              <span className="rounded-md border border-border bg-elevated/50 px-2 py-0.5 text-[10px] font-bold uppercase text-muted-foreground">
                 {sprint.status}
               </span>
               {sprint.is_archived && (
-                <span className="rounded-md border border-[#F2C94C]/20 bg-[#F2C94C]/10 px-2 py-0.5 text-[10px] font-bold uppercase text-[#F2C94C]">
+                <span className="rounded-md border border-amber-500/20 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-600 dark:text-amber-400">
                   Archived
                 </span>
               )}
             </div>
-            <h2 className="mt-2 text-base font-bold text-white">{sprint.name}</h2>
-            <p className="mt-1 text-xs text-[#A7ADB5]">{sprint.goal || 'No sprint goal set'}</p>
-            <p className="mt-2 text-[10px] text-[#7E848C]">
+            <h2 className="mt-2 text-base font-bold text-foreground">{sprint.name}</h2>
+            <p className="mt-1 text-xs text-muted-foreground">{sprint.goal || 'No sprint goal set'}</p>
+            <p className="mt-2 text-[10px] text-muted-foreground">
               {formatDate(sprint.start_date)} - {formatDate(sprint.end_date)}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button onClick={() => openEditForm(sprint)} className="rounded-lg border border-white/[0.06] p-2 text-[#A7ADB5] hover:bg-white/5 hover:text-white" title="Edit sprint">
+            <button onClick={() => openEditForm(sprint)} className="rounded-lg border border-border p-2 text-muted-foreground hover:bg-elevated/70 hover:text-foreground" title="Edit sprint">
               <Edit3 className="h-4 w-4" />
             </button>
             {sprint.status === 'Planned' && !sprint.is_archived && (
-              <button onClick={() => startSprintMutation.mutate(sprint.id)} className="rounded-lg border border-[#5BB98C]/20 bg-[#5BB98C]/10 px-3 py-2 text-xs font-bold text-[#5BB98C] hover:bg-[#5BB98C]/20">
+              <button onClick={() => startSprintMutation.mutate(sprint.id)} className="rounded-lg border border-primary/20 bg-primary/10 px-3 py-2 text-xs font-bold text-primary hover:bg-primary/20">
                 <Play className="mr-1 inline h-3.5 w-3.5" /> Start
               </button>
             )}
             {sprint.status === 'Active' && (
-              <button onClick={() => completeSprintMutation.mutate(sprint.id)} className="rounded-lg border border-[#5BB98C]/20 bg-[#5BB98C] px-3 py-2 text-xs font-bold text-[#111315] hover:bg-[#5BB98C]/90">
+              <button onClick={() => completeSprintMutation.mutate(sprint.id)} className="rounded-lg border border-primary/20 bg-primary px-3 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90">
                 <CheckCircle2 className="mr-1 inline h-3.5 w-3.5" /> Complete
               </button>
             )}
             {sprint.status !== 'Active' && !sprint.is_archived && (
-              <button onClick={() => archiveSprintMutation.mutate(sprint.id)} className="rounded-lg border border-white/[0.06] p-2 text-[#A7ADB5] hover:bg-white/5 hover:text-[#F2C94C]" title="Archive sprint">
+              <button onClick={() => archiveSprintMutation.mutate(sprint.id)} className="rounded-lg border border-border p-2 text-muted-foreground hover:bg-elevated/70 hover:text-amber-600 dark:text-amber-400" title="Archive sprint">
                 <Archive className="h-4 w-4" />
               </button>
             )}
-            <button onClick={() => deleteSprintMutation.mutate(sprint.id)} className="rounded-lg border border-white/[0.06] p-2 text-[#A7ADB5] hover:bg-white/5 hover:text-[#EB5757]" title="Delete sprint">
+            <button onClick={() => deleteSprintMutation.mutate(sprint.id)} className="rounded-lg border border-border p-2 text-muted-foreground hover:bg-elevated/70 hover:text-destructive" title="Delete sprint">
               <Trash2 className="h-4 w-4" />
             </button>
           </div>
         </div>
 
         <div className="mt-5 grid grid-cols-4 gap-3">
-          <div className="rounded-lg border border-white/[0.04] bg-[#1D2024] p-3">
-            <p className="text-[10px] uppercase text-[#7E848C]">Progress</p>
-            <p className="mt-1 text-lg font-bold text-white">{progress}%</p>
+          <div className="rounded-lg border border-border bg-elevated p-3">
+            <p className="text-[10px] uppercase text-muted-foreground">Progress</p>
+            <p className="mt-1 text-lg font-bold text-foreground">{progress}%</p>
           </div>
-          <div className="rounded-lg border border-white/[0.04] bg-[#1D2024] p-3">
-            <p className="text-[10px] uppercase text-[#7E848C]">Story Points</p>
-            <p className="mt-1 text-lg font-bold text-white">{completedPoints}/{totalPoints}</p>
+          <div className="rounded-lg border border-border bg-elevated p-3">
+            <p className="text-[10px] uppercase text-muted-foreground">Story Points</p>
+            <p className="mt-1 text-lg font-bold text-foreground">{completedPoints}/{totalPoints}</p>
           </div>
-          <div className="rounded-lg border border-white/[0.04] bg-[#1D2024] p-3">
-            <p className="text-[10px] uppercase text-[#7E848C]">Tasks</p>
-            <p className="mt-1 text-lg font-bold text-white">{sprintTasks.length}</p>
+          <div className="rounded-lg border border-border bg-elevated p-3">
+            <p className="text-[10px] uppercase text-muted-foreground">Tasks</p>
+            <p className="mt-1 text-lg font-bold text-foreground">{sprintTasks.length}</p>
           </div>
-          <div className="rounded-lg border border-white/[0.04] bg-[#1D2024] p-3">
-            <p className="text-[10px] uppercase text-[#7E848C] flex items-center gap-1">
+          <div className="rounded-lg border border-border bg-elevated p-3">
+            <p className="text-[10px] uppercase text-muted-foreground flex items-center gap-1">
               <Clock className="h-3 w-3" /> Time
             </p>
-            <p className="mt-1 text-lg font-bold text-white">
+            <p className="mt-1 text-lg font-bold text-foreground">
               <SprintTimeValue sprintId={sprint.id} />
             </p>
           </div>
         </div>
 
-        <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[#2E3339]">
-          <div className="h-full rounded-full bg-[#5BB98C]" style={{ width: `${progress}%` }} />
+        <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-elevated">
+          <div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
         </div>
 
-        {sprint.description && <p className="mt-4 text-xs leading-5 text-[#A7ADB5]">{sprint.description}</p>}
+        {sprint.description && <p className="mt-4 text-xs leading-5 text-muted-foreground">{sprint.description}</p>}
 
         <div className="mt-4 space-y-2">
           {sprintTasks.map((task) => renderTask(task, sprint))}
           {sprintTasks.length === 0 && (
-            <p className="rounded-lg border border-dashed border-white/[0.06] py-4 text-center text-xs text-[#7E848C]">
+            <p className="rounded-lg border border-dashed border-border py-4 text-center text-xs text-muted-foreground">
               No tasks in this sprint yet.
             </p>
           )}
@@ -390,31 +390,31 @@ export default function SprintsPage() {
   return (
     <MainLayout>
       <div className="mx-auto max-w-7xl space-y-6 text-left">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.06] pb-5">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
           <div>
-            <h1 className="flex items-center gap-2 text-2xl font-bold text-[#F5F5F5]">
-              <Flag className="h-6 w-6 text-[#5BB98C]" /> Sprint Management
+            <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground">
+              <Flag className="h-6 w-6 text-primary" /> Sprint Management
             </h1>
-            <p className="mt-1 text-xs text-[#A7ADB5]">Plan, run, complete, and archive project sprints with live story-point metrics.</p>
+            <p className="mt-1 text-xs text-muted-foreground">Plan, run, complete, and archive project sprints with live story-point metrics.</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <select
               value={selectedProjectId}
               onChange={(event) => setSelectedProjectId(event.target.value)}
-              className="rounded-lg border border-white/[0.06] bg-[#171A1D] px-3 py-2 text-xs text-white outline-none"
+              className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground outline-none"
             >
               <option value="">Select project</option>
               {projects.map((project) => (
                 <option key={project.id} value={project.id}>{project.name}</option>
               ))}
             </select>
-            <label className="flex items-center gap-2 text-xs text-[#A7ADB5] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
               <input type="checkbox" checked={includeArchived} onChange={(event) => setIncludeArchived(event.target.checked)} />
               Archived
             </label>
             <button
               onClick={() => setShowAIPlanner(!showAIPlanner)}
-              className="px-3 py-2 border border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 text-xs font-bold rounded-lg flex items-center gap-2 cursor-pointer transition-colors"
+              className="px-3 py-2 border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold rounded-lg flex items-center gap-2 cursor-pointer transition-colors"
             >
               <Brain className="h-4 w-4" />
               {showAIPlanner ? "Hide AI" : "AI Planner"}
@@ -422,7 +422,7 @@ export default function SprintsPage() {
             <button
               onClick={openCreateForm}
               disabled={!selectedProjectId}
-              className="rounded-lg bg-[#5BB98C] px-4 py-2 text-xs font-bold text-[#111315] disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg bg-primary px-4 py-2 text-xs font-bold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Plus className="mr-1 inline h-4 w-4" /> Create Sprint
             </button>
@@ -436,65 +436,65 @@ export default function SprintsPage() {
           </div>
         )}
         {!selectedProjectId ? (
-          <div className="rounded-xl border border-dashed border-white/[0.08] p-10 text-center">
-            <ListChecks className="mx-auto h-9 w-9 text-[#7E848C]" />
-            <p className="mt-3 text-sm font-semibold text-white">Select a project to manage sprints.</p>
+          <div className="rounded-xl border border-dashed border-border p-10 text-center">
+            <ListChecks className="mx-auto h-9 w-9 text-muted-foreground" />
+            <p className="mt-3 text-sm font-semibold text-foreground">Select a project to manage sprints.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
             <main className="space-y-6">
               {activeSprint && activeStats && (
-                <section className="rounded-xl border border-[#5BB98C]/20 bg-[#5BB98C]/5 p-5">
+                <section className="rounded-xl border border-primary/20 bg-primary/5 p-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-[#5BB98C]">Active Sprint</p>
-                      <h2 className="mt-1 text-xl font-bold text-white">{activeStats.name}</h2>
-                      <p className="mt-1 text-xs text-[#A7ADB5]">{activeStats.goal || 'No sprint goal set'}</p>
+                      <p className="text-[10px] font-bold uppercase text-primary">Active Sprint</p>
+                      <h2 className="mt-1 text-xl font-bold text-foreground">{activeStats.name}</h2>
+                      <p className="mt-1 text-xs text-muted-foreground">{activeStats.goal || 'No sprint goal set'}</p>
                     </div>
-                    <button onClick={() => completeSprintMutation.mutate(activeSprint.id)} className="rounded-lg bg-[#5BB98C] px-4 py-2 text-xs font-bold text-[#111315]">
+                    <button onClick={() => completeSprintMutation.mutate(activeSprint.id)} className="rounded-lg bg-primary px-4 py-2 text-xs font-bold text-primary-foreground">
                       Complete Sprint
                     </button>
                   </div>
                   <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
-                    <div className="rounded-lg border border-white/[0.05] bg-[#171A1D] p-3">
-                      <p className="text-[10px] uppercase text-[#7E848C]">Progress</p>
-                      <p className="text-xl font-bold text-white">{activeStats.completion_percentage}%</p>
+                    <div className="rounded-lg border border-border bg-card p-3">
+                      <p className="text-[10px] uppercase text-muted-foreground">Progress</p>
+                      <p className="text-xl font-bold text-foreground">{activeStats.completion_percentage}%</p>
                     </div>
-                    <div className="rounded-lg border border-white/[0.05] bg-[#171A1D] p-3">
-                      <p className="text-[10px] uppercase text-[#7E848C]">Velocity</p>
-                      <p className="text-xl font-bold text-white">{activeStats.velocity}</p>
+                    <div className="rounded-lg border border-border bg-card p-3">
+                      <p className="text-[10px] uppercase text-muted-foreground">Velocity</p>
+                      <p className="text-xl font-bold text-foreground">{activeStats.velocity}</p>
                     </div>
-                    <div className="rounded-lg border border-white/[0.05] bg-[#171A1D] p-3">
-                      <p className="text-[10px] uppercase text-[#7E848C]">Remaining Points</p>
-                      <p className="text-xl font-bold text-white">{activeStats.remaining_story_points}</p>
+                    <div className="rounded-lg border border-border bg-card p-3">
+                      <p className="text-[10px] uppercase text-muted-foreground">Remaining Points</p>
+                      <p className="text-xl font-bold text-foreground">{activeStats.remaining_story_points}</p>
                     </div>
-                    <div className="rounded-lg border border-white/[0.05] bg-[#171A1D] p-3">
-                      <p className="text-[10px] uppercase text-[#7E848C]">Tasks</p>
-                      <p className="text-xl font-bold text-white">{activeStats.completed_tasks}/{activeStats.total_tasks}</p>
+                    <div className="rounded-lg border border-border bg-card p-3">
+                      <p className="text-[10px] uppercase text-muted-foreground">Tasks</p>
+                      <p className="text-xl font-bold text-foreground">{activeStats.completed_tasks}/{activeStats.total_tasks}</p>
                     </div>
                   </div>
                 </section>
               )}
 
               {sprintsLoading || tasksLoading ? (
-                <div className="rounded-xl border border-white/[0.06] bg-[#171A1D] p-8 text-center text-sm text-[#A7ADB5]">Loading sprint data...</div>
+                <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">Loading sprint data...</div>
               ) : (
                 <>
                   <div className="space-y-3">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-[#7E848C]">Active</h2>
-                    {activeSprint ? renderSprintCard(activeSprint) : <p className="rounded-xl border border-dashed border-white/[0.06] p-5 text-center text-xs text-[#7E848C]">No active sprint.</p>}
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Active</h2>
+                    {activeSprint ? renderSprintCard(activeSprint) : <p className="rounded-xl border border-dashed border-border p-5 text-center text-xs text-muted-foreground">No active sprint.</p>}
                   </div>
                   <div className="space-y-3">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-[#7E848C]">Planned ({plannedSprints.length})</h2>
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Planned ({plannedSprints.length})</h2>
                     {plannedSprints.map(renderSprintCard)}
                   </div>
                   <div className="space-y-3">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-[#7E848C]">Completed ({completedSprints.length})</h2>
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Completed ({completedSprints.length})</h2>
                     {completedSprints.map(renderSprintCard)}
                   </div>
                   {includeArchived && archivedSprints.length > 0 && (
                     <div className="space-y-3">
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-[#7E848C]">Archived ({archivedSprints.length})</h2>
+                      <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Archived ({archivedSprints.length})</h2>
                       {archivedSprints.map(renderSprintCard)}
                     </div>
                   )}
@@ -502,18 +502,18 @@ export default function SprintsPage() {
               )}
             </main>
 
-            <aside className="rounded-xl border border-white/[0.06] bg-[#171A1D] p-5">
+            <aside className="rounded-xl border border-border bg-card p-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-sm font-bold text-white">Project Backlog</h2>
-                  <p className="mt-1 text-[10px] text-[#A7ADB5]">Tasks not assigned to a sprint.</p>
+                  <h2 className="text-sm font-bold text-foreground">Project Backlog</h2>
+                  <p className="mt-1 text-[10px] text-muted-foreground">Tasks not assigned to a sprint.</p>
                 </div>
-                <Calendar className="h-5 w-5 text-[#5BB98C]" />
+                <Calendar className="h-5 w-5 text-primary" />
               </div>
               <div className="mt-4 max-h-[720px] space-y-2 overflow-y-auto pr-1">
                 {backlogTasks.map((task) => renderTask(task))}
                 {backlogTasks.length === 0 && (
-                  <p className="rounded-lg border border-dashed border-white/[0.06] py-8 text-center text-xs text-[#7E848C]">
+                  <p className="rounded-lg border border-dashed border-border py-8 text-center text-xs text-muted-foreground">
                     No backlog tasks available.
                   </p>
                 )}
@@ -525,37 +525,37 @@ export default function SprintsPage() {
 
       {isFormOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <form onSubmit={submitForm} className="w-full max-w-xl rounded-xl border border-white/[0.06] bg-[#171A1D] p-6 text-left">
+          <form onSubmit={submitForm} className="w-full max-w-xl rounded-xl border border-border bg-card p-6 text-left">
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-white">{editingSprint ? 'Edit Sprint' : 'Create Sprint'}</h2>
-              <button type="button" onClick={() => setIsFormOpen(false)} className="rounded-lg p-1 text-[#A7ADB5] hover:bg-white/5 hover:text-white">
+              <h2 className="text-lg font-bold text-foreground">{editingSprint ? 'Edit Sprint' : 'Create Sprint'}</h2>
+              <button type="button" onClick={() => setIsFormOpen(false)} className="rounded-lg p-1 text-muted-foreground hover:bg-elevated/70 hover:text-foreground">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <label className="space-y-1 md:col-span-2">
-                <span className="text-[10px] font-bold uppercase text-[#A7ADB5]">Name</span>
-                <input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required className="w-full rounded-lg border border-white/[0.06] bg-[#1D2024] px-3 py-2 text-xs text-white outline-none" />
+                <span className="text-[10px] font-bold uppercase text-muted-foreground">Name</span>
+                <input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required className="w-full rounded-lg border border-border bg-elevated px-3 py-2 text-xs text-foreground outline-none" />
               </label>
               <label className="space-y-1 md:col-span-2">
-                <span className="text-[10px] font-bold uppercase text-[#A7ADB5]">Goal</span>
-                <input value={form.goal} onChange={(event) => setForm({ ...form, goal: event.target.value })} className="w-full rounded-lg border border-white/[0.06] bg-[#1D2024] px-3 py-2 text-xs text-white outline-none" />
+                <span className="text-[10px] font-bold uppercase text-muted-foreground">Goal</span>
+                <input value={form.goal} onChange={(event) => setForm({ ...form, goal: event.target.value })} className="w-full rounded-lg border border-border bg-elevated px-3 py-2 text-xs text-foreground outline-none" />
               </label>
               <label className="space-y-1 md:col-span-2">
-                <span className="text-[10px] font-bold uppercase text-[#A7ADB5]">Description</span>
-                <textarea value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} rows={3} className="w-full resize-none rounded-lg border border-white/[0.06] bg-[#1D2024] px-3 py-2 text-xs text-white outline-none" />
+                <span className="text-[10px] font-bold uppercase text-muted-foreground">Description</span>
+                <textarea value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} rows={3} className="w-full resize-none rounded-lg border border-border bg-elevated px-3 py-2 text-xs text-foreground outline-none" />
               </label>
               <label className="space-y-1">
-                <span className="text-[10px] font-bold uppercase text-[#A7ADB5]">Start Date</span>
-                <input type="date" value={form.start_date} onChange={(event) => setForm({ ...form, start_date: event.target.value })} className="w-full rounded-lg border border-white/[0.06] bg-[#1D2024] px-3 py-2 text-xs text-white outline-none" />
+                <span className="text-[10px] font-bold uppercase text-muted-foreground">Start Date</span>
+                <input type="date" value={form.start_date} onChange={(event) => setForm({ ...form, start_date: event.target.value })} className="w-full rounded-lg border border-border bg-elevated px-3 py-2 text-xs text-foreground outline-none" />
               </label>
               <label className="space-y-1">
-                <span className="text-[10px] font-bold uppercase text-[#A7ADB5]">End Date</span>
-                <input type="date" value={form.end_date} onChange={(event) => setForm({ ...form, end_date: event.target.value })} className="w-full rounded-lg border border-white/[0.06] bg-[#1D2024] px-3 py-2 text-xs text-white outline-none" />
+                <span className="text-[10px] font-bold uppercase text-muted-foreground">End Date</span>
+                <input type="date" value={form.end_date} onChange={(event) => setForm({ ...form, end_date: event.target.value })} className="w-full rounded-lg border border-border bg-elevated px-3 py-2 text-xs text-foreground outline-none" />
               </label>
               <label className="space-y-1">
-                <span className="text-[10px] font-bold uppercase text-[#A7ADB5]">Duration</span>
-                <select value={form.duration_weeks} onChange={(event) => setForm({ ...form, duration_weeks: Number(event.target.value) })} className="w-full rounded-lg border border-white/[0.06] bg-[#1D2024] px-3 py-2 text-xs text-white outline-none">
+                <span className="text-[10px] font-bold uppercase text-muted-foreground">Duration</span>
+                <select value={form.duration_weeks} onChange={(event) => setForm({ ...form, duration_weeks: Number(event.target.value) })} className="w-full rounded-lg border border-border bg-elevated px-3 py-2 text-xs text-foreground outline-none">
                   <option value={1}>1 week</option>
                   <option value={2}>2 weeks</option>
                   <option value={3}>3 weeks</option>
@@ -563,9 +563,9 @@ export default function SprintsPage() {
                 </select>
               </label>
             </div>
-            <div className="mt-6 flex justify-end gap-2 border-t border-white/[0.06] pt-4">
-              <button type="button" onClick={() => setIsFormOpen(false)} className="rounded-lg border border-white/[0.06] px-4 py-2 text-xs font-bold text-white hover:bg-white/5">Cancel</button>
-              <button type="submit" className="rounded-lg bg-[#5BB98C] px-4 py-2 text-xs font-bold text-[#111315]">
+            <div className="mt-6 flex justify-end gap-2 border-t border-border pt-4">
+              <button type="button" onClick={() => setIsFormOpen(false)} className="rounded-lg border border-border px-4 py-2 text-xs font-bold text-foreground hover:bg-elevated/70">Cancel</button>
+              <button type="submit" className="rounded-lg bg-primary px-4 py-2 text-xs font-bold text-primary-foreground">
                 {createSprintMutation.isPending || editSprintMutation.isPending ? 'Saving...' : 'Save Sprint'}
               </button>
             </div>

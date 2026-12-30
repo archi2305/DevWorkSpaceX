@@ -42,11 +42,11 @@ export function TeamActivity() {
       {isLoading ? (
         // Skeleton Loader
         <div className="mt-6 space-y-4">
-          <div className="h-10 bg-[#18181b]/30 rounded-lg animate-pulse" />
-          <div className="h-16 bg-[#18181b]/30 rounded-lg animate-pulse" />
+          <div className="h-10 bg-secondary rounded-lg animate-pulse" />
+          <div className="h-16 bg-secondary rounded-lg animate-pulse" />
         </div>
       ) : error ? (
-        <div className="mt-6 text-sm text-red-400 p-4 border border-red-500/10 bg-red-500/5 rounded-lg">
+        <div className="mt-6 text-sm text-red-700 dark:text-red-400 p-4 border border-red-500/10 bg-red-500/5 rounded-lg">
           Failed to load team activity logs.
         </div>
       ) : (

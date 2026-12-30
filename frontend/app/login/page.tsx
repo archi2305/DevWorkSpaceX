@@ -45,7 +45,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-background text-foreground grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
       {/* Left Brand Showcase */}
-      <div className="hidden lg:flex lg:col-span-6 flex-col justify-between p-12 border-r border-border bg-gradient-to-br from-[#131815] via-[#101412] to-[#171D1A] relative overflow-hidden">
+      <div className="hidden lg:flex lg:col-span-6 flex-col justify-between p-12 border-r border-border bg-gradient-to-br from-sidebar via-background to-card relative overflow-hidden">
         <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-secondary/40 blur-3xl pointer-events-none" />
 
@@ -109,13 +109,13 @@ export default function LoginPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4 text-left">
               {sessionNotice && !error && (
-                <div className="p-3 text-xs font-medium rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-300">
+                <div className="p-3 text-xs font-medium rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300">
                   {sessionNotice}
                 </div>
               )}
 
               {error && (
-                <div className="p-3 text-xs font-medium rounded-xl bg-red-500/10 border border-red-500/25 text-red-400">
+                <div className="p-3 text-xs font-medium rounded-xl bg-red-500/10 border border-red-500/25 text-red-700 dark:text-red-400">
                   {error}
                 </div>
               )}

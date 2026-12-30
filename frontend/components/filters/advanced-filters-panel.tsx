@@ -139,22 +139,22 @@ export function AdvancedFiltersPanel({
   }
 
   return (
-    <div className="w-full bg-[#171A1D] border border-white/[0.06] rounded-2xl p-5 space-y-5 text-left text-xs">
+    <div className="w-full bg-card border border-border rounded-2xl p-5 space-y-5 text-left text-xs">
       
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
-        <h3 className="text-sm font-bold text-white flex items-center gap-1.5 uppercase tracking-wider">
-          <Filter className="h-4 w-4 text-[#5BB98C]" /> Advanced Filters
+      <div className="flex items-center justify-between border-b border-border pb-3">
+        <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5 uppercase tracking-wider">
+          <Filter className="h-4 w-4 text-primary" /> Advanced Filters
         </h3>
         <div className="flex items-center gap-3">
           <button
             onClick={onReset}
-            className="text-[10px] text-[#7E848C] hover:text-white flex items-center gap-1 cursor-pointer transition-colors"
+            className="text-[10px] text-muted-foreground hover:text-foreground flex items-center gap-1 cursor-pointer transition-colors"
           >
             <RotateCcw className="h-3 w-3" /> Reset
           </button>
           {onClose && (
-            <button onClick={onClose} className="text-[10px] text-[#A7ADB5] hover:text-white">
+            <button onClick={onClose} className="text-[10px] text-muted-foreground hover:text-foreground">
               Close
             </button>
           )}
@@ -167,7 +167,7 @@ export function AdvancedFiltersPanel({
         <div className="space-y-4">
           {/* Status filter */}
           <div className="space-y-2">
-            <span className="text-[10px] font-bold text-[#A7ADB5] uppercase">Filter by Status</span>
+            <span className="text-[10px] font-bold text-muted-foreground uppercase">Filter by Status</span>
             <div className="flex flex-wrap gap-1.5">
               {['Todo', 'In Progress', 'Review', 'Done'].map((st) => {
                 const isSelected = criteria.statuses.includes(st)
@@ -177,8 +177,8 @@ export function AdvancedFiltersPanel({
                     onClick={() => handleStatusChange(st)}
                     className={`px-3 py-1.5 rounded-lg border text-[10px] font-bold transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-[#5BB98C]/10 border-[#5BB98C]/30 text-[#5BB98C]'
-                        : 'bg-[#1D2024] border-white/[0.04] text-[#A7ADB5] hover:border-white/10'
+                        ? 'bg-primary/10 border-primary/30 text-primary'
+                        : 'bg-elevated border-border text-muted-foreground hover:border-primary/40'
                     }`}
                   >
                     {st}
@@ -190,7 +190,7 @@ export function AdvancedFiltersPanel({
 
           {/* Priority filter */}
           <div className="space-y-2">
-            <span className="text-[10px] font-bold text-[#A7ADB5] uppercase">Filter by Priority</span>
+            <span className="text-[10px] font-bold text-muted-foreground uppercase">Filter by Priority</span>
             <div className="flex flex-wrap gap-1.5">
               {['Low', 'Medium', 'High', 'Urgent'].map((pr) => {
                 const isSelected = criteria.priorities.includes(pr)
@@ -200,8 +200,8 @@ export function AdvancedFiltersPanel({
                     onClick={() => handlePriorityChange(pr)}
                     className={`px-3 py-1.5 rounded-lg border text-[10px] font-bold transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-[#EB5757]/10 border-[#EB5757]/30 text-[#EB5757]'
-                        : 'bg-[#1D2024] border-white/[0.04] text-[#A7ADB5] hover:border-white/10'
+                        ? 'bg-destructive/10 border-destructive/30 text-destructive'
+                        : 'bg-elevated border-border text-muted-foreground hover:border-primary/40'
                     }`}
                   >
                     {pr}
@@ -213,13 +213,13 @@ export function AdvancedFiltersPanel({
 
           {/* Sprints selection */}
           <div className="space-y-1.5">
-            <span className="text-[10px] font-bold text-[#A7ADB5] uppercase flex items-center gap-1">
-              <Zap className="h-3.5 w-3.5 text-[#5BB98C]" /> Target Sprint
+            <span className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-1">
+              <Zap className="h-3.5 w-3.5 text-primary" /> Target Sprint
             </span>
             <select
               value={criteria.sprintId}
               onChange={(e) => onChange({ ...criteria, sprintId: e.target.value })}
-              className="w-full px-3 py-2 border border-white/[0.06] bg-[#1D2024] text-xs text-white rounded-xl outline-none"
+              className="w-full px-3 py-2 border border-border bg-elevated text-xs text-foreground rounded-xl outline-none"
             >
               <option value="">Any Sprint</option>
               {sprints.map((s) => (
@@ -232,13 +232,13 @@ export function AdvancedFiltersPanel({
 
           {/* Assignees selection */}
           <div className="space-y-1.5">
-            <span className="text-[10px] font-bold text-[#A7ADB5] uppercase flex items-center gap-1">
-              <User className="h-3.5 w-3.5 text-[#5BB98C]" /> Assignee
+            <span className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-1">
+              <User className="h-3.5 w-3.5 text-primary" /> Assignee
             </span>
             <select
               value={criteria.assigneeId}
               onChange={(e) => onChange({ ...criteria, assigneeId: e.target.value })}
-              className="w-full px-3 py-2 border border-white/[0.06] bg-[#1D2024] text-xs text-white rounded-xl outline-none"
+              className="w-full px-3 py-2 border border-border bg-elevated text-xs text-foreground rounded-xl outline-none"
             >
               <option value="">Any Member</option>
               {members.map((m) => (
@@ -255,10 +255,10 @@ export function AdvancedFiltersPanel({
           
           {/* Labels Tags select */}
           <div className="space-y-2">
-            <span className="text-[10px] font-bold text-[#A7ADB5] uppercase flex items-center gap-1">
-              <Tag className="h-3.5 w-3.5 text-[#5BB98C]" /> Tags & Labels
+            <span className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-1">
+              <Tag className="h-3.5 w-3.5 text-primary" /> Tags & Labels
             </span>
-            <div className="flex flex-wrap gap-1.5 max-h-[85px] overflow-y-auto p-2 bg-[#1D2024] border border-white/[0.04] rounded-xl">
+            <div className="flex flex-wrap gap-1.5 max-h-[85px] overflow-y-auto p-2 bg-elevated border border-border rounded-xl">
               {labels.map((lbl) => {
                 const isSelected = criteria.labelIds.includes(lbl.id)
                 return (
@@ -266,7 +266,7 @@ export function AdvancedFiltersPanel({
                     key={lbl.id}
                     onClick={() => handleLabelChange(lbl.id)}
                     className={`text-[9px] px-2 py-0.5 rounded font-bold transition-all border cursor-pointer ${
-                      isSelected ? 'border-white/40 shadow-sm scale-105' : 'border-transparent opacity-60'
+                      isSelected ? 'border-primary shadow-sm scale-105' : 'border-transparent opacity-60'
                     }`}
                     style={{ backgroundColor: lbl.color, color: '#111315' }}
                   >
@@ -275,49 +275,49 @@ export function AdvancedFiltersPanel({
                 )}
               )}
               {labels.length === 0 && (
-                <span className="text-[10px] text-[#7E848C] italic">No labels tags found.</span>
+                <span className="text-[10px] text-muted-foreground italic">No labels tags found.</span>
               )}
             </div>
           </div>
 
           {/* Creation Date boundary */}
           <div className="space-y-1.5">
-            <span className="text-[10px] font-bold text-[#A7ADB5] uppercase flex items-center gap-1">
-              <Calendar className="h-3.5 w-3.5 text-[#5BB98C]" /> Date Created
+            <span className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-1">
+              <Calendar className="h-3.5 w-3.5 text-primary" /> Date Created
             </span>
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="date"
                 value={criteria.createdStart}
                 onChange={(e) => onChange({ ...criteria, createdStart: e.target.value })}
-                className="px-2 py-1.5 bg-[#1D2024] border border-white/[0.06] text-[10px] text-white rounded-lg outline-none"
+                className="px-2 py-1.5 bg-elevated border border-border text-[10px] text-foreground rounded-lg outline-none"
               />
               <input
                 type="date"
                 value={criteria.createdEnd}
                 onChange={(e) => onChange({ ...criteria, createdEnd: e.target.value })}
-                className="px-2 py-1.5 bg-[#1D2024] border border-white/[0.06] text-[10px] text-white rounded-lg outline-none"
+                className="px-2 py-1.5 bg-elevated border border-border text-[10px] text-foreground rounded-lg outline-none"
               />
             </div>
           </div>
 
           {/* Updated Date boundary */}
           <div className="space-y-1.5">
-            <span className="text-[10px] font-bold text-[#A7ADB5] uppercase flex items-center gap-1">
-              <Calendar className="h-3.5 w-3.5 text-[#5BB98C]" /> Date Updated
+            <span className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-1">
+              <Calendar className="h-3.5 w-3.5 text-primary" /> Date Updated
             </span>
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="date"
                 value={criteria.updatedStart}
                 onChange={(e) => onChange({ ...criteria, updatedStart: e.target.value })}
-                className="px-2 py-1.5 bg-[#1D2024] border border-white/[0.06] text-[10px] text-white rounded-lg outline-none"
+                className="px-2 py-1.5 bg-elevated border border-border text-[10px] text-foreground rounded-lg outline-none"
               />
               <input
                 type="date"
                 value={criteria.updatedEnd}
                 onChange={(e) => onChange({ ...criteria, updatedEnd: e.target.value })}
-                className="px-2 py-1.5 bg-[#1D2024] border border-white/[0.06] text-[10px] text-white rounded-lg outline-none"
+                className="px-2 py-1.5 bg-elevated border border-border text-[10px] text-foreground rounded-lg outline-none"
               />
             </div>
           </div>
@@ -325,19 +325,19 @@ export function AdvancedFiltersPanel({
       </div>
 
       {/* Preset saver */}
-      <form onSubmit={handleSaveFilter} className="flex gap-2 items-center bg-[#1D2024] p-3 rounded-xl border border-white/[0.02]">
+      <form onSubmit={handleSaveFilter} className="flex gap-2 items-center bg-elevated p-3 rounded-xl border border-border">
         <input
           type="text"
           required
           placeholder="Name this query template..."
           value={saveName}
           onChange={(e) => setSaveName(e.target.value)}
-          className="flex-1 px-3 py-1.5 border border-white/[0.06] bg-[#171A1D] rounded-lg text-[10px] text-white outline-none focus:border-[#5BB98C]"
+          className="flex-1 px-3 py-1.5 border border-border bg-card rounded-lg text-[10px] text-foreground outline-none focus:border-primary"
         />
         <button
           type="submit"
           disabled={saveFilterMutation.isPending}
-          className="px-3.5 py-1.5 bg-[#5BB98C]/15 hover:bg-[#5BB98C]/25 text-[#5BB98C] border border-[#5BB98C]/20 font-bold rounded-lg text-[10px] tracking-wide transition-colors flex items-center gap-1 cursor-pointer"
+          className="px-3.5 py-1.5 bg-primary/15 hover:bg-primary/25 text-primary border border-primary/20 font-bold rounded-lg text-[10px] tracking-wide transition-colors flex items-center gap-1 cursor-pointer"
         >
           <Save className="h-3 w-3" /> Save Preset
         </button>
@@ -345,23 +345,23 @@ export function AdvancedFiltersPanel({
 
       {/* Saved Presets list */}
       {savedFilters.length > 0 && (
-        <div className="border-t border-white/[0.06] pt-3 space-y-2">
-          <span className="text-[10px] font-bold text-[#A7ADB5] uppercase block">Apply Saved Presets</span>
+        <div className="border-t border-border pt-3 space-y-2">
+          <span className="text-[10px] font-bold text-muted-foreground uppercase block">Apply Saved Presets</span>
           <div className="flex flex-wrap gap-2">
             {savedFilters.map((sf) => (
               <div
                 key={sf.id}
-                className="flex items-center gap-2 p-1.5 bg-[#1D2024] border border-white/[0.04] rounded-lg hover:border-white/10"
+                className="flex items-center gap-2 p-1.5 bg-elevated border border-border rounded-lg hover:border-primary/40"
               >
                 <button
                   onClick={() => handleApplyPreset(sf)}
-                  className="text-[10px] text-white font-semibold cursor-pointer px-1"
+                  className="text-[10px] text-foreground font-semibold cursor-pointer px-1"
                 >
                   {sf.name}
                 </button>
                 <button
                   onClick={() => deleteFilterMutation.mutate(sf.id)}
-                  className="text-[#7E848C] hover:text-[#EB5757]"
+                  className="text-muted-foreground hover:text-destructive"
                 >
                   <Trash2 className="h-3 w-3" />
                 </button>

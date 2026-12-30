@@ -128,14 +128,14 @@ export function MilestoneList({ projectId }: MilestoneListProps) {
           {milestones.map((milestone) => (
             <div
               key={milestone.id}
-              className="p-4 rounded-lg border border-white/5 bg-white/[0.02] hover:bg-white/[0.04] transition-colors"
+              className="p-4 rounded-lg border border-border/70 bg-elevated/40 hover:bg-elevated/60 transition-colors"
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
                     <div className={`h-2 w-2 rounded-full ${getStatusColor(milestone.status)}`} />
                     <h4 className="font-medium">{milestone.title}</h4>
-                    <span className="text-xs px-2 py-1 rounded-full bg-white/5 text-muted-foreground">
+                    <span className="text-xs px-2 py-1 rounded-full bg-elevated/50 text-muted-foreground">
                       {milestone.status}
                     </span>
                   </div>
@@ -146,13 +146,13 @@ export function MilestoneList({ projectId }: MilestoneListProps) {
 
                   <div className="flex items-center gap-4 text-sm text-muted-foreground">
                     {milestone.due_date && (
-                      <div className={`flex items-center gap-1 ${isOverdue(milestone.due_date) && milestone.status !== 'Completed' ? 'text-red-400' : ''}`}>
+                      <div className={`flex items-center gap-1 ${isOverdue(milestone.due_date) && milestone.status !== 'Completed' ? 'text-red-700 dark:text-red-400' : ''}`}>
                         <Calendar className="h-4 w-4" />
                         {format(new Date(milestone.due_date), 'MMM dd, yyyy')}
                       </div>
                     )}
                     <div className="flex items-center gap-2">
-                      <div className="w-24 h-2 bg-white/10 rounded-full overflow-hidden">
+                      <div className="w-24 h-2 bg-elevated rounded-full overflow-hidden">
                         <div
                           className="h-full bg-primary transition-all"
                           style={{ width: `${milestone.progress_percentage}%` }}
@@ -194,7 +194,7 @@ export function MilestoneList({ projectId }: MilestoneListProps) {
           ))}
         </div>
       ) : (
-        <div className="p-8 text-center text-muted-foreground border border-dashed border-white/10 rounded-lg">
+        <div className="p-8 text-center text-muted-foreground border border-dashed border-border rounded-lg">
           <Calendar className="h-12 w-12 mx-auto mb-4 opacity-50" />
           <p>No milestones yet</p>
           <p className="text-sm mt-1">Create your first milestone to track project progress</p>

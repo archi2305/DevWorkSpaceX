@@ -56,20 +56,20 @@ function tokenizeCode(src: string): Token[] {
 }
 
 const TOKEN_CLASSES: Record<Token['type'], string> = {
-  plain: 'text-[#E6EDE8]',
-  comment: 'text-[#7F9487] italic',
-  string: 'text-[#89D9AF]',
-  keyword: 'text-[#C6A0F6] font-semibold',
-  number: 'text-[#F0C674]',
+  plain: 'text-[var(--code-fg)]',
+  comment: 'text-[var(--code-comment)] italic',
+  string: 'text-[var(--code-string)]',
+  keyword: 'text-[var(--code-keyword)] font-semibold',
+  number: 'text-[var(--code-number)]',
 }
 
 export function CodeBlock({ language, code }: CodeBlockProps) {
   const tokens = useMemo(() => tokenizeCode(code || ''), [code])
 
   return (
-    <div className="relative border border-border bg-[#0D1210] rounded-xl overflow-hidden my-3 shadow-sm">
+    <div className="relative border border-border bg-[var(--code-bg)] rounded-xl overflow-hidden my-3 shadow-sm">
       {/* Header bar */}
-      <div className="flex items-center justify-between px-4 py-2 bg-[#141B17] border-b border-border text-[10px] uppercase font-bold text-muted-foreground tracking-wider select-none">
+      <div className="flex items-center justify-between px-4 py-2 bg-[var(--code-header)] border-b border-border text-[10px] uppercase font-bold text-muted-foreground tracking-wider select-none">
         <span>{language || 'text'}</span>
         <CopyButton text={code} />
       </div>

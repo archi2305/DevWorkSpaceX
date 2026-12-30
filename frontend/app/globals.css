@@ -3,55 +3,93 @@
 @tailwind utilities;
 
 :root {
-  --background: #F4F7F5;
-  --foreground: #121A16;
-  --card: #FFFFFF;
-  --card-foreground: #121A16;
-  --popover: #FFFFFF;
-  --popover-foreground: #121A16;
-  --primary: #2F8F64;
-  --primary-foreground: #FFFFFF;
-  --secondary: #ECF2EE;
-  --secondary-foreground: #33463C;
-  --muted: #EAF0EC;
-  --muted-foreground: #54695D;
-  --accent: #E6EFE9;
-  --accent-foreground: #121A16;
-  --destructive: #DC2626;
-  --destructive-foreground: #FFFFFF;
-  --border: #D2DDD6;
-  --input: #ECF2EE;
-  --ring: #2F8F64;
-  --radius: 1.15rem;
-  --sidebar: #FFFFFF;
-  --sidebar-border: #D8E2DC;
-  --sidebar-foreground: #121A16;
+  /* Light Theme — Cohesive Sage-Green Developer Workspace */
+  --background: #E9F0EB;
+  --foreground: #20382C;
+  --card: #F5F8F5;
+  --card-foreground: #20382C;
+  --popover: #F5F8F5;
+  --popover-foreground: #20382C;
+  --elevated: #D2E4D8;
+  --primary: #328461;
+  --primary-hover: #276B4E;
+  --primary-foreground: #F5F8F5;
+  --secondary: #D2E4D8;
+  --secondary-foreground: #20382C;
+  --muted: #DCE8DF;
+  --muted-foreground: #52695B;
+  --accent: #D2E4D8;
+  --accent-foreground: #20382C;
+  --destructive: #C53030;
+  --destructive-foreground: #F5F8F5;
+  --success: #2F7D57;
+  --warning: #B7791F;
+  --info: #2B6CB0;
+  --border: #C4D5C9;
+  --input: #EFF5F0;
+  --ring: #328461;
+  --radius: 1.05rem;
+  --sidebar: #DCE8DF;
+  --sidebar-border: #C4D5C9;
+  --sidebar-foreground: #20382C;
+
+  /* Code block tokens (light mode) */
+  --code-bg: #E2ECE5;
+  --code-header: #D2E4D8;
+  --code-fg: #20382C;
+  --code-comment: #52695B;
+  --code-string: #216E4E;
+  --code-keyword: #1D5A78;
+  --code-number: #975A16;
+
+  /* Elevation shadow */
+  --card-shadow: 0 2px 12px rgba(32, 56, 44, 0.06), 0 1px 3px rgba(32, 56, 44, 0.04);
+  --card-shadow-hover: 0 10px 26px rgba(50, 132, 97, 0.12), 0 2px 6px rgba(32, 56, 44, 0.06);
 }
 
 .dark {
-  --background: #101412; /* Deep charcoal */
-  --foreground: #F1F5F2; /* High-contrast crisp primary text */
-  --card: #1B221E; /* Card background */
+  /* Dark Theme — Premium Charcoal-Green Developer Workspace */
+  --background: #101412;
+  --foreground: #F1F5F2;
+  --card: #1B221E;
   --card-foreground: #F1F5F2;
-  --popover: #222C26; /* Elevated popover */
+  --popover: #222C26;
   --popover-foreground: #F1F5F2;
-  --primary: #75C69C; /* Primary muted emerald accent */
-  --primary-foreground: #0D1611;
-  --secondary: #222C26; /* Elevated surface */
-  --secondary-foreground: #A7D8BD; /* Secondary sage accent */
+  --elevated: #222C26;
+  --primary: #75C69C;
+  --primary-hover: #8AD4AD;
+  --primary-foreground: #0E1712;
+  --secondary: #222C26;
+  --secondary-foreground: #A7D8BD;
   --muted: #151B18;
-  --muted-foreground: #A3B2A8; /* Secondary text */
+  --muted-foreground: #A3B2A8;
   --accent: #222C26;
   --accent-foreground: #F1F5F2;
-  --destructive: #F07178;
+  --destructive: #E57373;
   --destructive-foreground: #101412;
-  --border: #303C34; /* Subtle sage-tinted border */
-  --input: #222C26;
+  --success: #75C69C;
+  --warning: #E6B450;
+  --info: #6CA6D9;
+  --border: #303C34;
+  --input: #19211C;
   --ring: #75C69C;
   --radius: 1.05rem;
-  --sidebar: #151B18; /* Sidebar background */
+  --sidebar: #151B18;
   --sidebar-border: #303C34;
   --sidebar-foreground: #F1F5F2;
+
+  /* Code block tokens (dark mode) */
+  --code-bg: #121714;
+  --code-header: #19211C;
+  --code-fg: #E6EDE8;
+  --code-comment: #859A8D;
+  --code-string: #75C69C;
+  --code-keyword: #A7D8BD;
+  --code-number: #E6B450;
+
+  /* Elevation shadow */
+  --card-shadow: 0 2px 16px rgba(0, 0, 0, 0.24);
+  --card-shadow-hover: 0 10px 30px rgba(117, 198, 156, 0.08), 0 4px 12px rgba(0, 0, 0, 0.28);
 }
 
 * {
@@ -64,7 +102,22 @@ body {
   color: var(--foreground);
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+/* Form controls adopt theme-aware input surface consistently */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+textarea,
+select {
+  background-color: var(--input);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.85;
 }
 
 /* Smooth focus ring for keyboard accessibility */
@@ -85,18 +138,19 @@ body {
   }
 }
 
-/* Subtle card hover depth */
+/* Theme-aware card hover depth */
 .glow-card {
   position: relative;
   transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
     border-color 0.22s ease,
+    background-color 0.22s ease,
     box-shadow 0.22s ease;
-  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--card-shadow);
 }
 .glow-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(121, 201, 160, 0.07);
-  border-color: rgba(121, 201, 160, 0.38);
+  box-shadow: var(--card-shadow-hover);
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
 }
 
 /* Refined custom scrollbar */
@@ -108,9 +162,9 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(156, 175, 163, 0.22);
+  background: color-mix(in srgb, var(--muted-foreground) 32%, transparent);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(156, 175, 163, 0.4);
+  background: color-mix(in srgb, var(--muted-foreground) 55%, transparent);
 }

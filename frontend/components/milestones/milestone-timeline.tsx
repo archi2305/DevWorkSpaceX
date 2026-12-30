@@ -45,7 +45,7 @@ export function MilestoneTimeline({ milestoneId }: MilestoneTimelineProps) {
       
       <div className="relative">
         {/* Timeline line */}
-        <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-white/10" />
+        <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-elevated" />
         
         {/* Timeline points */}
         <div className="space-y-6">
@@ -54,7 +54,7 @@ export function MilestoneTimeline({ milestoneId }: MilestoneTimelineProps) {
             return (
               <div key={index} className="relative flex items-start gap-4">
                 {/* Timeline dot */}
-                <div className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full bg-background border border-white/10">
+                <div className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full bg-background border border-border">
                   {getTimelineIcon(status)}
                 </div>
                 
@@ -63,9 +63,9 @@ export function MilestoneTimeline({ milestoneId }: MilestoneTimelineProps) {
                   <div className="flex items-center justify-between mb-1">
                     <span className="font-medium">{point.label}</span>
                     <span className={`text-xs px-2 py-1 rounded-full ${
-                      status === 'Completed' ? 'bg-green-500/10 text-green-400' :
-                      status === 'Overdue' ? 'bg-red-500/10 text-red-400' :
-                      'bg-blue-500/10 text-blue-400'
+                      status === 'Completed' ? 'bg-green-500/10 text-emerald-700 dark:text-emerald-400' :
+                      status === 'Overdue' ? 'bg-red-500/10 text-red-700 dark:text-red-400' :
+                      'bg-blue-500/10 text-blue-700 dark:text-blue-400'
                     }`}>
                       {status}
                     </span>
@@ -83,12 +83,12 @@ export function MilestoneTimeline({ milestoneId }: MilestoneTimelineProps) {
       </div>
 
       {/* Progress summary */}
-      <div className="mt-6 p-4 rounded-lg border border-white/5 bg-white/[0.02]">
+      <div className="mt-6 p-4 rounded-lg border border-border/70 bg-elevated/40">
         <div className="flex items-center justify-between mb-2">
           <span className="text-sm font-medium">Overall Progress</span>
           <span className="text-sm text-muted-foreground">{stats.completion_percentage}%</span>
         </div>
-        <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+        <div className="w-full h-2 bg-elevated rounded-full overflow-hidden">
           <div
             className="h-full bg-primary transition-all"
             style={{ width: `${stats.completion_percentage}%` }}

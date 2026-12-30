@@ -176,7 +176,7 @@ export function TopNav({ onNotificationClick }: TopNavProps) {
                   Searching workspace...
                 </div>
               ) : searchError ? (
-                <div className="text-center py-5 text-xs text-red-400">{searchError}</div>
+                <div className="text-center py-5 text-xs text-red-700 dark:text-red-400">{searchError}</div>
               ) : !hasResults ? (
                 <div className="text-center py-6 text-xs text-muted-foreground">
                   No results found for &quot;{searchQuery}&quot;
@@ -214,7 +214,7 @@ export function TopNav({ onNotificationClick }: TopNavProps) {
                           onClick={() => navigateTo(task.project_id ? `/projects/${task.project_id}` : '/sprints')}
                           className="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 hover:bg-secondary text-left text-xs text-foreground transition-colors cursor-pointer"
                         >
-                          <CheckSquare className="h-4 w-4 text-blue-400 flex-shrink-0" />
+                          <CheckSquare className="h-4 w-4 text-blue-700 dark:text-blue-400 flex-shrink-0" />
                           <span className="font-medium truncate">{task.title}</span>
                         </button>
                       ))}
@@ -233,7 +233,7 @@ export function TopNav({ onNotificationClick }: TopNavProps) {
                           onClick={() => navigateTo('/documentation')}
                           className="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 hover:bg-secondary text-left text-xs text-foreground transition-colors cursor-pointer"
                         >
-                          <FileText className="h-4 w-4 text-emerald-400 flex-shrink-0" />
+                          <FileText className="h-4 w-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0" />
                           <span className="font-medium truncate">{doc.title}</span>
                         </button>
                       ))}
@@ -252,7 +252,7 @@ export function TopNav({ onNotificationClick }: TopNavProps) {
                           onClick={() => navigateTo('/team')}
                           className="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 hover:bg-secondary text-left text-xs text-foreground transition-colors cursor-pointer"
                         >
-                          <UserIcon className="h-4 w-4 text-amber-400 flex-shrink-0" />
+                          <UserIcon className="h-4 w-4 text-amber-700 dark:text-amber-400 flex-shrink-0" />
                           <span className="font-medium truncate">{member.full_name}</span>
                         </button>
                       ))}
@@ -271,7 +271,7 @@ export function TopNav({ onNotificationClick }: TopNavProps) {
                           onClick={() => navigateTo('/files')}
                           className="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 hover:bg-secondary text-left text-xs text-foreground transition-colors cursor-pointer"
                         >
-                          <FileText className="h-4 w-4 text-purple-400 flex-shrink-0" />
+                          <FileText className="h-4 w-4 text-primary flex-shrink-0" />
                           <span className="font-medium truncate">{file.name}</span>
                         </button>
                       ))}

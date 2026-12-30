@@ -277,7 +277,7 @@ export function Sidebar() {
             onClick={logout}
             className={`
               w-full flex items-center gap-3 rounded-lg px-3 py-2
-              text-xs font-semibold transition-all duration-150 hover:bg-red-500/10 hover:text-red-400 cursor-pointer
+              text-xs font-semibold transition-all duration-150 hover:bg-red-500/10 hover:text-red-700 dark:text-red-400 cursor-pointer
               ${isSidebarCollapsed ? 'justify-center' : 'text-muted-foreground'}
             `}
             title={isSidebarCollapsed ? 'Logout' : undefined}

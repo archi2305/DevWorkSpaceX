@@ -39,12 +39,12 @@ export function SprintProgress() {
         <div className="flex items-center justify-between">
           <div>
             {isLoading ? (
-              <div className="h-6 bg-[#18181b]/30 rounded w-24 animate-pulse" />
+              <div className="h-6 bg-secondary rounded w-24 animate-pulse" />
             ) : (
               <h2 className="text-lg font-semibold text-foreground text-left">{sprint?.name || 'Active Sprint'}</h2>
             )}
             {isLoading ? (
-              <div className="h-4 bg-[#18181b]/30 rounded w-32 mt-2 animate-pulse" />
+              <div className="h-4 bg-secondary rounded w-32 mt-2 animate-pulse" />
             ) : (
               <p className="text-sm text-muted-foreground mt-1 text-left">
                 {sprint ? `${getFormattedDate(sprint.start_date || '')} - ${getFormattedDate(sprint.end_date || '')}` : 'No active sprint'}
@@ -58,7 +58,7 @@ export function SprintProgress() {
             className="text-right"
           >
             {isLoading ? (
-              <div className="h-8 bg-[#18181b]/30 rounded w-16 animate-pulse" />
+              <div className="h-8 bg-secondary rounded w-16 animate-pulse" />
             ) : (
               <div className="text-3xl font-bold text-primary">{progressPercentage}%</div>
             )}
@@ -94,7 +94,7 @@ export function SprintProgress() {
             >
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide text-left">{metric.label}</p>
               {isLoading ? (
-                <div className="h-8 bg-[#18181b]/30 rounded w-12 mt-2 animate-pulse" />
+                <div className="h-8 bg-secondary rounded w-12 mt-2 animate-pulse" />
               ) : (
                 <p className="mt-2 text-2xl font-bold text-foreground text-left">
                   {metric.value}
@@ -115,7 +115,7 @@ export function SprintProgress() {
             <div>
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide text-left">Team Velocity</p>
               {isLoading ? (
-                <div className="h-9 bg-[#18181b]/30 rounded w-16 mt-2 animate-pulse" />
+                <div className="h-9 bg-secondary rounded w-16 mt-2 animate-pulse" />
               ) : (
                 <p className="mt-2 text-3xl font-bold text-primary text-left">{velocity}</p>
               )}

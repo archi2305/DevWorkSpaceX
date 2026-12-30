@@ -8,6 +8,14 @@ export function formatApiError(err: any, fallbackMessage: string = 'An error occ
   const detail = err.response?.data?.detail ?? err.detail ?? err.message
 
   if (typeof detail === 'string') {
+    // Never expose raw Pydantic/JSON validation tracebacks directly in the UI.
+    if (
+      /validation error(?:s)? for /i.test(detail) ||
+      /field required \[type=missing/i.test(detail) ||
+      /pydantic/i.test(detail)
+    ) {
+      return 'The AI generated an incomplete or invalid structure. Please retry this section.'
+    }
     return detail
   }
 

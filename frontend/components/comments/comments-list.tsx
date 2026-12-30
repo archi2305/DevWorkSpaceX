@@ -219,31 +219,31 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
   return (
     <div className="space-y-4">
       {/* Title Header */}
-      <div className="flex items-center gap-2 text-xs font-bold text-white border-b border-white/[0.06] pb-2">
-        <MessageSquare className="h-4 w-4 text-[#5BB98C]" />
+      <div className="flex items-center gap-2 text-xs font-bold text-foreground border-b border-border pb-2">
+        <MessageSquare className="h-4 w-4 text-primary" />
         <span>{taskId ? 'Task Comments' : 'Project Discussions'} ({comments.length})</span>
       </div>
 
       {/* Loading indicator */}
       {isLoading ? (
         <div className="flex justify-center py-6">
-          <Loader className="h-4 w-4 text-[#5BB98C] animate-spin" />
+          <Loader className="h-4 w-4 text-primary animate-spin" />
         </div>
       ) : (
         /* Comment feeds list */
         <div className="space-y-4 max-h-[400px] overflow-y-auto pr-1">
           {comments.map((comment) => (
-            <div key={comment.id} className="space-y-2 border-b border-white/[0.04] pb-3 text-left">
+            <div key={comment.id} className="space-y-2 border-b border-border pb-3 text-left">
               
               {/* Header: Author + Edit actions */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="h-6 w-6 rounded-full bg-[#5BB98C]/15 text-[#5BB98C] border border-[#5BB98C]/20 flex items-center justify-center text-[10px] font-bold">
+                  <div className="h-6 w-6 rounded-full bg-primary/15 text-primary border border-primary/20 flex items-center justify-center text-[10px] font-bold">
                     {comment.user.full_name[0].toUpperCase()}
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold text-white">{comment.user.full_name}</span>
-                    <span className="text-[8px] text-[#7E848C] ml-2 font-medium">
+                    <span className="text-[10px] font-bold text-foreground">{comment.user.full_name}</span>
+                    <span className="text-[8px] text-muted-foreground ml-2 font-medium">
                       {new Date(comment.created_at).toLocaleString()}
                     </span>
                   </div>
@@ -258,14 +258,14 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
                         setEditContent(comment.content)
                         setEditAttachments(comment.attachments || [])
                       }}
-                      className="p-1 rounded hover:bg-white/5 text-[#7E848C] hover:text-white transition-colors cursor-pointer"
+                      className="p-1 rounded hover:bg-elevated/70 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                       title="Edit"
                     >
                       <Edit2 className="h-3 w-3" />
                     </button>
                     <button
                       onClick={() => deleteCommentMutation.mutate(comment.id)}
-                      className="p-1 rounded hover:bg-white/5 text-[#7E848C] hover:text-[#EB5757] transition-colors cursor-pointer"
+                      className="p-1 rounded hover:bg-elevated/70 text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
                       title="Delete"
                     >
                       <Trash2 className="h-3 w-3" />
@@ -280,7 +280,7 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
                   <textarea
                     value={editContent}
                     onChange={(e) => setEditContent(e.target.value)}
-                    className="w-full px-3 py-2 border border-white/[0.06] bg-[#1D2024] rounded-lg text-xs text-white outline-none focus:border-[#5BB98C]"
+                    className="w-full px-3 py-2 border border-border bg-elevated rounded-lg text-xs text-foreground outline-none focus:border-primary"
                     rows={3}
                   />
                   
@@ -288,10 +288,10 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
                   {editAttachments.length > 0 && (
                     <div className="flex flex-wrap gap-2">
                       {editAttachments.map((att, idx) => (
-                        <div key={idx} className="flex items-center gap-1 px-2 py-1 bg-white/5 rounded text-[10px]">
+                        <div key={idx} className="flex items-center gap-1 px-2 py-1 bg-elevated/50 rounded text-[10px]">
                           <Paperclip className="h-3 w-3" />
                           <span className="truncate max-w-[100px]">{att.name}</span>
-                          <button onClick={() => removeAttachment(idx, 'edit')} className="text-[#EB5757]">×</button>
+                          <button onClick={() => removeAttachment(idx, 'edit')} className="text-destructive">×</button>
                         </div>
                       ))}
                     </div>
@@ -301,13 +301,13 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
                     <div className="flex gap-2">
                       <button
                         onClick={() => setShowEmojiPicker('edit')}
-                        className="p-1 rounded hover:bg-white/5 text-[#7E848C] hover:text-white cursor-pointer"
+                        className="p-1 rounded hover:bg-elevated/70 text-muted-foreground hover:text-foreground cursor-pointer"
                       >
                         <Smile className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => fileInputRef.current?.click()}
-                        className="p-1 rounded hover:bg-white/5 text-[#7E848C] hover:text-white cursor-pointer"
+                        className="p-1 rounded hover:bg-elevated/70 text-muted-foreground hover:text-foreground cursor-pointer"
                       >
                         <Paperclip className="h-3.5 w-3.5" />
                       </button>
@@ -315,13 +315,13 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
                     <div className="flex gap-1.5">
                       <button
                         onClick={() => setActiveEditId(null)}
-                        className="p-1 rounded bg-white/5 text-[#A7ADB5] hover:text-white cursor-pointer"
+                        className="p-1 rounded bg-elevated/50 text-muted-foreground hover:text-foreground cursor-pointer"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => handleSaveEdit(comment.id)}
-                        className="p-1 rounded bg-[#5BB98C]/20 border border-[#5BB98C]/30 text-[#5BB98C] cursor-pointer"
+                        className="p-1 rounded bg-primary/20 border border-primary/30 text-primary cursor-pointer"
                       >
                         <Check className="h-3.5 w-3.5" />
                       </button>
@@ -330,7 +330,7 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
                 </div>
               ) : (
                 <div className="pl-8">
-                  <div className="text-[11px] text-[#F5F5F5] leading-relaxed prose prose-invert prose-sm max-w-none">
+                  <div className="text-[11px] text-foreground leading-relaxed prose prose-invert prose-sm max-w-none">
                     {comment.content_markdown ? (
                       <ReactMarkdown>{comment.content_markdown}</ReactMarkdown>
                     ) : (
@@ -347,7 +347,7 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
                           href={att.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-1 px-2 py-1 bg-white/5 rounded text-[10px] text-[#5BB98C] hover:bg-white/10 cursor-pointer"
+                          className="flex items-center gap-1 px-2 py-1 bg-elevated/50 rounded text-[10px] text-primary hover:bg-elevated cursor-pointer"
                         >
                           <Paperclip className="h-3 w-3" />
                           <span className="truncate max-w-[100px]">{att.name}</span>
@@ -365,8 +365,8 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
                           onClick={() => handleReaction(comment.id, emoji)}
                           className={`px-2 py-0.5 rounded-full text-xs flex items-center gap-1 cursor-pointer transition-colors ${
                             userIds.includes(user?.id || '')
-                              ? 'bg-[#5BB98C]/20 text-[#5BB98C] border border-[#5BB98C]/30'
-                              : 'bg-white/5 text-[#A7ADB5] hover:bg-white/10'
+                              ? 'bg-primary/20 text-primary border border-primary/30'
+                              : 'bg-elevated/50 text-muted-foreground hover:bg-elevated'
                           }`}
                         >
                           <span>{emoji}</span>
@@ -381,15 +381,15 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
               {/* Replies Thread list */}
               {comment.replies.map((reply) => (
                 <div key={reply.id} className="flex gap-2 pl-8 items-start pt-1.5 text-left">
-                  <CornerDownRight className="h-4.5 w-4.5 text-[#7E848C] flex-shrink-0" />
-                  <div className="flex-1 p-2 rounded-xl bg-[#1D2024]/50 border border-white/[0.04]">
+                  <CornerDownRight className="h-4.5 w-4.5 text-muted-foreground flex-shrink-0" />
+                  <div className="flex-1 p-2 rounded-xl bg-elevated/50 border border-border">
                     <div className="flex items-center justify-between">
-                      <span className="text-[9px] font-bold text-white">{reply.user.full_name}</span>
-                      <span className="text-[7px] text-[#7E848C]">
+                      <span className="text-[9px] font-bold text-foreground">{reply.user.full_name}</span>
+                      <span className="text-[7px] text-muted-foreground">
                         {new Date(reply.created_at).toLocaleDateString()}
                       </span>
                     </div>
-                    <div className="text-[10px] text-[#A7ADB5] mt-1 prose prose-invert prose-sm max-w-none">
+                    <div className="text-[10px] text-muted-foreground mt-1 prose prose-invert prose-sm max-w-none">
                       {reply.content_markdown ? (
                         <ReactMarkdown>{reply.content_markdown}</ReactMarkdown>
                       ) : (
@@ -405,8 +405,8 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
                             key={emoji}
                             className={`px-2 py-0.5 rounded-full text-xs flex items-center gap-1 cursor-pointer ${
                               userIds.includes(user?.id || '')
-                                ? 'bg-[#5BB98C]/20 text-[#5BB98C]'
-                                : 'bg-white/5 text-[#A7ADB5]'
+                                ? 'bg-primary/20 text-primary'
+                                : 'bg-elevated/50 text-muted-foreground'
                             }`}
                           >
                             <span>{emoji}</span>
@@ -427,7 +427,7 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
                       placeholder="Write a reply..."
                       value={replyContent}
                       onChange={(e) => setReplyContent(e.target.value)}
-                      className="w-full px-3 py-1.5 border border-white/[0.06] bg-[#1D2024] rounded-lg text-[10px] text-white outline-none focus:border-[#5BB98C]"
+                      className="w-full px-3 py-1.5 border border-border bg-elevated rounded-lg text-[10px] text-foreground outline-none focus:border-primary"
                       rows={2}
                     />
                     
@@ -435,10 +435,10 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
                     {replyAttachments.length > 0 && (
                       <div className="flex flex-wrap gap-2">
                         {replyAttachments.map((att, idx) => (
-                          <div key={idx} className="flex items-center gap-1 px-2 py-1 bg-white/5 rounded text-[10px]">
+                          <div key={idx} className="flex items-center gap-1 px-2 py-1 bg-elevated/50 rounded text-[10px]">
                             <Paperclip className="h-3 w-3" />
                             <span className="truncate max-w-[100px]">{att.name}</span>
-                            <button onClick={() => removeAttachment(idx, 'reply')} className="text-[#EB5757]">×</button>
+                            <button onClick={() => removeAttachment(idx, 'reply')} className="text-destructive">×</button>
                           </div>
                         ))}
                       </div>
@@ -448,7 +448,7 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
                       <div className="flex gap-2">
                         <button
                           onClick={() => setShowEmojiPicker('reply')}
-                          className="p-1 rounded hover:bg-white/5 text-[#7E848C] hover:text-white cursor-pointer"
+                          className="p-1 rounded hover:bg-elevated/70 text-muted-foreground hover:text-foreground cursor-pointer"
                         >
                           <Smile className="h-3.5 w-3.5" />
                         </button>
@@ -456,13 +456,13 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
                       <div className="flex gap-1.5">
                         <button
                           onClick={() => setActiveReplyId(null)}
-                          className="text-[9px] font-semibold text-[#7E848C] hover:text-white cursor-pointer"
+                          className="text-[9px] font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
                         >
                           Cancel
                         </button>
                         <button
                           onClick={() => handlePostReply(comment.id)}
-                          className="text-[9px] font-semibold text-[#5BB98C] hover:underline cursor-pointer"
+                          className="text-[9px] font-semibold text-primary hover:underline cursor-pointer"
                         >
                           Reply
                         </button>
@@ -476,7 +476,7 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
                       setReplyContent('')
                       setReplyAttachments([])
                     }}
-                    className="text-[9px] text-[#7E848C] hover:text-white hover:underline cursor-pointer"
+                    className="text-[9px] text-muted-foreground hover:text-foreground hover:underline cursor-pointer"
                   >
                     Reply to thread
                   </button>
@@ -486,7 +486,7 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
             </div>
           ))}
           {comments.length === 0 && (
-            <p className="text-xs text-[#7E848C] italic text-center py-6">No comments recorded yet. Start the discussion!</p>
+            <p className="text-xs text-muted-foreground italic text-center py-6">No comments recorded yet. Start the discussion!</p>
           )}
         </div>
       )}
@@ -494,7 +494,7 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
       {/* Typing indicator */}
       {typingStates[taskId || projectId || ''] && (
         <div className="text-left px-1.5 py-0.5">
-          <p className="text-[9px] text-[#5BB98C] italic animate-pulse">
+          <p className="text-[9px] text-primary italic animate-pulse">
             {typingStates[taskId || projectId || '']} is typing...
           </p>
         </div>
@@ -502,13 +502,13 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
 
       {/* Emoji Picker */}
       {showEmojiPicker && (
-        <div className="absolute z-50 bg-[#1D2024] border border-white/10 rounded-lg p-2 shadow-xl">
+        <div className="absolute z-50 bg-elevated border border-border rounded-lg p-2 shadow-xl">
           <div className="grid grid-cols-5 gap-1">
             {COMMON_EMOJIS.map(emoji => (
               <button
                 key={emoji}
                 onClick={() => insertEmoji(emoji)}
-                className="text-lg hover:bg-white/10 rounded p-1 cursor-pointer"
+                className="text-lg hover:bg-elevated rounded p-1 cursor-pointer"
               >
                 {emoji}
               </button>
@@ -536,7 +536,7 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
             sendTyping(taskId || projectId || '', e.target.value.length > 0)
           }}
           placeholder="Add comment, use @name to mention... (Markdown supported)"
-          className="w-full px-3 py-2 border border-white/[0.06] bg-[#1D2024] rounded-xl text-xs text-white placeholder-[#7E848C] focus:border-[#5BB98C] outline-none transition-colors resize-none"
+          className="w-full px-3 py-2 border border-border bg-elevated rounded-xl text-xs text-foreground placeholder-muted-foreground focus:border-primary outline-none transition-colors resize-none"
           rows={2}
         />
         
@@ -544,10 +544,10 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
         {attachments.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {attachments.map((att, idx) => (
-              <div key={idx} className="flex items-center gap-1 px-2 py-1 bg-white/5 rounded text-[10px]">
+              <div key={idx} className="flex items-center gap-1 px-2 py-1 bg-elevated/50 rounded text-[10px]">
                 <Paperclip className="h-3 w-3" />
                 <span className="truncate max-w-[100px]">{att.name}</span>
-                <button onClick={() => removeAttachment(idx, 'new')} className="text-[#EB5757]">×</button>
+                <button onClick={() => removeAttachment(idx, 'new')} className="text-destructive">×</button>
               </div>
             ))}
           </div>
@@ -558,14 +558,14 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
             <button
               type="button"
               onClick={() => setShowEmojiPicker('new')}
-              className="p-2 rounded-lg hover:bg-white/5 text-[#7E848C] hover:text-white cursor-pointer"
+              className="p-2 rounded-lg hover:bg-elevated/70 text-muted-foreground hover:text-foreground cursor-pointer"
             >
               <Smile className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="p-2 rounded-lg hover:bg-white/5 text-[#7E848C] hover:text-white cursor-pointer"
+              className="p-2 rounded-lg hover:bg-elevated/70 text-muted-foreground hover:text-foreground cursor-pointer"
             >
               <Paperclip className="h-4 w-4" />
             </button>
@@ -573,7 +573,7 @@ export function CommentsList({ taskId, projectId }: CommentsListProps) {
           <button
             type="submit"
             disabled={!newComment.trim() || addCommentMutation.isPending}
-            className="px-4 py-2 rounded-xl bg-[#5BB98C] hover:bg-[#5BB98C]/90 text-[#111315] text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-40"
+            className="px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-40"
           >
             <Send className="h-3.5 w-3.5" />
             Post

@@ -15,12 +15,12 @@ import { useProjectStore } from '@/store/useProjectStore'
 import { useAuth } from '@/hooks/useAuth'
 
 const colorClasses: Record<string, { bg: string; text: string; border: string; dot: string; fromTo: string }> = {
-  blue: { bg: 'bg-blue-500/10 hover:bg-blue-500/15', text: 'text-blue-400', border: 'border-blue-500/20', dot: 'bg-blue-500', fromTo: 'from-blue-500 to-blue-500/80' },
-  green: { bg: 'bg-emerald-500/10 hover:bg-emerald-500/15', text: 'text-emerald-400', border: 'border-emerald-500/20', dot: 'bg-emerald-500', fromTo: 'from-emerald-500 to-emerald-500/80' },
-  yellow: { bg: 'bg-yellow-500/10 hover:bg-yellow-500/15', text: 'text-yellow-400', border: 'border-yellow-500/20', dot: 'bg-yellow-500', fromTo: 'from-yellow-500 to-yellow-500/80' },
-  purple: { bg: 'bg-purple-500/10 hover:bg-purple-500/15', text: 'text-purple-400', border: 'border-purple-500/20', dot: 'bg-purple-500', fromTo: 'from-purple-500 to-purple-500/80' },
-  red: { bg: 'bg-red-500/10 hover:bg-red-500/15', text: 'text-red-400', border: 'border-red-500/20', dot: 'bg-red-500', fromTo: 'from-red-500 to-red-500/80' },
-  indigo: { bg: 'bg-indigo-500/10 hover:bg-indigo-500/15', text: 'text-indigo-400', border: 'border-indigo-500/20', dot: 'bg-indigo-500', fromTo: 'from-indigo-500 to-indigo-500/80' },
+  blue: { bg: 'bg-blue-500/10 hover:bg-blue-500/15', text: 'text-blue-700 dark:text-blue-400', border: 'border-blue-500/20', dot: 'bg-blue-500', fromTo: 'from-primary/15 to-primary/80' },
+  green: { bg: 'bg-emerald-500/10 hover:bg-emerald-500/15', text: 'text-emerald-700 dark:text-emerald-400', border: 'border-emerald-500/20', dot: 'bg-emerald-500', fromTo: 'from-emerald-500 to-emerald-500/80' },
+  yellow: { bg: 'bg-yellow-500/10 hover:bg-yellow-500/15', text: 'text-amber-700 dark:text-amber-400', border: 'border-yellow-500/20', dot: 'bg-yellow-500', fromTo: 'from-yellow-500 to-yellow-500/80' },
+  purple: { bg: 'bg-primary/10 hover:bg-primary/15', text: 'text-primary', border: 'border-primary/20', dot: 'bg-primary/15', fromTo: 'from-primary/15 to-elevated' },
+  red: { bg: 'bg-red-500/10 hover:bg-red-500/15', text: 'text-red-700 dark:text-red-400', border: 'border-red-500/20', dot: 'bg-red-500', fromTo: 'from-red-500 to-red-500/80' },
+  indigo: { bg: 'bg-indigo-500/10 hover:bg-indigo-500/15', text: 'text-indigo-400', border: 'border-indigo-500/20', dot: 'bg-indigo-500', fromTo: 'from-primary/15 to-elevated' },
   pink: { bg: 'bg-pink-500/10 hover:bg-pink-500/15', text: 'text-pink-400', border: 'border-pink-500/20', dot: 'bg-pink-500', fromTo: 'from-pink-500 to-pink-500/80' },
   orange: { bg: 'bg-orange-500/10 hover:bg-orange-500/15', text: 'text-orange-400', border: 'border-orange-500/20', dot: 'bg-orange-500', fromTo: 'from-orange-500 to-orange-500/80' },
   teal: { bg: 'bg-teal-500/10 hover:bg-teal-500/15', text: 'text-teal-400', border: 'border-teal-500/20', dot: 'bg-teal-500', fromTo: 'from-teal-500 to-teal-500/80' },
@@ -207,24 +207,24 @@ export function ContinueWorking() {
   return (
     <div className="space-y-4">
       {/* Filtering Header Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/5 pb-4 mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/70 pb-4 mb-4">
         <div className="text-left">
-          <h2 className="text-lg font-bold text-white">Workspace Projects</h2>
+          <h2 className="text-lg font-bold text-foreground">Workspace Projects</h2>
           <p className="text-xs text-muted-foreground">Manage and filter developer workflows</p>
         </div>
         
         <div className="flex items-center gap-2 flex-wrap">
           {/* Grid / List Layout Toggle */}
-          <div className="flex border border-white/5 bg-[#18181b] rounded-lg p-0.5 mr-2">
+          <div className="flex border border-border/70 bg-secondary rounded-lg p-0.5 mr-2">
             <button
               onClick={() => setViewMode('grid')}
-              className={`p-1.5 rounded-md transition-all cursor-pointer ${viewMode === 'grid' ? 'bg-white/10 text-white' : 'text-muted-foreground'}`}
+              className={`p-1.5 rounded-md transition-all cursor-pointer ${viewMode === 'grid' ? 'bg-elevated text-foreground' : 'text-muted-foreground'}`}
             >
               <Grid className="h-4 w-4" />
             </button>
             <button
               onClick={() => setViewMode('list')}
-              className={`p-1.5 rounded-md transition-all cursor-pointer ${viewMode === 'list' ? 'bg-white/10 text-white' : 'text-muted-foreground'}`}
+              className={`p-1.5 rounded-md transition-all cursor-pointer ${viewMode === 'list' ? 'bg-elevated text-foreground' : 'text-muted-foreground'}`}
             >
               <ListIcon className="h-4 w-4" />
             </button>
@@ -233,7 +233,7 @@ export function ContinueWorking() {
           {/* Fav Filter */}
           <button
             onClick={() => setFavOnly(!favOnly)}
-            className={`p-1.5 rounded-lg border transition-all cursor-pointer ${favOnly ? 'bg-yellow-500/10 border-yellow-500/30 text-yellow-400' : 'border-white/5 text-muted-foreground'}`}
+            className={`p-1.5 rounded-lg border transition-all cursor-pointer ${favOnly ? 'bg-yellow-500/10 border-yellow-500/30 text-amber-700 dark:text-amber-400' : 'border-border/70 text-muted-foreground'}`}
             title="Starred Projects"
           >
             <Star className="h-4 w-4 fill-current" />
@@ -242,7 +242,7 @@ export function ContinueWorking() {
           {/* Pinned Filter */}
           <button
             onClick={() => setPinnedOnly(!pinnedOnly)}
-            className={`p-1.5 rounded-lg border transition-all cursor-pointer ${pinnedOnly ? 'bg-primary/10 border-primary/30 text-primary' : 'border-white/5 text-muted-foreground'}`}
+            className={`p-1.5 rounded-lg border transition-all cursor-pointer ${pinnedOnly ? 'bg-primary/10 border-primary/30 text-primary' : 'border-border/70 text-muted-foreground'}`}
             title="Pinned Projects"
           >
             <Pin className="h-4 w-4" />
@@ -252,7 +252,7 @@ export function ContinueWorking() {
           <button
             onClick={() => setViewArchived(!viewArchived)}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
-              viewArchived ? 'bg-amber-500/10 border-amber-500/30 text-amber-400' : 'border-white/5 hover:bg-white/5 text-muted-foreground'
+              viewArchived ? 'bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-400' : 'border-border/70 hover:bg-elevated/70 text-muted-foreground'
             }`}
           >
             {viewArchived ? 'Viewing Archived' : 'View Archive'}
@@ -262,7 +262,7 @@ export function ContinueWorking() {
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-white/5 bg-[#18181b] text-xs text-white outline-none focus:border-primary cursor-pointer"
+            className="px-3 py-1.5 rounded-lg border border-border/70 bg-secondary text-xs text-foreground outline-none focus:border-primary cursor-pointer"
           >
             <option value="">All Priorities</option>
             <option value="Low">Low</option>
@@ -275,7 +275,7 @@ export function ContinueWorking() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-white/5 bg-[#18181b] text-xs text-white outline-none focus:border-primary cursor-pointer"
+            className="px-3 py-1.5 rounded-lg border border-border/70 bg-secondary text-xs text-foreground outline-none focus:border-primary cursor-pointer"
           >
             <option value="">All Statuses</option>
             <option value="Pending">Pending</option>
@@ -288,7 +288,7 @@ export function ContinueWorking() {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-white/5 bg-[#18181b] text-xs text-white outline-none focus:border-primary cursor-pointer"
+            className="px-3 py-1.5 rounded-lg border border-border/70 bg-secondary text-xs text-foreground outline-none focus:border-primary cursor-pointer"
           >
             <option value="newest">Newest First</option>
             <option value="oldest">Oldest First</option>
@@ -303,15 +303,15 @@ export function ContinueWorking() {
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3].map((placeholder) => (
-            <div key={placeholder} className="h-[180px] rounded-xl border border-white/5 bg-white/[0.01] animate-pulse" />
+            <div key={placeholder} className="h-[180px] rounded-xl border border-border/70 bg-elevated/40 animate-pulse" />
           ))}
         </div>
       ) : error ? (
-        <div className="text-sm text-red-400 p-4 border border-red-500/10 bg-red-500/5 rounded-lg">
+        <div className="text-sm text-red-700 dark:text-red-400 p-4 border border-red-500/10 bg-red-500/5 rounded-lg">
           Failed to load projects list.
         </div>
       ) : paginatedProjects.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-12 rounded-xl border border-white/5 bg-white/[0.01] p-6 text-center">
+        <div className="flex flex-col items-center justify-center py-12 rounded-xl border border-border/70 bg-elevated/40 p-6 text-center">
           <FolderKanban className="h-10 w-10 text-muted-foreground mb-3" />
           <h3 className="text-sm font-medium text-foreground">No Projects Found</h3>
           <p className="text-xs text-muted-foreground mt-1 max-w-[280px]">
@@ -350,9 +350,9 @@ export function ContinueWorking() {
                       <div className="flex items-center gap-1.5 flex-shrink-0">
                         <button
                           onClick={(e) => handleFavoriteToggle(e, project.id)}
-                          className="text-muted-foreground hover:text-yellow-400 transition-colors"
+                          className="text-muted-foreground hover:text-amber-700 dark:text-amber-400 transition-colors"
                         >
-                          <Star className={`h-3.5 w-3.5 ${project.is_favorite ? 'text-yellow-400 fill-current' : ''}`} />
+                          <Star className={`h-3.5 w-3.5 ${project.is_favorite ? 'text-amber-700 dark:text-amber-400 fill-current' : ''}`} />
                         </button>
                         <button
                           onClick={(e) => handlePinToggle(e, project.id)}
@@ -375,49 +375,49 @@ export function ContinueWorking() {
                         <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">Progress</span>
                         <span className="text-[11px] font-bold text-zinc-300">{project.progress}%</span>
                       </div>
-                      <div className="h-1.5 w-full rounded-full bg-white/[0.04] overflow-hidden">
+                      <div className="h-1.5 w-full rounded-full bg-elevated/40 overflow-hidden">
                         <div className={`h-full bg-gradient-to-r ${themeClass.fromTo} rounded-full`} style={{ width: `${project.progress}%` }} />
                       </div>
                     </div>
 
                     {/* Bottom row attributes */}
-                    <div className="flex items-center justify-between pt-1 border-t border-white/[0.03]">
+                    <div className="flex items-center justify-between pt-1 border-t border-border">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[9px] rounded px-1.5 py-0.5 border border-white/5 bg-white/[0.02] text-muted-foreground">
+                        <span className="text-[9px] rounded px-1.5 py-0.5 border border-border/70 bg-elevated/40 text-muted-foreground">
                           {project.visibility}
                         </span>
-                        <span className="text-[9px] rounded px-1.5 py-0.5 border border-white/5 bg-white/[0.02] text-muted-foreground">
+                        <span className="text-[9px] rounded px-1.5 py-0.5 border border-border/70 bg-elevated/40 text-muted-foreground">
                           {project.priority}
                         </span>
                       </div>
 
                       <div className="flex items-center gap-1.5">
                         {isOwner && (
-                          <div className="flex items-center border-r border-white/5 pr-1.5 mr-1.5 gap-1">
+                          <div className="flex items-center border-r border-border/70 pr-1.5 mr-1.5 gap-1">
                             <button
                               onClick={(e) => handleEditTrigger(e, project)}
-                              className="p-1 hover:bg-white/5 rounded text-muted-foreground hover:text-white"
+                              className="p-1 hover:bg-elevated/70 rounded text-muted-foreground hover:text-foreground"
                               title="Edit Settings"
                             >
                               <Edit3 className="h-3 w-3" />
                             </button>
                             <button
                               onClick={(e) => handleDuplicate(e, project)}
-                              className="p-1 hover:bg-white/5 rounded text-muted-foreground hover:text-white"
+                              className="p-1 hover:bg-elevated/70 rounded text-muted-foreground hover:text-foreground"
                               title="Duplicate"
                             >
                               <Copy className="h-3 w-3" />
                             </button>
                             <button
                               onClick={(e) => handleArchiveToggle(e, project.id, project.is_archived)}
-                              className="p-1 hover:bg-white/5 rounded text-muted-foreground hover:text-white"
+                              className="p-1 hover:bg-elevated/70 rounded text-muted-foreground hover:text-foreground"
                               title={project.is_archived ? 'Restore' : 'Archive'}
                             >
                               {project.is_archived ? <ArchiveRestore className="h-3 w-3" /> : <Archive className="h-3 w-3" />}
                             </button>
                             <button
                               onClick={(e) => handleDeleteTrigger(e, project.id, project.name)}
-                              className="p-1 hover:bg-white/5 rounded text-muted-foreground hover:text-red-400"
+                              className="p-1 hover:bg-elevated/70 rounded text-muted-foreground hover:text-red-700 dark:text-red-400"
                               title="Delete"
                             >
                               <Trash2 className="h-3 w-3" />
@@ -435,9 +435,9 @@ export function ContinueWorking() {
         </div>
       ) : (
         // List View Table Layout
-        <div className="overflow-x-auto rounded-xl border border-white/5 bg-white/[0.01]">
+        <div className="overflow-x-auto rounded-xl border border-border/70 bg-elevated/40">
           <table className="w-full text-sm text-left text-zinc-300">
-            <thead className="text-xs uppercase bg-[#18181b] text-zinc-400 border-b border-white/5">
+            <thead className="text-xs uppercase bg-secondary text-zinc-400 border-b border-border/70">
               <tr>
                 <th className="px-4 py-3">Project</th>
                 <th className="px-4 py-3">Status</th>
@@ -453,9 +453,9 @@ export function ContinueWorking() {
                 <tr
                   key={project.id}
                   onClick={() => router.push(`/projects/${project.id}`)}
-                  className="border-b border-white/5 hover:bg-white/[0.02] transition-colors cursor-pointer"
+                  className="border-b border-border/70 hover:bg-elevated/60 transition-colors cursor-pointer"
                 >
-                  <td className="px-4 py-3 font-semibold text-white flex items-center gap-2">
+                  <td className="px-4 py-3 font-semibold text-foreground flex items-center gap-2">
                     <span className="text-lg">{project.icon || '🚀'}</span>
                     <span>{project.name}</span>
                   </td>
@@ -466,7 +466,7 @@ export function ContinueWorking() {
                   <td className="px-4 py-3 text-xs text-zinc-400">{project.visibility}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2 w-32">
-                      <div className="h-1.5 w-full bg-white/[0.05] rounded-full overflow-hidden">
+                      <div className="h-1.5 w-full bg-elevated/40 rounded-full overflow-hidden">
                         <div className="h-full bg-primary rounded-full" style={{ width: `${project.progress}%` }} />
                       </div>
                       <span className="text-xs text-zinc-400">{project.progress}%</span>
@@ -479,25 +479,25 @@ export function ContinueWorking() {
                     <div className="flex items-center justify-end gap-1.5">
                       <button
                         onClick={(e) => handleFavoriteToggle(e, project.id)}
-                        className={`p-1 rounded hover:bg-white/5 ${project.is_favorite ? 'text-yellow-400' : 'text-zinc-500'}`}
+                        className={`p-1 rounded hover:bg-elevated/70 ${project.is_favorite ? 'text-amber-700 dark:text-amber-400' : 'text-zinc-500'}`}
                       >
                         <Star className="h-3.5 w-3.5 fill-current" />
                       </button>
                       <button
                         onClick={(e) => handlePinToggle(e, project.id)}
-                        className={`p-1 rounded hover:bg-white/5 ${project.is_pinned ? 'text-primary' : 'text-zinc-500'}`}
+                        className={`p-1 rounded hover:bg-elevated/70 ${project.is_pinned ? 'text-primary' : 'text-zinc-500'}`}
                       >
                         <Pin className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={(e) => handleDuplicate(e, project)}
-                        className="p-1 rounded hover:bg-white/5 text-zinc-500 hover:text-white"
+                        className="p-1 rounded hover:bg-elevated/70 text-zinc-500 hover:text-foreground"
                       >
                         <Copy className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={(e) => handleDeleteTrigger(e, project.id, project.name)}
-                        className="p-1 rounded hover:bg-white/5 text-zinc-500 hover:text-red-400"
+                        className="p-1 rounded hover:bg-elevated/70 text-zinc-500 hover:text-red-700 dark:text-red-400"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -515,7 +515,7 @@ export function ContinueWorking() {
         <div className="flex justify-center pt-2">
           <button
             onClick={() => setLimit((l) => l + 6)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-white/5 bg-white/[0.02] text-xs font-semibold text-white hover:bg-white/5 hover:text-primary transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-border/70 bg-elevated/40 text-xs font-semibold text-foreground hover:bg-elevated/70 hover:text-primary transition-all cursor-pointer"
           >
             Load More Projects <ArrowRight className="h-3.5 w-3.5" />
           </button>
@@ -530,45 +530,45 @@ export function ContinueWorking() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-sm rounded-2xl border border-white/5 bg-[#09090b] p-6 shadow-2xl relative"
+              className="w-full max-w-sm rounded-2xl border border-border/70 bg-input p-6 shadow-2xl relative"
             >
               <button
                 onClick={() => setEditTargetProject(null)}
-                className="absolute right-4 top-4 rounded-lg p-1 text-muted-foreground hover:bg-white/5 hover:text-white transition-all cursor-pointer"
+                className="absolute right-4 top-4 rounded-lg p-1 text-muted-foreground hover:bg-elevated/70 hover:text-foreground transition-all cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
 
-              <h3 className="text-base font-semibold text-white mb-4 text-left">Edit Project Settings</h3>
+              <h3 className="text-base font-semibold text-foreground mb-4 text-left">Edit Project Settings</h3>
               <form onSubmit={handleSaveEdit} className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-white block text-left">Project Name</label>
+                  <label className="text-xs font-medium text-foreground block text-left">Project Name</label>
                   <input
                     type="text"
                     required
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-lg border border-white/10 bg-[#18181b] text-sm text-white focus:border-primary outline-none"
+                    className="w-full px-3.5 py-2 rounded-lg border border-border bg-secondary text-sm text-foreground focus:border-primary outline-none"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-white block text-left">Description</label>
+                  <label className="text-xs font-medium text-foreground block text-left">Description</label>
                   <textarea
                     value={editDesc}
                     onChange={(e) => setEditDesc(e.target.value)}
                     rows={2}
-                    className="w-full px-3.5 py-2 rounded-lg border border-white/10 bg-[#18181b] text-sm text-white focus:border-primary outline-none resize-none"
+                    className="w-full px-3.5 py-2 rounded-lg border border-border bg-secondary text-sm text-foreground focus:border-primary outline-none resize-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 text-left">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-white block">Status</label>
+                    <label className="text-xs font-medium text-foreground block">Status</label>
                     <select
                       value={editStatus}
                       onChange={(e) => setEditStatus(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg border border-white/10 bg-[#18181b] text-xs text-white outline-none focus:border-primary"
+                      className="w-full px-3 py-2 rounded-lg border border-border bg-secondary text-xs text-foreground outline-none focus:border-primary"
                     >
                       <option value="Pending">Pending</option>
                       <option value="In Progress">In Progress</option>
@@ -578,11 +578,11 @@ export function ContinueWorking() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-white block">Priority</label>
+                    <label className="text-xs font-medium text-foreground block">Priority</label>
                     <select
                       value={editPriority}
                       onChange={(e) => setEditPriority(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg border border-white/10 bg-[#18181b] text-xs text-white outline-none focus:border-primary"
+                      className="w-full px-3 py-2 rounded-lg border border-border bg-secondary text-xs text-foreground outline-none focus:border-primary"
                     >
                       <option value="Low">Low</option>
                       <option value="Medium">Medium</option>
@@ -593,11 +593,11 @@ export function ContinueWorking() {
                 </div>
 
                 <div className="space-y-1.5 text-left">
-                  <label className="text-xs font-medium text-white block">Visibility</label>
+                  <label className="text-xs font-medium text-foreground block">Visibility</label>
                   <select
                     value={editVisibility}
                     onChange={(e) => setEditVisibility(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-white/10 bg-[#18181b] text-xs text-white outline-none focus:border-primary"
+                    className="w-full px-3 py-2 rounded-lg border border-border bg-secondary text-xs text-foreground outline-none focus:border-primary"
                   >
                     <option value="Workspace">Workspace</option>
                     <option value="Private">Private</option>
@@ -605,12 +605,12 @@ export function ContinueWorking() {
                   </select>
                 </div>
 
-                <div className="flex gap-2 justify-end pt-2 border-t border-white/5">
+                <div className="flex gap-2 justify-end pt-2 border-t border-border/70">
                   <button
                     type="button"
                     onClick={() => setEditTargetProject(null)}
                     disabled={savingEdit}
-                    className="rounded-lg px-4 py-2 text-xs font-medium text-muted-foreground hover:bg-white/5 hover:text-white transition-all cursor-pointer"
+                    className="rounded-lg px-4 py-2 text-xs font-medium text-muted-foreground hover:bg-elevated/70 hover:text-foreground transition-all cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -636,21 +636,21 @@ export function ContinueWorking() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-sm rounded-2xl border border-red-500/20 bg-[#09090b] p-6 shadow-2xl text-center"
+              className="w-full max-w-sm rounded-2xl border border-red-500/20 bg-input p-6 shadow-2xl text-center"
             >
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-500/10 mx-auto mb-4">
                 <Trash2 className="h-6 w-6 text-red-500" />
               </div>
-              <h3 className="text-base font-semibold text-white mb-2">Delete Project?</h3>
+              <h3 className="text-base font-semibold text-foreground mb-2">Delete Project?</h3>
               <p className="text-xs text-muted-foreground mb-6">
-                Are you sure you want to delete <span className="text-white font-bold">&quot;{deleteTargetName}&quot;</span>? This action is permanent and deletes all associated workspace metadata.
+                Are you sure you want to delete <span className="text-foreground font-bold">&quot;{deleteTargetName}&quot;</span>? This action is permanent and deletes all associated workspace metadata.
               </p>
 
               <div className="flex gap-2">
                 <button
                   onClick={() => setDeleteTargetId(null)}
                   disabled={deleting}
-                  className="flex-1 rounded-lg border border-white/5 bg-white/[0.02] px-4 py-2 text-xs font-semibold text-zinc-500 hover:bg-white/5 hover:text-white transition-all cursor-pointer"
+                  className="flex-1 rounded-lg border border-border/70 bg-elevated/40 px-4 py-2 text-xs font-semibold text-zinc-500 hover:bg-elevated/70 hover:text-foreground transition-all cursor-pointer"
                 >
                   Cancel
                 </button>

@@ -42,22 +42,22 @@ export function UpcomingTasks() {
         // Skeleton Loader
         <div className="mt-6 space-y-3">
           {[1, 2, 3, 4].map((placeholder) => (
-            <div key={placeholder} className="w-full rounded-lg border border-white/5 p-3 flex gap-3 items-center animate-pulse">
-              <div className="h-5 w-5 rounded-full bg-[#27272a] flex-shrink-0" />
+            <div key={placeholder} className="w-full rounded-lg border border-border/70 p-3 flex gap-3 items-center animate-pulse">
+              <div className="h-5 w-5 rounded-full bg-elevated flex-shrink-0" />
               <div className="flex-1 space-y-2">
-                <div className="h-4 bg-[#27272a] rounded w-2/3" />
-                <div className="h-3 bg-[#27272a] rounded w-1/4" />
+                <div className="h-4 bg-elevated rounded w-2/3" />
+                <div className="h-3 bg-elevated rounded w-1/4" />
               </div>
             </div>
           ))}
         </div>
       ) : error ? (
-        <div className="mt-6 text-sm text-red-400 p-4 border border-red-500/10 bg-red-500/5 rounded-lg">
+        <div className="mt-6 text-sm text-red-700 dark:text-red-400 p-4 border border-red-500/10 bg-red-500/5 rounded-lg">
           Failed to load tasks.
         </div>
       ) : taskList.length === 0 ? (
         // Empty State
-        <div className="mt-6 flex flex-col items-center justify-center py-8 text-center border border-dashed border-white/5 rounded-lg bg-white/[0.005] p-6">
+        <div className="mt-6 flex flex-col items-center justify-center py-8 text-center border border-dashed border-border/70 rounded-lg bg-elevated/40 p-6">
           <CheckSquare className="h-8 w-8 text-muted-foreground mb-2" />
           <p className="text-sm font-medium text-foreground">No Tasks Assigned</p>
           <p className="text-xs text-muted-foreground mt-1 max-w-[200px]">

@@ -195,11 +195,11 @@ export default function FileExplorerPage() {
 
   // Select suitable icon
   const getFileIcon = (asset: FileAssetResponse) => {
-    if (asset.is_folder) return <Folder className="h-9 w-9 text-[#5BB98C]" />
+    if (asset.is_folder) return <Folder className="h-9 w-9 text-primary" />
     const mime = asset.mime_type || ''
-    if (mime.startsWith('image/')) return <FileImage className="h-9 w-9 text-blue-400" />
-    if (mime.includes('pdf')) return <FileText className="h-9 w-9 text-[#EB5757]" />
-    return <File className="h-9 w-9 text-[#7E848C]" />
+    if (mime.startsWith('image/')) return <FileImage className="h-9 w-9 text-blue-700 dark:text-blue-400" />
+    if (mime.includes('pdf')) return <FileText className="h-9 w-9 text-destructive" />
+    return <File className="h-9 w-9 text-muted-foreground" />
   }
 
   return (
@@ -207,12 +207,12 @@ export default function FileExplorerPage() {
       <div className="max-w-7xl mx-auto space-y-6">
         
         {/* Header toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.06] pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
           <div className="text-left">
-            <h1 className="text-2xl font-bold text-[#F5F5F5] flex items-center gap-2">
-              <HardDrive className="h-6 w-6 text-[#5BB98C]" /> Workspace Storage
+            <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+              <HardDrive className="h-6 w-6 text-primary" /> Workspace Storage
             </h1>
-            <p className="text-xs text-[#A7ADB5] mt-1">Upload, download, or search files and folders.</p>
+            <p className="text-xs text-muted-foreground mt-1">Upload, download, or search files and folders.</p>
           </div>
 
           <div className="flex items-center gap-3">
@@ -220,7 +220,7 @@ export default function FileExplorerPage() {
             <select
               value={selectedProjectId}
               onChange={(e) => setSelectedProjectId(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-white/[0.06] bg-[#171A1D] text-xs text-[#F5F5F5] outline-none cursor-pointer focus:border-[#5BB98C]"
+              className="px-3 py-2 rounded-xl border border-border bg-card text-xs text-foreground outline-none cursor-pointer focus:border-primary"
             >
               <option value="">All Projects Files</option>
               {projects.map((p) => (
@@ -232,12 +232,12 @@ export default function FileExplorerPage() {
 
             <button
               onClick={handleCreateFolder}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/[0.06] bg-[#1D2024] hover:bg-[#23272B] text-xs font-semibold text-[#F5F5F5] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-elevated hover:bg-secondary text-xs font-semibold text-foreground transition-colors cursor-pointer"
             >
               <FolderPlus className="h-4 w-4" /> New Folder
             </button>
 
-            <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#5BB98C] hover:bg-[#5BB98C]/90 text-xs font-bold text-[#111315] cursor-pointer transition-colors shadow-md">
+            <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary/90 text-xs font-bold text-primary-foreground cursor-pointer transition-colors shadow-md">
               <Upload className="h-4 w-4" /> Upload File
               <input type="file" onChange={handleFileChange} multiple className="hidden" />
             </label>
@@ -247,10 +247,10 @@ export default function FileExplorerPage() {
         {/* Toolbar Search / Filter */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           {/* Breadcrumbs */}
-          <div className="flex items-center gap-1 text-xs text-[#7E848C] font-medium bg-[#171A1D] px-3 py-1.5 rounded-xl border border-white/[0.06] flex-wrap max-w-full">
+          <div className="flex items-center gap-1 text-xs text-muted-foreground font-medium bg-card px-3 py-1.5 rounded-xl border border-border flex-wrap max-w-full">
             <button
               onClick={() => handleBreadcrumbClick('', -1)}
-              className="hover:text-[#F5F5F5] transition-colors"
+              className="hover:text-foreground transition-colors"
             >
               Root
             </button>
@@ -259,7 +259,7 @@ export default function FileExplorerPage() {
                 <ChevronRight className="h-3 w-3" />
                 <button
                   onClick={() => handleBreadcrumbClick(path.id, idx)}
-                  className="hover:text-[#F5F5F5] transition-colors font-semibold truncate max-w-[120px]"
+                  className="hover:text-foreground transition-colors font-semibold truncate max-w-[120px]"
                 >
                   {path.name}
                 </button>
@@ -270,13 +270,13 @@ export default function FileExplorerPage() {
           <div className="flex items-center gap-3">
             {/* Search */}
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#7E848C]" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
                 type="text"
                 placeholder="Search file names..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 pr-4 py-2 w-56 rounded-xl border border-white/[0.06] bg-[#171A1D] text-xs text-[#F5F5F5] placeholder-[#7E848C] outline-none focus:border-[#5BB98C]"
+                className="pl-9 pr-4 py-2 w-56 rounded-xl border border-border bg-card text-xs text-foreground placeholder-muted-foreground outline-none focus:border-primary"
               />
             </div>
 
@@ -284,7 +284,7 @@ export default function FileExplorerPage() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-white/[0.06] bg-[#171A1D] text-xs text-[#F5F5F5] outline-none cursor-pointer focus:border-[#5BB98C]"
+              className="px-3 py-2 rounded-xl border border-border bg-card text-xs text-foreground outline-none cursor-pointer focus:border-primary"
             >
               <option value="newest">Sort by Date</option>
               <option value="name">Sort by Name</option>
@@ -300,27 +300,27 @@ export default function FileExplorerPage() {
           onDrop={handleDrop}
           className={`min-h-[50vh] rounded-2xl border-2 border-dashed p-6 transition-all duration-300 relative ${
             isDragging
-              ? 'border-[#5BB98C] bg-[#5BB98C]/5'
-              : 'border-white/[0.06] bg-[#171A1D]/30'
+              ? 'border-primary bg-primary/5'
+              : 'border-border bg-card/30'
           }`}
         >
           {isDragging && (
-            <div className="absolute inset-0 bg-[#111315]/80 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center pointer-events-none z-20">
-              <Upload className="h-10 w-10 text-[#5BB98C] animate-bounce mb-2" />
-              <p className="text-sm font-bold text-white">Drop files anywhere to upload</p>
-              <p className="text-xs text-[#7E848C] mt-1">Files will automatically save to current folder</p>
+            <div className="absolute inset-0 bg-background/80 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center pointer-events-none z-20">
+              <Upload className="h-10 w-10 text-primary animate-bounce mb-2" />
+              <p className="text-sm font-bold text-foreground">Drop files anywhere to upload</p>
+              <p className="text-xs text-muted-foreground mt-1">Files will automatically save to current folder</p>
             </div>
           )}
 
           {isLoading ? (
             <div className="flex h-40 items-center justify-center">
-              <Loader className="h-7 w-7 text-[#5BB98C] animate-spin" />
+              <Loader className="h-7 w-7 text-primary animate-spin" />
             </div>
           ) : assets.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
-              <Folder className="h-12 w-12 text-[#7E848C]/40 mb-3" />
-              <h3 className="text-sm font-semibold text-white">This folder is empty</h3>
-              <p className="text-xs text-[#A7ADB5] mt-1 max-w-xs">
+              <Folder className="h-12 w-12 text-muted-foreground/40 mb-3" />
+              <h3 className="text-sm font-semibold text-foreground">This folder is empty</h3>
+              <p className="text-xs text-muted-foreground mt-1 max-w-xs">
                 Drag and drop files here, or use the toolbar buttons to upload files and structure folders.
               </p>
             </div>
@@ -330,7 +330,7 @@ export default function FileExplorerPage() {
               {assets.map((asset) => (
                 <div
                   key={asset.id}
-                  className="group relative flex flex-col justify-between p-4 rounded-xl border border-white/[0.04] bg-[#171A1D] hover:bg-[#1D2024] hover:border-[#5BB98C]/20 transition-all cursor-pointer select-none"
+                  className="group relative flex flex-col justify-between p-4 rounded-xl border border-border bg-card hover:bg-elevated hover:border-primary/20 transition-all cursor-pointer select-none"
                   onClick={() => {
                     if (asset.is_folder) {
                       handleFolderClick(asset)
@@ -341,14 +341,14 @@ export default function FileExplorerPage() {
                 >
                   {/* File icon / details */}
                   <div className="flex flex-col items-center text-center space-y-3">
-                    <div className="p-3 bg-[#1D2024]/80 rounded-xl group-hover:bg-[#23272B] transition-colors">
+                    <div className="p-3 bg-elevated/80 rounded-xl group-hover:bg-secondary transition-colors">
                       {getFileIcon(asset)}
                     </div>
                     <div className="w-full">
-                      <p className="text-xs font-semibold text-[#F5F5F5] truncate max-w-full" title={asset.name}>
+                      <p className="text-xs font-semibold text-foreground truncate max-w-full" title={asset.name}>
                         {asset.name}
                       </p>
-                      <p className="text-[10px] text-[#7E848C] mt-0.5">
+                      <p className="text-[10px] text-muted-foreground mt-0.5">
                         {asset.is_folder ? 'Folder' : formatSize(asset.size)}
                       </p>
                     </div>
@@ -362,7 +362,7 @@ export default function FileExplorerPage() {
                         download={asset.name}
                         onClick={(e) => e.stopPropagation()}
                         title="Download file"
-                        className="p-1 rounded bg-[#1D2024] hover:bg-[#23272B] text-[#A7ADB5] hover:text-[#F5F5F5]"
+                        className="p-1 rounded bg-elevated hover:bg-secondary text-muted-foreground hover:text-foreground"
                       >
                         <Download className="h-3 w-3" />
                       </a>
@@ -373,7 +373,7 @@ export default function FileExplorerPage() {
                         handleRename(asset)
                       }}
                       title="Rename"
-                      className="p-1 rounded bg-[#1D2024] hover:bg-[#23272B] text-[#A7ADB5] hover:text-[#F5F5F5] cursor-pointer"
+                      className="p-1 rounded bg-elevated hover:bg-secondary text-muted-foreground hover:text-foreground cursor-pointer"
                     >
                       <Edit className="h-3 w-3" />
                     </button>
@@ -382,7 +382,7 @@ export default function FileExplorerPage() {
                         e.stopPropagation()
                         handleDelete(asset)
                       }}
-                      className="p-1 rounded bg-[#1D2024] hover:bg-red-500/10 text-[#7E848C] hover:text-[#EB5757] cursor-pointer"
+                      className="p-1 rounded bg-elevated hover:bg-red-500/10 text-muted-foreground hover:text-destructive cursor-pointer"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -394,20 +394,20 @@ export default function FileExplorerPage() {
 
           {/* Pagination Controls */}
           {assets.length > 0 && (
-            <div className="flex items-center justify-between border-t border-white/[0.06] pt-4 mt-6 text-xs text-[#A7ADB5]">
+            <div className="flex items-center justify-between border-t border-border pt-4 mt-6 text-xs text-muted-foreground">
               <span>Page {currentPage}</span>
               <div className="flex items-center gap-2">
                 <button
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                  className="px-3 py-1.5 rounded-lg bg-[#171A1D] hover:bg-[#1D2024] disabled:opacity-50 text-white font-semibold cursor-pointer border border-white/[0.06] transition-colors"
+                  className="px-3 py-1.5 rounded-lg bg-card hover:bg-elevated disabled:opacity-50 text-foreground font-semibold cursor-pointer border border-border transition-colors"
                 >
                   Previous
                 </button>
                 <button
                   disabled={assets.length < itemsPerPage}
                   onClick={() => setCurrentPage(prev => prev + 1)}
-                  className="px-3 py-1.5 rounded-lg bg-[#171A1D] hover:bg-[#1D2024] disabled:opacity-50 text-white font-semibold cursor-pointer border border-white/[0.06] transition-colors"
+                  className="px-3 py-1.5 rounded-lg bg-card hover:bg-elevated disabled:opacity-50 text-foreground font-semibold cursor-pointer border border-border transition-colors"
                 >
                   Next
                 </button>
@@ -418,50 +418,50 @@ export default function FileExplorerPage() {
 
         {/* Upload progress indicator */}
         {uploadMutation.isPending && (
-          <div className="fixed bottom-6 right-6 bg-[#171A1D] border border-white/[0.06] rounded-xl p-4 shadow-2xl flex items-center gap-3 z-30">
-            <Loader className="h-4 w-4 text-[#5BB98C] animate-spin" />
-            <span className="text-xs text-white font-medium">Uploading file asset to storage...</span>
+          <div className="fixed bottom-6 right-6 bg-card border border-border rounded-xl p-4 shadow-2xl flex items-center gap-3 z-30">
+            <Loader className="h-4 w-4 text-primary animate-spin" />
+            <span className="text-xs text-foreground font-medium">Uploading file asset to storage...</span>
           </div>
         )}
 
         {/* Media Preview Lightbox Modal */}
         {previewAsset && (
-          <div className="fixed inset-0 bg-[#09090b]/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <div className="bg-[#171A1D] border border-white/[0.06] rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col">
+          <div className="fixed inset-0 bg-input backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="bg-card border border-border rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col">
               
               {/* Header */}
-              <div className="flex items-center justify-between p-4 border-b border-white/[0.06] bg-[#1D2024]/40">
+              <div className="flex items-center justify-between p-4 border-b border-border bg-elevated/40">
                 <div className="text-left min-w-0">
-                  <h3 className="text-sm font-bold text-white truncate max-w-md">{previewAsset.name}</h3>
-                  <p className="text-[10px] text-[#A7ADB5] mt-0.5">
+                  <h3 className="text-sm font-bold text-foreground truncate max-w-md">{previewAsset.name}</h3>
+                  <p className="text-[10px] text-muted-foreground mt-0.5">
                     {previewAsset.mime_type} • {formatSize(previewAsset.size)}
                   </p>
                 </div>
                 <button
                   onClick={() => setPreviewAsset(null)}
-                  className="p-1.5 rounded-lg hover:bg-white/5 text-[#7E848C] hover:text-[#F5F5F5] cursor-pointer"
+                  className="p-1.5 rounded-lg hover:bg-elevated/70 text-muted-foreground hover:text-foreground cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               {/* Preview Body */}
-              <div className="p-6 flex-1 flex items-center justify-center min-h-[300px] bg-[#111315]/60">
+              <div className="p-6 flex-1 flex items-center justify-center min-h-[300px] bg-background/60">
                 {previewAsset.mime_type?.startsWith('image/') ? (
                   <img
                     src={fileService.getDownloadUrl(previewAsset.id)}
                     alt={previewAsset.name}
-                    className="max-w-full max-h-[400px] rounded-xl object-contain border border-white/[0.06]"
+                    className="max-w-full max-h-[400px] rounded-xl object-contain border border-border"
                   />
                 ) : previewAsset.mime_type === 'application/pdf' ? (
                   <iframe
                     src={fileService.getDownloadUrl(previewAsset.id)}
-                    className="w-full h-[400px] rounded-xl border border-white/[0.06]"
+                    className="w-full h-[400px] rounded-xl border border-border"
                   />
                 ) : (
                   <div className="text-center space-y-3">
-                    <File className="h-12 w-12 text-[#7E848C] mx-auto animate-pulse" />
-                    <p className="text-xs text-[#A7ADB5] max-w-xs mx-auto">
+                    <File className="h-12 w-12 text-muted-foreground mx-auto animate-pulse" />
+                    <p className="text-xs text-muted-foreground max-w-xs mx-auto">
                       No direct visual preview supported for this file type. You can download the file to open it locally.
                     </p>
                   </div>
@@ -469,17 +469,17 @@ export default function FileExplorerPage() {
               </div>
 
               {/* Actions footer */}
-              <div className="p-4 bg-[#1D2024]/40 border-t border-white/[0.06] flex items-center justify-end gap-2.5">
+              <div className="p-4 bg-elevated/40 border-t border-border flex items-center justify-end gap-2.5">
                 <button
                   onClick={() => handleDelete(previewAsset)}
-                  className="px-3.5 py-1.5 rounded-xl border border-white/[0.06] hover:bg-red-500/10 text-xs text-[#EB5757] font-semibold cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-xl border border-border hover:bg-red-500/10 text-xs text-destructive font-semibold cursor-pointer"
                 >
                   Delete Asset
                 </button>
                 <a
                   href={fileService.getDownloadUrl(previewAsset.id)}
                   download={previewAsset.name}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#5BB98C] hover:bg-[#5BB98C]/90 text-xs font-bold text-[#111315] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-primary hover:bg-primary/90 text-xs font-bold text-primary-foreground transition-colors"
                 >
                   <Download className="h-4.5 w-4.5" /> Download File
                 </a>

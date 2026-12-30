@@ -71,16 +71,16 @@ export default function ReportsPage() {
       <div className="max-w-3xl mx-auto space-y-6 text-left">
         
         {/* Header Title */}
-        <div className="border-b border-white/[0.06] pb-5">
-          <h1 className="text-2xl font-bold text-[#F5F5F5] flex items-center gap-2">
-            <BarChart3 className="h-6 w-6 text-[#5BB98C]" /> Reports & Exporter
+        <div className="border-b border-border pb-5">
+          <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+            <BarChart3 className="h-6 w-6 text-primary" /> Reports & Exporter
           </h1>
-          <p className="text-xs text-[#A7ADB5] mt-1">Compile metrics summaries and download spreadsheet or print-ready deliverables files.</p>
+          <p className="text-xs text-muted-foreground mt-1">Compile metrics summaries and download spreadsheet or print-ready deliverables files.</p>
         </div>
 
         {/* Action Panel Form */}
-        <div className="bg-[#171A1D] border border-white/[0.06] rounded-2xl p-6 shadow-xl space-y-6">
-          <h2 className="text-sm font-bold text-white uppercase tracking-wider border-b border-white/[0.04] pb-3">
+        <div className="bg-card border border-border rounded-2xl p-6 shadow-xl space-y-6">
+          <h2 className="text-sm font-bold text-foreground uppercase tracking-wider border-b border-border pb-3">
             Compile Report Parameters
           </h2>
 
@@ -88,7 +88,7 @@ export default function ReportsPage() {
             
             {/* 1. Report Type Selection */}
             <div className="space-y-2">
-              <label className="text-[10px] font-bold text-[#7E848C] uppercase tracking-wider block">Report Category</label>
+              <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Report Category</label>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {([
                   { key: 'project', label: 'Projects Status', desc: 'Active & finished milestones' },
@@ -107,8 +107,8 @@ export default function ReportsPage() {
                     }}
                     className={`p-4 rounded-xl border text-left space-y-1.5 transition-all cursor-pointer ${
                       reportType === t.key
-                        ? 'bg-[#5BB98C]/10 border-[#5BB98C] text-[#5BB98C]'
-                        : 'bg-[#1D2024] border-white/[0.04] text-[#A7ADB5] hover:border-white/10 hover:text-white'
+                        ? 'bg-primary/10 border-primary text-primary'
+                        : 'bg-elevated border-border text-muted-foreground hover:border-primary/40 hover:text-foreground'
                     }`}
                   >
                     <p className="text-xs font-bold">{t.label}</p>
@@ -124,11 +124,11 @@ export default function ReportsPage() {
               {/* Project selector (Project, Sprint, or Task type) */}
               {(reportType === 'project' || reportType === 'sprint' || reportType === 'task') && (
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-bold text-[#7E848C] uppercase tracking-wider block">Filter by Project (Optional)</label>
+                  <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Filter by Project (Optional)</label>
                   <select
                     value={projectId}
                     onChange={(e) => { setProjectId(e.target.value); setSprintId(''); }}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-xs text-white outline-none cursor-pointer focus:border-[#5BB98C]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-elevated text-xs text-foreground outline-none cursor-pointer focus:border-primary"
                   >
                     <option value="">All Projects</option>
                     {projects.map((p) => (
@@ -141,11 +141,11 @@ export default function ReportsPage() {
               {/* Sprint selector (Sprint or Task type) */}
               {(reportType === 'sprint' || reportType === 'task') && projectId && (
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-bold text-[#7E848C] uppercase tracking-wider block">Filter by Sprint (Optional)</label>
+                  <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Filter by Sprint (Optional)</label>
                   <select
                     value={sprintId}
                     onChange={(e) => setSprintId(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-xs text-white outline-none cursor-pointer focus:border-[#5BB98C]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-elevated text-xs text-foreground outline-none cursor-pointer focus:border-primary"
                   >
                     <option value="">All Project Sprints</option>
                     {sprints.map((s) => (
@@ -158,11 +158,11 @@ export default function ReportsPage() {
               {/* Assignee selector (Task type only) */}
               {reportType === 'task' && (
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-bold text-[#7E848C] uppercase tracking-wider block">Filter by Assignee (Optional)</label>
+                  <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Filter by Assignee (Optional)</label>
                   <select
                     value={userId}
                     onChange={(e) => setUserId(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-xs text-white outline-none cursor-pointer focus:border-[#5BB98C]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-elevated text-xs text-foreground outline-none cursor-pointer focus:border-primary"
                   >
                     <option value="">All Assignees</option>
                     {members.map((m) => (
@@ -176,7 +176,7 @@ export default function ReportsPage() {
 
             {/* 3. Export File Format Selection */}
             <div className="space-y-2">
-              <label className="text-[10px] font-bold text-[#7E848C] uppercase tracking-wider block">Export File Format</label>
+              <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Export File Format</label>
               <div className="flex gap-3">
                 {([
                   { key: 'pdf', label: 'PDF Document', desc: 'Print-ready vector PDF' },
@@ -189,8 +189,8 @@ export default function ReportsPage() {
                     onClick={() => setExportFormat(fmt.key)}
                     className={`flex-1 p-3 rounded-xl border text-center transition-all cursor-pointer ${
                       exportFormat === fmt.key
-                        ? 'bg-[#5BB98C]/15 border-[#5BB98C] text-[#5BB98C]'
-                        : 'bg-[#1D2024] border-white/[0.04] text-[#A7ADB5] hover:border-white/10 hover:text-white'
+                        ? 'bg-primary/15 border-primary text-primary'
+                        : 'bg-elevated border-border text-muted-foreground hover:border-primary/40 hover:text-foreground'
                     }`}
                   >
                     <p className="text-xs font-bold">{fmt.label}</p>
@@ -200,11 +200,11 @@ export default function ReportsPage() {
             </div>
 
             {/* Action buttons */}
-            <div className="flex items-center gap-3 pt-3 border-t border-white/[0.04]">
+            <div className="flex items-center gap-3 pt-3 border-t border-border">
               <button
                 type="submit"
                 disabled={downloading}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#5BB98C] hover:bg-[#5BB98C]/90 text-xs font-bold text-[#111315] shadow-lg shadow-[#5BB98C]/10 transition-all cursor-pointer disabled:opacity-5"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary/90 text-xs font-bold text-primary-foreground shadow-lg shadow-[#5BB98C]/10 transition-all cursor-pointer disabled:opacity-5"
               >
                 {downloading ? (
                   <>
@@ -218,7 +218,7 @@ export default function ReportsPage() {
               </button>
 
               {downloadSuccess && (
-                <span className="text-xs font-semibold text-[#5BB98C] flex items-center gap-1.5 animate-pulse">
+                <span className="text-xs font-semibold text-primary flex items-center gap-1.5 animate-pulse">
                   <CheckCircle className="h-4 w-4" /> Download started successfully!
                 </span>
               )}

@@ -18,7 +18,7 @@ const colorClasses: Record<string, string> = {
   blue: 'bg-blue-500',
   green: 'bg-emerald-500',
   yellow: 'bg-yellow-500',
-  purple: 'bg-purple-500',
+  purple: 'bg-primary/15',
   red: 'bg-red-500',
   indigo: 'bg-indigo-500',
   pink: 'bg-pink-500',
@@ -168,7 +168,7 @@ export function GlobalModals() {
 
               <form onSubmit={handleProjectSubmit} className="space-y-4">
                 {pError && (
-                  <div className="p-3 text-xs font-medium rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-left">
+                  <div className="p-3 text-xs font-medium rounded-xl bg-red-500/10 border border-red-500/20 text-red-700 dark:text-red-400 text-left">
                     {pError}
                   </div>
                 )}
@@ -322,7 +322,7 @@ export function GlobalModals() {
 
               <form onSubmit={handleTaskSubmit} className="space-y-4">
                 {tError && (
-                  <div className="p-3 text-xs font-medium rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-left">
+                  <div className="p-3 text-xs font-medium rounded-xl bg-red-500/10 border border-red-500/20 text-red-700 dark:text-red-400 text-left">
                     {tError}
                   </div>
                 )}

@@ -244,7 +244,7 @@ export default function MessagesPage() {
                     wsStatus === 'connected'
                       ? 'border-primary/30 bg-primary/10 text-primary'
                       : wsStatus === 'reconnecting' || wsStatus === 'connecting'
-                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-400'
+                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400'
                       : 'border-border bg-secondary text-muted-foreground'
                   }`}
                 >
@@ -260,7 +260,7 @@ export default function MessagesPage() {
               </div>
 
               {chatError && (
-                <div className="mx-4 mt-3 flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-3.5 py-2 text-xs text-red-400">
+                <div className="mx-4 mt-3 flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-3.5 py-2 text-xs text-red-700 dark:text-red-400">
                   <AlertCircle className="h-4 w-4 shrink-0" />
                   <span>{chatError}</span>
                 </div>
@@ -281,12 +281,12 @@ export default function MessagesPage() {
                       </div>
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold text-white">{msg.user?.full_name}</span>
+                          <span className="text-sm font-semibold text-foreground">{msg.user?.full_name}</span>
                           <span className="text-[10px] text-muted-foreground">
                             {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
                         </div>
-                        <p className="text-sm text-white/90 bg-white/[0.02] border border-white/5 rounded-2xl rounded-tl-none px-4 py-2 max-w-lg">
+                        <p className="text-sm text-foreground bg-elevated/40 border border-border/70 rounded-2xl rounded-tl-none px-4 py-2 max-w-lg">
                           {msg.content}
                         </p>
                       </div>
@@ -332,9 +332,9 @@ export default function MessagesPage() {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#171a1d] border border-white/10 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl"
+              className="bg-card border border-border rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl"
             >
-              <h3 className="text-lg font-bold text-white">Create Channel</h3>
+              <h3 className="text-lg font-bold text-foreground">Create Channel</h3>
               
               <form onSubmit={handleCreateChannel} className="space-y-4">
                 <div className="space-y-1">
@@ -344,7 +344,7 @@ export default function MessagesPage() {
                     value={newChannelName}
                     onChange={(e) => setNewChannelName(e.target.value)}
                     placeholder="e.g. backend-devs"
-                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-primary/50"
+                    className="w-full bg-elevated/40 border border-border rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50"
                     required
                   />
                 </div>
@@ -356,17 +356,17 @@ export default function MessagesPage() {
                     value={newChannelDesc}
                     onChange={(e) => setNewChannelDesc(e.target.value)}
                     placeholder="Brief details about the channel"
-                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-primary/50"
+                    className="w-full bg-elevated/40 border border-border rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50"
                   />
                 </div>
 
-                {error && <p className="text-xs text-red-400">{error}</p>}
+                {error && <p className="text-xs text-red-700 dark:text-red-400">{error}</p>}
 
                 <div className="flex gap-2 justify-end pt-2">
                   <button
                     type="button"
                     onClick={() => setShowCreateDialog(false)}
-                    className="px-4 py-2 rounded-xl border border-white/10 text-sm font-semibold text-white hover:bg-white/5 transition-all"
+                    className="px-4 py-2 rounded-xl border border-border text-sm font-semibold text-foreground hover:bg-elevated/70 transition-all"
                   >
                     Cancel
                   </button>

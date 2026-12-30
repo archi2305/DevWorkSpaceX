@@ -262,7 +262,7 @@ export function FloatingAIPanel() {
             } max-w-[calc(100vw-2rem)] max-h-[calc(100vh-6rem)] rounded-2xl border border-border bg-card/98 backdrop-blur-xl shadow-2xl z-40 flex flex-col overflow-hidden text-left transition-[width,height] duration-200`}
           >
             {/* Header */}
-            <div className="p-4 border-b border-border bg-white/[0.01] flex items-center justify-between">
+            <div className="p-4 border-b border-border bg-elevated/40 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <Bot className="h-4.5 w-4.5" />
@@ -424,7 +424,7 @@ export function FloatingAIPanel() {
                     key={tmpl.id}
                     type="button"
                     onClick={() => setPrompt(tmpl.content)}
-                    className="text-[9px] bg-background hover:bg-white/5 border border-border text-muted-foreground hover:text-primary px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer flex-shrink-0"
+                    className="text-[9px] bg-background hover:bg-elevated/70 border border-border text-muted-foreground hover:text-primary px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer flex-shrink-0"
                   >
                     {tmpl.title}
                   </button>
@@ -447,7 +447,7 @@ export function FloatingAIPanel() {
                   type="button"
                   onClick={handleSaveTemplate}
                   title="Save prompt as template"
-                  className="p-2 rounded-xl bg-background border border-border hover:bg-white/5 text-primary flex items-center justify-center transition-colors cursor-pointer"
+                  className="p-2 rounded-xl bg-background border border-border hover:bg-elevated/70 text-primary flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <Plus className="h-4 w-4" />
                 </button>

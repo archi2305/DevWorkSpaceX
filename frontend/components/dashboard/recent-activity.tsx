@@ -57,15 +57,15 @@ export function RecentActivity() {
         // Skeleton Loader
         <div className="mt-6 space-y-4">
           {[1, 2, 3].map((placeholder) => (
-            <div key={placeholder} className="h-10 bg-[#18181b]/30 rounded-lg animate-pulse" />
+            <div key={placeholder} className="h-10 bg-secondary rounded-lg animate-pulse" />
           ))}
         </div>
       ) : error ? (
-        <div className="mt-6 text-sm text-red-400 p-4 border border-red-500/10 bg-red-500/5 rounded-lg">
+        <div className="mt-6 text-sm text-red-700 dark:text-red-400 p-4 border border-red-500/10 bg-red-500/5 rounded-lg">
           Failed to load workspace activities.
         </div>
       ) : activities.length === 0 ? (
-        <div className="mt-6 text-center py-6 text-xs text-muted-foreground border border-dashed border-white/5 rounded-xl bg-white/[0.005]">
+        <div className="mt-6 text-center py-6 text-xs text-muted-foreground border border-dashed border-border/70 rounded-xl bg-elevated/40">
           No Recent Activity
         </div>
       ) : (

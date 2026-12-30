@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  darkMode: 'class',
   content: [
     './app/**/*.{js,ts,jsx,tsx,mdx}',
     './components/**/*.{js,ts,jsx,tsx,mdx}',
@@ -18,12 +19,14 @@ module.exports = {
       colors: {
         primary: {
           DEFAULT: 'var(--primary)',
+          hover: 'var(--primary-hover)',
           foreground: 'var(--primary-foreground)',
         },
         secondary: {
           DEFAULT: 'var(--secondary)',
           foreground: 'var(--secondary-foreground)',
         },
+        elevated: 'var(--elevated)',
         background: 'var(--background)',
         foreground: 'var(--foreground)',
         card: {

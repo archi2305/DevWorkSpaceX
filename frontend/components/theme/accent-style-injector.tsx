@@ -10,16 +10,20 @@ interface WorkspaceSettings {
   accent_color: string
 }
 
-export function AccentStyleInjector() {
-  const { theme, setTheme } = useTheme()
+// Default sage palette values handled directly by globals.css (light + dark tuned separately)
+const DEFAULT_ACCENTS = new Set(['#5bb98c', '#75c69c', '#79c9a0', '#328461', '#2f8f64'])
 
-  // Load Workspace Settings (including theme & accent_color)
+export function AccentStyleInjector() {
+  const { setTheme } = useTheme()
+
   const { data: settings } = useQuery<WorkspaceSettings>({
     queryKey: ['workspace-settings'],
     queryFn: async () => {
       const resp = await api.get('/workspace/settings')
       return resp.data
-    }
+    },
+    staleTime: 60_000,
+    retry: false,
   })
 
   const hasSetInitialTheme = React.useRef(false)
@@ -34,22 +38,22 @@ export function AccentStyleInjector() {
     }
   }, [settings?.theme, setTheme])
 
-  if (!settings) return null
+  if (!settings?.accent_color) return null
+  if (DEFAULT_ACCENTS.has(settings.accent_color.trim().toLowerCase())) return null
 
-  const accent = settings.accent_color || '#5BB98C'
+  const accent = settings.accent_color.trim()
 
+  // Only override --primary and --ring for explicit custom user accents; never clobber --accent surface!
   return (
-    <style dangerouslySetInnerHTML={{
-      __html: `
-        :root, .dark, .linear, .green {
-          --primary: ${accent} !important;
-          --accent: ${accent} !important;
-          --sidebar-primary: ${accent} !important;
-          --sidebar-accent: ${accent}18 !important; /* 10% opacity */
-          --sidebar-ring: ${accent} !important;
-          --ring: ${accent} !important;
-        }
-      `
-    }} />
+    <style
+      dangerouslySetInnerHTML={{
+        __html: `
+          :root, .dark {
+            --primary: ${accent};
+            --ring: ${accent};
+          }
+        `,
+      }}
+    />
   )
 }

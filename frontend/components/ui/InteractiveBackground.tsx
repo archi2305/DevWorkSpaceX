@@ -27,7 +27,7 @@ export function InteractiveBackground() {
           repeat: Infinity,
           ease: 'easeInOut'
         }}
-        className="absolute top-1/10 left-1/10 w-[45rem] h-[45rem] rounded-full bg-gradient-to-br from-indigo-500/20 via-primary/15 to-purple-500/10 blur-[130px] opacity-80"
+        className="absolute top-1/10 left-1/10 w-[45rem] h-[45rem] rounded-full bg-gradient-to-br from-primary/15 via-primary/15 to-elevated blur-[130px] opacity-80"
       />
 
       <motion.div
@@ -41,7 +41,7 @@ export function InteractiveBackground() {
           repeat: Infinity,
           ease: 'easeInOut'
         }}
-        className="absolute bottom-1/10 right-1/10 w-[50rem] h-[50rem] rounded-full bg-gradient-to-tr from-purple-500/15 via-blue-500/15 to-emerald-400/15 blur-[140px] opacity-80"
+        className="absolute bottom-1/10 right-1/10 w-[50rem] h-[50rem] rounded-full bg-gradient-to-tr from-primary/15 via-primary/15 to-emerald-400/15 blur-[140px] opacity-80"
       />
     </div>
   )

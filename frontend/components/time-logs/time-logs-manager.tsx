@@ -89,34 +89,34 @@ export function TimeLogsManager({ projectId, taskId, sprintId }: TimeLogsManager
       {totals && (
         <div className="grid grid-cols-3 gap-3">
           {taskId && (
-            <div className="p-3.5 rounded-xl border border-white/[0.06] bg-[#171A1D]">
-              <span className="text-[10px] text-[#A7ADB5] font-bold uppercase tracking-wider block">Task Logged</span>
-              <span className="text-lg font-extrabold text-white mt-1 block">{formatHours(totals.total_task_seconds)}</span>
+            <div className="p-3.5 rounded-xl border border-border bg-card">
+              <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider block">Task Logged</span>
+              <span className="text-lg font-extrabold text-foreground mt-1 block">{formatHours(totals.total_task_seconds)}</span>
             </div>
           )}
           {sprintId && (
-            <div className="p-3.5 rounded-xl border border-white/[0.06] bg-[#171A1D]">
-              <span className="text-[10px] text-[#A7ADB5] font-bold uppercase tracking-wider block">Sprint Logged</span>
-              <span className="text-lg font-extrabold text-white mt-1 block">{formatHours(totals.total_sprint_seconds)}</span>
+            <div className="p-3.5 rounded-xl border border-border bg-card">
+              <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider block">Sprint Logged</span>
+              <span className="text-lg font-extrabold text-foreground mt-1 block">{formatHours(totals.total_sprint_seconds)}</span>
             </div>
           )}
           {projectId && (
-            <div className="p-3.5 rounded-xl border border-white/[0.06] bg-[#171A1D]">
-              <span className="text-[10px] text-[#A7ADB5] font-bold uppercase tracking-wider block">Project Logged</span>
-              <span className="text-lg font-extrabold text-white mt-1 block">{formatHours(totals.total_project_seconds)}</span>
+            <div className="p-3.5 rounded-xl border border-border bg-card">
+              <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider block">Project Logged</span>
+              <span className="text-lg font-extrabold text-foreground mt-1 block">{formatHours(totals.total_project_seconds)}</span>
             </div>
           )}
         </div>
       )}
 
       {/* Manual Entry Form */}
-      <div className="rounded-xl border border-white/[0.06] bg-[#171A1D] p-5 space-y-4">
-        <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5 border-b border-white/[0.06] pb-2">
-          <Plus className="h-4 w-4 text-[#5BB98C]" /> Log Manual Entry
+      <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+        <h3 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5 border-b border-border pb-2">
+          <Plus className="h-4 w-4 text-primary" /> Log Manual Entry
         </h3>
 
         {manualError && (
-          <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400">
+          <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-700 dark:text-red-400">
             {manualError}
           </div>
         )}
@@ -124,43 +124,43 @@ export function TimeLogsManager({ projectId, taskId, sprintId }: TimeLogsManager
         <form onSubmit={handleManualSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="text-[10px] font-semibold text-[#A7ADB5]">Start Time</label>
+              <label className="text-[10px] font-semibold text-muted-foreground">Start Time</label>
               <input
                 type="datetime-local"
                 required
                 value={manualStart}
                 onChange={(e) => setManualStart(e.target.value)}
-                className="w-full px-3 py-2 border border-white/[0.06] bg-[#1D2024] text-xs text-white rounded-lg outline-none"
+                className="w-full px-3 py-2 border border-border bg-elevated text-xs text-foreground rounded-lg outline-none"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[10px] font-semibold text-[#A7ADB5]">End Time</label>
+              <label className="text-[10px] font-semibold text-muted-foreground">End Time</label>
               <input
                 type="datetime-local"
                 required
                 value={manualEnd}
                 onChange={(e) => setManualEnd(e.target.value)}
-                className="w-full px-3 py-2 border border-white/[0.06] bg-[#1D2024] text-xs text-white rounded-lg outline-none"
+                className="w-full px-3 py-2 border border-border bg-elevated text-xs text-foreground rounded-lg outline-none"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[10px] font-semibold text-[#A7ADB5]">Description</label>
+            <label className="text-[10px] font-semibold text-muted-foreground">Description</label>
             <input
               type="text"
               placeholder="e.g. Design review meeting, backend refactoring"
               value={manualDesc}
               onChange={(e) => setManualDesc(e.target.value)}
-              className="w-full px-3 py-2 border border-white/[0.06] bg-[#1D2024] text-xs text-white rounded-lg outline-none"
+              className="w-full px-3 py-2 border border-border bg-elevated text-xs text-foreground rounded-lg outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={manualLogMutation.isPending}
-            className="px-4 py-2 bg-[#5BB98C] hover:bg-[#5BB98C]/90 text-[#111315] font-bold rounded-lg transition-colors cursor-pointer"
+            className="px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-lg transition-colors cursor-pointer"
           >
             {manualLogMutation.isPending ? 'Logging...' : 'Log Time'}
           </button>
@@ -169,23 +169,23 @@ export function TimeLogsManager({ projectId, taskId, sprintId }: TimeLogsManager
 
       {/* Time Logs History List */}
       <div className="space-y-3">
-        <h3 className="text-[10px] font-bold text-[#A7ADB5] uppercase tracking-wider">Time Logs History</h3>
+        <h3 className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Time Logs History</h3>
         <div className="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
           {logs.map((log) => (
-            <div key={log.id} className="p-3.5 rounded-xl border border-white/[0.06] bg-[#171A1D]/60 flex items-center justify-between">
+            <div key={log.id} className="p-3.5 rounded-xl border border-border bg-card/60 flex items-center justify-between">
               <div>
-                <p className="font-semibold text-white">{log.description || 'Time Log Segment'}</p>
-                <span className="text-[10px] text-[#7E848C]">
+                <p className="font-semibold text-foreground">{log.description || 'Time Log Segment'}</p>
+                <span className="text-[10px] text-muted-foreground">
                   {new Date(log.start_time).toLocaleString()}
                 </span>
               </div>
-              <span className="text-xs font-bold text-[#5BB98C] bg-[#5BB98C]/10 border border-[#5BB98C]/20 px-2.5 py-0.5 rounded-full">
+              <span className="text-xs font-bold text-primary bg-primary/10 border border-primary/20 px-2.5 py-0.5 rounded-full">
                 {formatHours(log.duration_seconds || 0)}
               </span>
             </div>
           ))}
           {logs.length === 0 && (
-            <p className="text-xs text-[#7E848C] italic text-center py-6">No time logs history found.</p>
+            <p className="text-xs text-muted-foreground italic text-center py-6">No time logs history found.</p>
           )}
         </div>
       </div>

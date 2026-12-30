@@ -57,9 +57,9 @@ export default function HelpPage() {
     <MainLayout>
       <div className="max-w-6xl mx-auto space-y-8">
         {/* Header banner */}
-        <div className="rounded-2xl border border-white/5 bg-gradient-to-r from-primary/10 via-card/50 to-primary/5 p-6 md:p-8 flex items-center justify-between">
+        <div className="rounded-2xl border border-border/70 bg-gradient-to-r from-primary/10 via-card/50 to-primary/5 p-6 md:p-8 flex items-center justify-between">
           <div className="space-y-2">
-            <h1 className="text-3xl font-bold text-white flex items-center gap-2">
+            <h1 className="text-3xl font-bold text-foreground flex items-center gap-2">
               <LifeBuoy className="h-8 w-8 text-primary" /> Support Desk
             </h1>
             <p className="text-sm text-muted-foreground max-w-lg">
@@ -71,15 +71,15 @@ export default function HelpPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* FAQ Accordions (Left Columns) */}
           <div className="lg:col-span-2 space-y-6">
-            <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+            <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
               <HelpCircle className="h-5 w-5 text-primary" /> Frequently Asked Questions
             </h2>
             <div className="space-y-3">
               {faqs.map((faq, index) => (
-                <div key={index} className="rounded-xl border border-white/5 bg-[#171a1d]/40 overflow-hidden">
+                <div key={index} className="rounded-xl border border-border/70 bg-card overflow-hidden">
                   <button
                     onClick={() => setExpandedFaq(expandedFaq === index ? null : index)}
-                    className="w-full flex items-center justify-between p-4 text-left font-medium text-white hover:bg-white/[0.02] transition-all"
+                    className="w-full flex items-center justify-between p-4 text-left font-medium text-foreground hover:bg-elevated/60 transition-all"
                   >
                     <span>{faq.question}</span>
                     {expandedFaq === index ? (
@@ -96,7 +96,7 @@ export default function HelpPage() {
                         exit={{ height: 0 }}
                         className="overflow-hidden"
                       >
-                        <div className="p-4 pt-0 text-sm text-muted-foreground border-t border-white/5 bg-white/[0.01]">
+                        <div className="p-4 pt-0 text-sm text-muted-foreground border-t border-border/70 bg-elevated/40">
                           {faq.answer}
                         </div>
                       </motion.div>
@@ -109,10 +109,10 @@ export default function HelpPage() {
 
           {/* Ticket Desk (Right Column) */}
           <div className="space-y-6">
-            <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+            <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
               <Ticket className="h-5 w-5 text-primary" /> Submit a Ticket
             </h2>
-            <form onSubmit={handleSubmitTicket} className="p-5 rounded-2xl border border-white/5 bg-[#171a1d]/60 backdrop-blur-xl space-y-4">
+            <form onSubmit={handleSubmitTicket} className="p-5 rounded-2xl border border-border/70 bg-card backdrop-blur-xl space-y-4">
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-muted-foreground">Title</label>
                 <input
@@ -120,7 +120,7 @@ export default function HelpPage() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Summarize the problem"
-                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-primary/50"
+                  className="w-full bg-elevated/40 border border-border rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50"
                   required
                 />
               </div>
@@ -131,7 +131,7 @@ export default function HelpPage() {
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full bg-[#171a1d] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none"
+                    className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm text-foreground focus:outline-none"
                   >
                     <option>General</option>
                     <option>Task Board</option>
@@ -144,7 +144,7 @@ export default function HelpPage() {
                   <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value)}
-                    className="w-full bg-[#171a1d] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none"
+                    className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm text-foreground focus:outline-none"
                   >
                     <option>Low</option>
                     <option>Medium</option>
@@ -160,7 +160,7 @@ export default function HelpPage() {
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Detail the steps to reproduce"
                   rows={3}
-                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-primary/50 resize-none"
+                  className="w-full bg-elevated/40 border border-border rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 resize-none"
                   required
                 />
               </div>
@@ -181,19 +181,19 @@ export default function HelpPage() {
         {/* Existing tickets list */}
         {tickets.length > 0 && (
           <div className="space-y-4 pt-4">
-            <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+            <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
               <Clock className="h-5 w-5 text-primary" /> Your Active Tickets
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {tickets.map((t) => (
-                <div key={t.id} className="p-4 rounded-xl border border-white/5 bg-[#171a1d]/40 flex justify-between items-start gap-4">
+                <div key={t.id} className="p-4 rounded-xl border border-border/70 bg-card flex justify-between items-start gap-4">
                   <div className="space-y-1">
-                    <h3 className="text-sm font-semibold text-white">{t.title}</h3>
+                    <h3 className="text-sm font-semibold text-foreground">{t.title}</h3>
                     <p className="text-xs text-muted-foreground line-clamp-2">{t.description}</p>
                     <div className="flex gap-2 items-center pt-2">
-                      <span className="text-[10px] bg-white/5 border border-white/10 rounded-full px-2 py-0.5 text-muted-foreground">{t.category}</span>
+                      <span className="text-[10px] bg-elevated/50 border border-border rounded-full px-2 py-0.5 text-muted-foreground">{t.category}</span>
                       <span className={`text-[10px] rounded-full px-2 py-0.5 ${
-                        t.priority === 'High' ? 'bg-red-500/10 border border-red-500/20 text-red-400' : 'bg-white/5 border border-white/10 text-muted-foreground'
+                        t.priority === 'High' ? 'bg-red-500/10 border border-red-500/20 text-red-700 dark:text-red-400' : 'bg-elevated/50 border border-border text-muted-foreground'
                       }`}>{t.priority}</span>
                     </div>
                   </div>

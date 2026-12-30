@@ -53,8 +53,8 @@ export function CustomFieldsSection({ entityId, targetType }: CustomFieldsSectio
 
   if (loadingDefs || loadingVals) {
     return (
-      <div className="flex items-center gap-1.5 py-4 text-xs text-[#A7ADB5]">
-        <Loader className="h-3 w-3 animate-spin text-[#5BB98C]" /> Loading custom attributes...
+      <div className="flex items-center gap-1.5 py-4 text-xs text-muted-foreground">
+        <Loader className="h-3 w-3 animate-spin text-primary" /> Loading custom attributes...
       </div>
     )
   }
@@ -62,8 +62,8 @@ export function CustomFieldsSection({ entityId, targetType }: CustomFieldsSectio
   if (definitions.length === 0) return null
 
   return (
-    <div className="border border-white/[0.06] bg-[#1C1F22]/40 rounded-xl p-4 space-y-4 text-left">
-      <h4 className="text-[10px] font-bold text-white uppercase tracking-wider">Custom Fields</h4>
+    <div className="border border-border bg-elevated/40 rounded-xl p-4 space-y-4 text-left">
+      <h4 className="text-[10px] font-bold text-foreground uppercase tracking-wider">Custom Fields</h4>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {definitions.map((def) => {
@@ -72,9 +72,9 @@ export function CustomFieldsSection({ entityId, targetType }: CustomFieldsSectio
 
           return (
             <div key={def.id} className="space-y-1">
-              <label className="text-[10px] font-semibold text-[#A7ADB5] flex items-center justify-between">
+              <label className="text-[10px] font-semibold text-muted-foreground flex items-center justify-between">
                 <span>{def.name}</span>
-                {isSaving && <Loader className="h-2.5 w-2.5 animate-spin text-[#5BB98C]" />}
+                {isSaving && <Loader className="h-2.5 w-2.5 animate-spin text-primary" />}
               </label>
 
               {/* Text Input */}
@@ -83,7 +83,7 @@ export function CustomFieldsSection({ entityId, targetType }: CustomFieldsSectio
                   type="text"
                   value={val}
                   onChange={(e) => handleValueChange(def.id, e.target.value)}
-                  className="w-full bg-[#121416] border border-white/[0.08] text-xs text-white px-3 py-2 rounded-lg outline-none focus:border-[#5BB98C]"
+                  className="w-full bg-background border border-border text-xs text-foreground px-3 py-2 rounded-lg outline-none focus:border-primary"
                 />
               )}
 
@@ -93,7 +93,7 @@ export function CustomFieldsSection({ entityId, targetType }: CustomFieldsSectio
                   type="number"
                   value={val}
                   onChange={(e) => handleValueChange(def.id, parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#121416] border border-white/[0.08] text-xs text-white px-3 py-2 rounded-lg outline-none focus:border-[#5BB98C]"
+                  className="w-full bg-background border border-border text-xs text-foreground px-3 py-2 rounded-lg outline-none focus:border-primary"
                 />
               )}
 
@@ -103,7 +103,7 @@ export function CustomFieldsSection({ entityId, targetType }: CustomFieldsSectio
                   type="date"
                   value={val}
                   onChange={(e) => handleValueChange(def.id, e.target.value)}
-                  className="w-full bg-[#121416] border border-white/[0.08] text-xs text-white px-3 py-2 rounded-lg outline-none focus:border-[#5BB98C]"
+                  className="w-full bg-background border border-border text-xs text-foreground px-3 py-2 rounded-lg outline-none focus:border-primary"
                 />
               )}
 
@@ -112,7 +112,7 @@ export function CustomFieldsSection({ entityId, targetType }: CustomFieldsSectio
                 <select
                   value={val}
                   onChange={(e) => handleValueChange(def.id, e.target.value)}
-                  className="w-full bg-[#121416] border border-white/[0.08] text-xs text-white px-3 py-2 rounded-lg outline-none focus:border-[#5BB98C] cursor-pointer"
+                  className="w-full bg-background border border-border text-xs text-foreground px-3 py-2 rounded-lg outline-none focus:border-primary cursor-pointer"
                 >
                   <option value="">Select option</option>
                   {(def.options || []).map((opt) => (
@@ -128,9 +128,9 @@ export function CustomFieldsSection({ entityId, targetType }: CustomFieldsSectio
                     type="checkbox"
                     checked={!!val}
                     onChange={(e) => handleValueChange(def.id, e.target.checked)}
-                    className="accent-[#5BB98C] h-4 w-4 rounded border-white/20 bg-transparent"
+                    className="accent-[#5BB98C] h-4 w-4 rounded border-border bg-transparent"
                   />
-                  <span className="text-[10px] text-white">Active</span>
+                  <span className="text-[10px] text-foreground">Active</span>
                 </label>
               )}
 
@@ -141,7 +141,7 @@ export function CustomFieldsSection({ entityId, targetType }: CustomFieldsSectio
                   placeholder="https://example.com"
                   value={val}
                   onChange={(e) => handleValueChange(def.id, e.target.value)}
-                  className="w-full bg-[#121416] border border-white/[0.08] text-xs text-white px-3 py-2 rounded-lg outline-none focus:border-[#5BB98C]"
+                  className="w-full bg-background border border-border text-xs text-foreground px-3 py-2 rounded-lg outline-none focus:border-primary"
                 />
               )}
 

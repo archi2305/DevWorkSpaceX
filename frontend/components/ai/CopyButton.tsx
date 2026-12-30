@@ -23,7 +23,7 @@ export function CopyButton({ text }: CopyButtonProps) {
   return (
     <button
       onClick={handleCopy}
-      className="flex items-center gap-1 px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-[10px] text-muted-foreground hover:text-white transition-all cursor-pointer select-none"
+      className="flex items-center gap-1 px-2 py-1 rounded bg-elevated/50 hover:bg-elevated text-[10px] text-muted-foreground hover:text-foreground transition-all cursor-pointer select-none"
     >
       {copied ? (
         <>

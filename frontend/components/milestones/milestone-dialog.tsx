@@ -66,7 +66,7 @@ export function MilestoneDialog({ open, onOpenChange, projectId, milestone, onSa
         <form onSubmit={handleSubmit}>
           <div className="grid gap-4 py-4">
             {error && (
-              <div className="rounded-xl border border-red-500/25 bg-red-500/10 p-3 text-xs font-medium text-red-400">
+              <div className="rounded-xl border border-red-500/25 bg-red-500/10 p-3 text-xs font-medium text-red-700 dark:text-red-400">
                 {error}
               </div>
             )}

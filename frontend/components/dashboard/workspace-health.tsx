@@ -46,7 +46,7 @@ export function WorkspaceHealth() {
       </div>
 
       {error ? (
-        <div className="mt-6 text-sm text-red-400 p-4 border border-red-500/10 bg-red-500/5 rounded-lg">
+        <div className="mt-6 text-sm text-red-700 dark:text-red-400 p-4 border border-red-500/10 bg-red-500/5 rounded-lg">
           Failed to load dashboard metrics.
         </div>
       ) : (
@@ -77,12 +77,12 @@ export function WorkspaceHealth() {
 
                 <p className="text-xs text-muted-foreground text-left">{metric.label}</p>
                 {isLoading ? (
-                  <div className="mt-2 h-7 bg-[#27272a] rounded w-12 animate-pulse" />
+                  <div className="mt-2 h-7 bg-elevated rounded w-12 animate-pulse" />
                 ) : (
                   <p className="mt-1 text-2xl font-bold text-foreground text-left">{metric.value}</p>
                 )}
                 {isLoading ? (
-                  <div className="mt-2 h-3 bg-[#27272a] rounded w-20 animate-pulse" />
+                  <div className="mt-2 h-3 bg-elevated rounded w-20 animate-pulse" />
                 ) : (
                   <p className="mt-2 text-xs text-muted-foreground text-left">{metric.change}</p>
                 )}

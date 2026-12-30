@@ -143,15 +143,15 @@ export default function ActivitiesPage() {
   const getTargetIcon = (targetType: string | null) => {
     switch (targetType) {
       case 'Project':
-        return <Briefcase className="h-3.5 w-3.5 text-blue-400" />
+        return <Briefcase className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
       case 'Task':
-        return <CheckSquare className="h-3.5 w-3.5 text-[#5BB98C]" />
+        return <CheckSquare className="h-3.5 w-3.5 text-primary" />
       case 'Comment':
-        return <MessageSquare className="h-3.5 w-3.5 text-purple-400" />
+        return <MessageSquare className="h-3.5 w-3.5 text-primary" />
       case 'Document':
         return <FileText className="h-3.5 w-3.5 text-yellow-500" />
       default:
-        return <Activity className="h-3.5 w-3.5 text-[#A7ADB5]" />
+        return <Activity className="h-3.5 w-3.5 text-muted-foreground" />
     }
   }
 
@@ -162,42 +162,42 @@ export default function ActivitiesPage() {
       <div className="max-w-4xl mx-auto space-y-6">
         
         {/* Header section */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.06] pb-5 text-left">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5 text-left">
           <div>
-            <h1 className="text-2xl font-bold text-[#F5F5F5] flex items-center gap-2">
-              <Activity className="h-6 w-6 text-[#5BB98C]" /> Secure Audit Logs
+            <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+              <Activity className="h-6 w-6 text-primary" /> Secure Audit Logs
             </h1>
-            <p className="text-xs text-[#A7ADB5] mt-1">Immutable record of workspace actions, role modifications, and logins.</p>
+            <p className="text-xs text-muted-foreground mt-1">Immutable record of workspace actions, role modifications, and logins.</p>
           </div>
 
           <button
             onClick={handleExport}
-            className="px-4 py-2 bg-[#5BB98C] hover:bg-[#5BB98C]/90 text-[#111315] font-bold rounded-xl text-xs cursor-pointer shadow-md"
+            className="px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl text-xs cursor-pointer shadow-md"
           >
             Export Audit Logs (CSV)
           </button>
         </div>
 
         {/* Filtering panels */}
-        <div className="bg-[#171A1D] border border-white/[0.06] rounded-2xl p-4.5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 items-center">
+        <div className="bg-card border border-border rounded-2xl p-4.5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 items-center">
           
-          <div className="flex items-center gap-1.5 bg-[#1D2024] border border-white/[0.06] rounded-xl px-2.5 py-1.5">
-            <Search className="h-3.5 w-3.5 text-[#7E848C]" />
+          <div className="flex items-center gap-1.5 bg-elevated border border-border rounded-xl px-2.5 py-1.5">
+            <Search className="h-3.5 w-3.5 text-muted-foreground" />
             <input
               type="text"
               placeholder="Search action..."
               value={actionQuery}
               onChange={(e) => setActionQuery(e.target.value)}
-              className="bg-transparent border-none text-xs text-white placeholder-[#7E848C] outline-none w-full"
+              className="bg-transparent border-none text-xs text-foreground placeholder-muted-foreground outline-none w-full"
             />
           </div>
 
-          <div className="flex items-center gap-1.5 bg-[#1D2024] border border-white/[0.06] rounded-xl px-2.5 py-1.5">
-            <Users className="h-3.5 w-3.5 text-[#7E848C]" />
+          <div className="flex items-center gap-1.5 bg-elevated border border-border rounded-xl px-2.5 py-1.5">
+            <Users className="h-3.5 w-3.5 text-muted-foreground" />
             <select
               value={selectedUserId}
               onChange={(e) => setSelectedUserId(e.target.value)}
-              className="bg-transparent border-none text-xs text-[#A7ADB5] outline-none cursor-pointer focus:text-white w-full"
+              className="bg-transparent border-none text-xs text-muted-foreground outline-none cursor-pointer focus:text-foreground w-full"
             >
               <option value="">All Members</option>
               {team.map((m) => (
@@ -208,12 +208,12 @@ export default function ActivitiesPage() {
             </select>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-[#1D2024] border border-white/[0.06] rounded-xl px-2.5 py-1.5">
-            <Layers className="h-3.5 w-3.5 text-[#7E848C]" />
+          <div className="flex items-center gap-1.5 bg-elevated border border-border rounded-xl px-2.5 py-1.5">
+            <Layers className="h-3.5 w-3.5 text-muted-foreground" />
             <select
               value={selectedTargetType}
               onChange={(e) => setSelectedTargetType(e.target.value)}
-              className="bg-transparent border-none text-xs text-[#A7ADB5] outline-none cursor-pointer focus:text-white w-full"
+              className="bg-transparent border-none text-xs text-muted-foreground outline-none cursor-pointer focus:text-foreground w-full"
             >
               <option value="">All Types</option>
               <option value="Project">Projects</option>
@@ -224,22 +224,22 @@ export default function ActivitiesPage() {
             </select>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-[#1D2024] border border-white/[0.06] rounded-xl px-2.5 py-1.5">
+          <div className="flex items-center gap-1.5 bg-elevated border border-border rounded-xl px-2.5 py-1.5">
             <input
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="bg-transparent border-none text-xs text-[#A7ADB5] outline-none cursor-pointer focus:text-white w-full"
+              className="bg-transparent border-none text-xs text-muted-foreground outline-none cursor-pointer focus:text-foreground w-full"
               title="Start Date"
             />
           </div>
 
-          <div className="flex items-center gap-1.5 bg-[#1D2024] border border-white/[0.06] rounded-xl px-2.5 py-1.5">
+          <div className="flex items-center gap-1.5 bg-elevated border border-border rounded-xl px-2.5 py-1.5">
             <input
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="bg-transparent border-none text-xs text-[#A7ADB5] outline-none cursor-pointer focus:text-white w-full"
+              className="bg-transparent border-none text-xs text-muted-foreground outline-none cursor-pointer focus:text-foreground w-full"
               title="End Date"
             />
           </div>
@@ -249,16 +249,16 @@ export default function ActivitiesPage() {
         {/* Timeline body feed */}
         {activitiesList.length === 0 && isLoading ? (
           <div className="flex h-64 items-center justify-center">
-            <Loader className="h-6 w-6 text-[#5BB98C] animate-spin" />
+            <Loader className="h-6 w-6 text-primary animate-spin" />
           </div>
         ) : (
-          <div className="space-y-8 relative pl-4 md:pl-8 before:absolute before:left-8 before:top-2 before:bottom-2 before:w-0.5 before:bg-white/[0.04]">
+          <div className="space-y-8 relative pl-4 md:pl-8 before:absolute before:left-8 before:top-2 before:bottom-2 before:w-0.5 before:bg-elevated/40">
             {Object.keys(groupedLogs).map((dateLabel) => (
               <div key={dateLabel} className="space-y-4">
                 {/* Date Group Heading */}
                 <div className="flex items-center gap-3 relative -left-8 md:-left-12">
-                  <div className="h-8 px-3 rounded-full bg-[#1D2024] border border-white/[0.06] text-[10px] font-bold text-white uppercase tracking-wider flex items-center justify-center shadow-md">
-                    <Clock className="h-3.5 w-3.5 text-[#5BB98C] mr-1.5" /> {dateLabel}
+                  <div className="h-8 px-3 rounded-full bg-elevated border border-border text-[10px] font-bold text-foreground uppercase tracking-wider flex items-center justify-center shadow-md">
+                    <Clock className="h-3.5 w-3.5 text-primary mr-1.5" /> {dateLabel}
                   </div>
                 </div>
 
@@ -275,26 +275,26 @@ export default function ActivitiesPage() {
                     return (
                       <div key={log.id} className="relative flex gap-4 items-start text-left">
                         {/* Member avatar bullet */}
-                        <div className="h-8 w-8 rounded-full bg-[#1D2024] border border-white/[0.06] text-[#A7ADB5] flex items-center justify-center text-[10px] font-bold shadow-md z-10">
+                        <div className="h-8 w-8 rounded-full bg-elevated border border-border text-muted-foreground flex items-center justify-center text-[10px] font-bold shadow-md z-10">
                           {initials}
                         </div>
 
                         {/* Log details card */}
-                        <div className="flex-1 p-4 rounded-2xl border border-white/[0.06] bg-[#171A1D] shadow-md space-y-2 hover:border-white/[0.1] transition-colors relative">
+                        <div className="flex-1 p-4 rounded-2xl border border-border bg-card shadow-md space-y-2 hover:border-primary/40 transition-colors relative">
                           <div className="flex items-center justify-between gap-2 flex-wrap">
                             <div className="flex items-center gap-2">
                               {getTargetIcon(log.target_type)}
-                              <span className="text-xs font-extrabold text-white">{log.action}</span>
+                              <span className="text-xs font-extrabold text-foreground">{log.action}</span>
                             </div>
-                            <span className="text-[9px] text-[#7E848C]">
+                            <span className="text-[9px] text-muted-foreground">
                               {new Date(log.created_at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
                             </span>
                           </div>
 
-                          <p className="text-xs text-[#A7ADB5] leading-relaxed">{log.details}</p>
+                          <p className="text-xs text-muted-foreground leading-relaxed">{log.details}</p>
 
                           {log.target_name && (
-                            <div className="inline-flex items-center gap-1 bg-white/[0.04] border border-white/5 rounded-lg px-2 py-0.5 text-[9px] text-white font-mono">
+                            <div className="inline-flex items-center gap-1 bg-elevated/40 border border-border/70 rounded-lg px-2 py-0.5 text-[9px] text-foreground font-mono">
                               {log.target_type}: {log.target_name}
                             </div>
                           )}
@@ -308,10 +308,10 @@ export default function ActivitiesPage() {
 
             {/* Empty view state */}
             {activitiesList.length === 0 && (
-              <div className="flex flex-col items-center justify-center py-20 text-center border border-dashed border-white/10 rounded-2xl bg-[#171A1D]">
-                <Activity className="h-10 w-10 text-[#7E848C]/40 mb-3" />
-                <h3 className="text-sm font-bold text-white">No actions recorded</h3>
-                <p className="text-xs text-[#7E848C] mt-1">Activities logged on this workspace will appear on this timeline feed.</p>
+              <div className="flex flex-col items-center justify-center py-20 text-center border border-dashed border-border rounded-2xl bg-card">
+                <Activity className="h-10 w-10 text-muted-foreground/40 mb-3" />
+                <h3 className="text-sm font-bold text-foreground">No actions recorded</h3>
+                <p className="text-xs text-muted-foreground mt-1">Activities logged on this workspace will appear on this timeline feed.</p>
               </div>
             )}
 
@@ -321,12 +321,12 @@ export default function ActivitiesPage() {
                 <button
                   onClick={handleLoadMore}
                   disabled={isRefetching}
-                  className="px-4 py-2.5 rounded-xl border border-white/[0.06] bg-[#171A1D] hover:bg-[#23272B] text-xs font-semibold text-white transition-colors cursor-pointer flex items-center gap-2 shadow-lg disabled:opacity-40"
+                  className="px-4 py-2.5 rounded-xl border border-border bg-card hover:bg-secondary text-xs font-semibold text-foreground transition-colors cursor-pointer flex items-center gap-2 shadow-lg disabled:opacity-40"
                 >
                   {isRefetching ? (
-                    <Loader className="h-3.5 w-3.5 text-[#5BB98C] animate-spin" />
+                    <Loader className="h-3.5 w-3.5 text-primary animate-spin" />
                   ) : (
-                    <ArrowDown className="h-3.5 w-3.5 text-[#5BB98C]" />
+                    <ArrowDown className="h-3.5 w-3.5 text-primary" />
                   )}
                   Load More Activities
                 </button>

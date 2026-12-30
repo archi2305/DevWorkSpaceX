@@ -11,10 +11,10 @@ export function GenerationProgress({ step }: GenerationProgressProps) {
   if (step === 'idle' || step === 'ready') return null
 
   return (
-    <div className="p-8 rounded-2xl border border-white/5 bg-[#09090b] text-center flex flex-col items-center justify-center space-y-6 shadow-xl">
+    <div className="p-8 rounded-2xl border border-border/70 bg-input text-center flex flex-col items-center justify-center space-y-6 shadow-xl">
       <div className="h-12 w-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
       <div className="space-y-2 text-center">
-        <p className="text-sm font-semibold text-white">Generating Complete Blueprint...</p>
+        <p className="text-sm font-semibold text-foreground">Generating Complete Blueprint...</p>
         <div className="flex flex-col gap-1 text-xs text-muted-foreground">
           <div className={`flex items-center gap-2 justify-center ${step === 'project-plan' ? 'text-primary font-bold animate-pulse' : 'text-muted-foreground'}`}>
             <span>{step !== 'project-plan' ? '✓' : ''} Project Plan</span>

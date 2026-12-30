@@ -222,87 +222,87 @@ export default function MilestonesPage() {
     ]
 
     return (
-      <section key={milestone.id} className="rounded-2xl border border-white/[0.06] bg-[#171A1D] p-5 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.04] pb-4">
+      <section key={milestone.id} className="rounded-2xl border border-border bg-card p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className={`rounded-md px-2 py-0.5 text-[9px] font-bold uppercase ${
-                milestone.status === 'Completed' ? 'bg-[#5BB98C]/15 text-[#5BB98C]' : 'bg-[#F2C94C]/10 text-[#F2C94C]'
+                milestone.status === 'Completed' ? 'bg-primary/15 text-primary' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
               }`}>
                 {milestone.status}
               </span>
               {milestone.is_archived && (
-                <span className="rounded-md bg-white/5 px-2 py-0.5 text-[9px] font-bold uppercase text-[#A7ADB5]">Archived</span>
+                <span className="rounded-md bg-elevated/50 px-2 py-0.5 text-[9px] font-bold uppercase text-muted-foreground">Archived</span>
               )}
             </div>
-            <h2 className="mt-2 text-base font-bold text-white">{milestone.title}</h2>
-            <p className="mt-1 text-xs leading-5 text-[#A7ADB5]">{milestone.description || 'No description provided.'}</p>
+            <h2 className="mt-2 text-base font-bold text-foreground">{milestone.title}</h2>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">{milestone.description || 'No description provided.'}</p>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => openEdit(milestone)} className="rounded-lg border border-white/[0.06] p-2 text-[#A7ADB5] hover:bg-white/5 hover:text-white" title="Edit milestone">
+            <button onClick={() => openEdit(milestone)} className="rounded-lg border border-border p-2 text-muted-foreground hover:bg-elevated/70 hover:text-foreground" title="Edit milestone">
               <Edit3 className="h-4 w-4" />
             </button>
             {milestone.status !== 'Completed' && (
-              <button onClick={() => milestoneService.updateMilestone(milestone.id, { status: 'Completed' } as Partial<Milestone>).then(refresh)} className="rounded-lg border border-[#5BB98C]/20 bg-[#5BB98C]/10 px-3 py-2 text-xs font-bold text-[#5BB98C]">
+              <button onClick={() => milestoneService.updateMilestone(milestone.id, { status: 'Completed' } as Partial<Milestone>).then(refresh)} className="rounded-lg border border-primary/20 bg-primary/10 px-3 py-2 text-xs font-bold text-primary">
                 <CheckCircle2 className="mr-1 inline h-3.5 w-3.5" /> Complete
               </button>
             )}
-            <button onClick={() => archiveMutation.mutate(milestone)} className="rounded-lg border border-white/[0.06] p-2 text-[#A7ADB5] hover:bg-white/5 hover:text-[#F2C94C]" title={milestone.is_archived ? 'Restore' : 'Archive'}>
+            <button onClick={() => archiveMutation.mutate(milestone)} className="rounded-lg border border-border p-2 text-muted-foreground hover:bg-elevated/70 hover:text-amber-600 dark:text-amber-400" title={milestone.is_archived ? 'Restore' : 'Archive'}>
               {milestone.is_archived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
             </button>
-            <button onClick={() => deleteMutation.mutate(milestone.id)} className="rounded-lg border border-white/[0.06] p-2 text-[#A7ADB5] hover:bg-white/5 hover:text-[#EB5757]" title="Delete milestone">
+            <button onClick={() => deleteMutation.mutate(milestone.id)} className="rounded-lg border border-border p-2 text-muted-foreground hover:bg-elevated/70 hover:text-destructive" title="Delete milestone">
               <Trash2 className="h-4 w-4" />
             </button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="rounded-xl border border-white/[0.04] bg-[#1D2024] p-3">
-            <p className="text-[10px] uppercase text-[#7E848C]">Progress</p>
-            <p className="mt-1 text-xl font-bold text-white">{progress}%</p>
+          <div className="rounded-xl border border-border bg-elevated p-3">
+            <p className="text-[10px] uppercase text-muted-foreground">Progress</p>
+            <p className="mt-1 text-xl font-bold text-foreground">{progress}%</p>
           </div>
-          <div className="rounded-xl border border-white/[0.04] bg-[#1D2024] p-3">
-            <p className="text-[10px] uppercase text-[#7E848C]">Tasks</p>
-            <p className="mt-1 text-xl font-bold text-white">{completedTasks.length}/{milestoneTasks.length}</p>
+          <div className="rounded-xl border border-border bg-elevated p-3">
+            <p className="text-[10px] uppercase text-muted-foreground">Tasks</p>
+            <p className="mt-1 text-xl font-bold text-foreground">{completedTasks.length}/{milestoneTasks.length}</p>
           </div>
-          <div className="rounded-xl border border-white/[0.04] bg-[#1D2024] p-3">
-            <p className="text-[10px] uppercase text-[#7E848C]">Due Date</p>
-            <p className="mt-1 text-sm font-bold text-white">{formatDate(milestone.due_date)}</p>
+          <div className="rounded-xl border border-border bg-elevated p-3">
+            <p className="text-[10px] uppercase text-muted-foreground">Due Date</p>
+            <p className="mt-1 text-sm font-bold text-foreground">{formatDate(milestone.due_date)}</p>
           </div>
         </div>
 
-        <div className="h-2 overflow-hidden rounded-full bg-[#2E3339]">
-          <div className="h-full rounded-full bg-[#5BB98C]" style={{ width: `${progress}%` }} />
+        <div className="h-2 overflow-hidden rounded-full bg-elevated">
+          <div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
         </div>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_260px]">
           <div className="space-y-2">
-            <h3 className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Assigned Tasks</h3>
+            <h3 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Assigned Tasks</h3>
             {milestoneTasks.map((task) => (
-              <div key={task.id} className="flex items-center justify-between rounded-xl border border-white/[0.04] bg-[#1D2024] px-3 py-2">
+              <div key={task.id} className="flex items-center justify-between rounded-xl border border-border bg-elevated px-3 py-2">
                 <div className="min-w-0">
-                  <p className={`truncate text-xs font-semibold text-white ${completed(task) ? 'line-through opacity-60' : ''}`}>{task.title}</p>
-                  <p className="mt-1 text-[10px] text-[#7E848C]">{task.status} · {task.priority}</p>
+                  <p className={`truncate text-xs font-semibold text-foreground ${completed(task) ? 'line-through opacity-60' : ''}`}>{task.title}</p>
+                  <p className="mt-1 text-[10px] text-muted-foreground">{task.status} · {task.priority}</p>
                 </div>
-                <button onClick={() => removeTaskMutation.mutate({ milestoneId: milestone.id, taskId: task.id })} className="text-[10px] font-bold text-[#A7ADB5] hover:text-[#EB5757]">
+                <button onClick={() => removeTaskMutation.mutate({ milestoneId: milestone.id, taskId: task.id })} className="text-[10px] font-bold text-muted-foreground hover:text-destructive">
                   Remove
                 </button>
               </div>
             ))}
             {milestoneTasks.length === 0 && (
-              <p className="rounded-xl border border-dashed border-white/[0.06] py-5 text-center text-xs text-[#7E848C]">No tasks assigned.</p>
+              <p className="rounded-xl border border-dashed border-border py-5 text-center text-xs text-muted-foreground">No tasks assigned.</p>
             )}
           </div>
 
-          <div className="rounded-xl border border-white/[0.04] bg-[#1D2024] p-4">
-            <h3 className="mb-3 text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Timeline</h3>
+          <div className="rounded-xl border border-border bg-elevated p-4">
+            <h3 className="mb-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Timeline</h3>
             <div className="space-y-3">
               {timeline.map((item) => (
                 <div key={item.label} className="flex gap-3">
-                  <span className={`mt-1 h-2 w-2 rounded-full ${item.done ? 'bg-[#5BB98C]' : 'bg-[#7E848C]'}`} />
+                  <span className={`mt-1 h-2 w-2 rounded-full ${item.done ? 'bg-primary' : 'bg-muted-foreground'}`} />
                   <div>
-                    <p className="text-xs font-bold text-white">{item.label}</p>
-                    <p className="text-[10px] text-[#7E848C]">{item.value}</p>
+                    <p className="text-xs font-bold text-foreground">{item.label}</p>
+                    <p className="text-[10px] text-muted-foreground">{item.value}</p>
                   </div>
                 </div>
               ))}
@@ -316,70 +316,70 @@ export default function MilestonesPage() {
   return (
     <MainLayout>
       <div className="mx-auto max-w-7xl space-y-6 text-left">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.06] pb-5">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
           <div>
-            <h1 className="flex items-center gap-2 text-2xl font-bold text-[#F5F5F5]">
-              <Award className="h-6 w-6 text-[#5BB98C]" /> Milestones
+            <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground">
+              <Award className="h-6 w-6 text-primary" /> Milestones
             </h1>
-            <p className="mt-1 text-xs text-[#A7ADB5]">Manage due dates, scope, task assignment, progress, and timelines.</p>
+            <p className="mt-1 text-xs text-muted-foreground">Manage due dates, scope, task assignment, progress, and timelines.</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <select value={selectedProjectId} onChange={(event) => setSelectedProjectId(event.target.value)} className="rounded-xl border border-white/[0.06] bg-[#171A1D] px-3 py-2.5 text-xs text-white outline-none">
+            <select value={selectedProjectId} onChange={(event) => setSelectedProjectId(event.target.value)} className="rounded-xl border border-border bg-card px-3 py-2.5 text-xs text-foreground outline-none">
               <option value="">Select project</option>
               {projects.map((project) => (
                 <option key={project.id} value={project.id}>{project.name}</option>
               ))}
             </select>
-            <button onClick={() => setShowArchived(!showArchived)} disabled={!selectedProjectId} className="rounded-xl border border-white/[0.06] bg-[#1D2024] px-3 py-2.5 text-xs font-semibold text-[#A7ADB5] disabled:opacity-50">
+            <button onClick={() => setShowArchived(!showArchived)} disabled={!selectedProjectId} className="rounded-xl border border-border bg-elevated px-3 py-2.5 text-xs font-semibold text-muted-foreground disabled:opacity-50">
               {showArchived ? 'Show Active' : 'Show Archived'}
             </button>
-            <button onClick={openCreate} disabled={!selectedProjectId} className="rounded-xl bg-[#5BB98C] px-4 py-2.5 text-xs font-bold text-[#111315] disabled:opacity-50">
+            <button onClick={openCreate} disabled={!selectedProjectId} className="rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground disabled:opacity-50">
               <Plus className="mr-1 inline h-4 w-4" /> Create Milestone
             </button>
           </div>
         </header>
 
         {actionError && (
-          <div className="rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-xs font-medium text-red-400">
+          <div className="rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-xs font-medium text-red-700 dark:text-red-400">
             {actionError}
           </div>
         )}
 
         {!selectedProjectId ? (
-          <div className="rounded-2xl border border-dashed border-white/[0.06] bg-[#171A1D]/20 p-12 text-center">
-            <Target className="mx-auto h-10 w-10 text-[#7E848C]" />
-            <p className="mt-3 text-sm font-semibold text-white">Select a project to manage milestones.</p>
+          <div className="rounded-2xl border border-dashed border-border bg-card/20 p-12 text-center">
+            <Target className="mx-auto h-10 w-10 text-muted-foreground" />
+            <p className="mt-3 text-sm font-semibold text-foreground">Select a project to manage milestones.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
             <main className="space-y-4">
               {loadingMilestones || loadingTasks ? (
                 <div className="flex justify-center py-10">
-                  <Loader className="h-6 w-6 animate-spin text-[#5BB98C]" />
+                  <Loader className="h-6 w-6 animate-spin text-primary" />
                 </div>
               ) : milestones.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-white/[0.06] p-12 text-center">
-                  <p className="text-xs font-bold text-white">No milestones found.</p>
-                  <p className="mt-1 text-[10px] text-[#A7ADB5]">Create a milestone to define target scope and timeline.</p>
+                <div className="rounded-2xl border border-dashed border-border p-12 text-center">
+                  <p className="text-xs font-bold text-foreground">No milestones found.</p>
+                  <p className="mt-1 text-[10px] text-muted-foreground">Create a milestone to define target scope and timeline.</p>
                 </div>
               ) : (
                 milestones.map(renderMilestone)
               )}
             </main>
 
-            <aside className="h-fit rounded-2xl border border-white/[0.06] bg-[#171A1D] p-5">
+            <aside className="h-fit rounded-2xl border border-border bg-card p-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-sm font-bold text-white">Unassigned Tasks</h2>
-                  <p className="mt-1 text-[10px] text-[#A7ADB5]">Assign project tasks to milestones.</p>
+                  <h2 className="text-sm font-bold text-foreground">Unassigned Tasks</h2>
+                  <p className="mt-1 text-[10px] text-muted-foreground">Assign project tasks to milestones.</p>
                 </div>
-                <Calendar className="h-5 w-5 text-[#5BB98C]" />
+                <Calendar className="h-5 w-5 text-primary" />
               </div>
               <div className="mt-4 max-h-[680px] space-y-2 overflow-y-auto pr-1">
                 {backlogTasks.map((task) => (
-                  <div key={task.id} className="rounded-xl border border-white/[0.04] bg-[#1D2024] p-3">
-                    <p className="text-xs font-bold text-white">{task.title}</p>
-                    <p className="mt-1 text-[10px] text-[#7E848C]">{task.status} · {task.priority}</p>
+                  <div key={task.id} className="rounded-xl border border-border bg-elevated p-3">
+                    <p className="text-xs font-bold text-foreground">{task.title}</p>
+                    <p className="mt-1 text-[10px] text-muted-foreground">{task.status} · {task.priority}</p>
                     <select
                       defaultValue=""
                       onChange={(event) => {
@@ -388,7 +388,7 @@ export default function MilestonesPage() {
                           event.currentTarget.value = ''
                         }
                       }}
-                      className="mt-3 w-full rounded-lg border border-white/[0.06] bg-[#171A1D] px-2 py-1.5 text-[10px] text-white outline-none"
+                      className="mt-3 w-full rounded-lg border border-border bg-card px-2 py-1.5 text-[10px] text-foreground outline-none"
                     >
                       <option value="">Assign to milestone</option>
                       {milestones.filter((milestone) => !milestone.is_archived).map((milestone) => (
@@ -398,7 +398,7 @@ export default function MilestonesPage() {
                   </div>
                 ))}
                 {backlogTasks.length === 0 && (
-                  <p className="rounded-xl border border-dashed border-white/[0.06] py-8 text-center text-xs text-[#7E848C]">No unassigned tasks.</p>
+                  <p className="rounded-xl border border-dashed border-border py-8 text-center text-xs text-muted-foreground">No unassigned tasks.</p>
                 )}
               </div>
             </aside>
@@ -408,35 +408,35 @@ export default function MilestonesPage() {
 
       {isFormOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <form onSubmit={submitForm} className="w-full max-w-lg rounded-2xl border border-white/[0.06] bg-[#171A1D] p-6 text-left">
+          <form onSubmit={submitForm} className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 text-left">
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-white">{editingMilestone ? 'Edit Milestone' : 'Create Milestone'}</h2>
-              <button type="button" onClick={() => setIsFormOpen(false)} className="rounded-lg p-1 text-[#A7ADB5] hover:bg-white/5 hover:text-white">
+              <h2 className="text-lg font-bold text-foreground">{editingMilestone ? 'Edit Milestone' : 'Create Milestone'}</h2>
+              <button type="button" onClick={() => setIsFormOpen(false)} className="rounded-lg p-1 text-muted-foreground hover:bg-elevated/70 hover:text-foreground">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="space-y-4">
               {formError && (
-                <div className="rounded-xl border border-red-500/25 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-400">
+                <div className="rounded-xl border border-red-500/25 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-700 dark:text-red-400">
                   {formError}
                 </div>
               )}
               <label className="space-y-1 block">
-                <span className="text-[10px] font-bold uppercase text-[#A7ADB5]">Title</span>
-                <input required value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} className="w-full rounded-xl border border-white/[0.06] bg-[#1D2024] px-3 py-2 text-xs text-white outline-none" />
+                <span className="text-[10px] font-bold uppercase text-muted-foreground">Title</span>
+                <input required value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} className="w-full rounded-xl border border-border bg-elevated px-3 py-2 text-xs text-foreground outline-none" />
               </label>
               <label className="space-y-1 block">
-                <span className="text-[10px] font-bold uppercase text-[#A7ADB5]">Description</span>
-                <textarea value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} rows={3} className="w-full resize-none rounded-xl border border-white/[0.06] bg-[#1D2024] px-3 py-2 text-xs text-white outline-none" />
+                <span className="text-[10px] font-bold uppercase text-muted-foreground">Description</span>
+                <textarea value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} rows={3} className="w-full resize-none rounded-xl border border-border bg-elevated px-3 py-2 text-xs text-foreground outline-none" />
               </label>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <label className="space-y-1 block">
-                  <span className="text-[10px] font-bold uppercase text-[#A7ADB5]">Due Date</span>
-                  <input type="date" value={form.due_date} onChange={(event) => setForm({ ...form, due_date: event.target.value })} className="w-full rounded-xl border border-white/[0.06] bg-[#1D2024] px-3 py-2 text-xs text-white outline-none" />
+                  <span className="text-[10px] font-bold uppercase text-muted-foreground">Due Date</span>
+                  <input type="date" value={form.due_date} onChange={(event) => setForm({ ...form, due_date: event.target.value })} className="w-full rounded-xl border border-border bg-elevated px-3 py-2 text-xs text-foreground outline-none" />
                 </label>
                 <label className="space-y-1 block">
-                  <span className="text-[10px] font-bold uppercase text-[#A7ADB5]">Status</span>
-                  <select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })} className="w-full rounded-xl border border-white/[0.06] bg-[#1D2024] px-3 py-2 text-xs text-white outline-none">
+                  <span className="text-[10px] font-bold uppercase text-muted-foreground">Status</span>
+                  <select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })} className="w-full rounded-xl border border-border bg-elevated px-3 py-2 text-xs text-foreground outline-none">
                     <option value="Planned">Planned</option>
                     <option value="Active">Active</option>
                     <option value="Completed">Completed</option>
@@ -444,9 +444,9 @@ export default function MilestonesPage() {
                 </label>
               </div>
             </div>
-            <div className="mt-6 flex justify-end gap-2 border-t border-white/[0.06] pt-4">
-              <button type="button" onClick={() => setIsFormOpen(false)} className="rounded-xl border border-white/[0.06] px-4 py-2 text-xs font-bold text-white hover:bg-white/5">Cancel</button>
-              <button type="submit" disabled={createMutation.isPending || updateMutation.isPending} className="rounded-xl bg-[#5BB98C] px-4 py-2 text-xs font-bold text-[#111315] disabled:opacity-50 cursor-pointer">
+            <div className="mt-6 flex justify-end gap-2 border-t border-border pt-4">
+              <button type="button" onClick={() => setIsFormOpen(false)} className="rounded-xl border border-border px-4 py-2 text-xs font-bold text-foreground hover:bg-elevated/70">Cancel</button>
+              <button type="submit" disabled={createMutation.isPending || updateMutation.isPending} className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground disabled:opacity-50 cursor-pointer">
                 {createMutation.isPending || updateMutation.isPending ? 'Saving...' : 'Save Milestone'}
               </button>
             </div>

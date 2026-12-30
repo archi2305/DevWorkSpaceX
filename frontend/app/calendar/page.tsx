@@ -207,9 +207,9 @@ export default function CalendarPage() {
   })
 
   const getPriorityColor = (priority: string | null) => {
-    if (priority === 'High' || priority === 'Urgent') return 'bg-[#EB5757]'
+    if (priority === 'High' || priority === 'Urgent') return 'bg-destructive'
     if (priority === 'Medium') return 'bg-yellow-500'
-    return 'bg-[#7E848C]'
+    return 'bg-muted-foreground'
   }
 
   return (
@@ -219,24 +219,24 @@ export default function CalendarPage() {
         {/* Left main workspace */}
         <div className="flex-1 space-y-6">
           {/* Header Action Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.06] pb-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
             <div className="text-left">
-              <h1 className="text-2xl font-bold text-[#F5F5F5] flex items-center gap-2">
-                <CalendarIcon className="h-6 w-6 text-[#5BB98C]" /> Calendar Planner
+              <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+                <CalendarIcon className="h-6 w-6 text-primary" /> Calendar Planner
               </h1>
-              <p className="text-xs text-[#A7ADB5] mt-1">Track deadlines and schedule project deliverables.</p>
+              <p className="text-xs text-muted-foreground mt-1">Track deadlines and schedule project deliverables.</p>
             </div>
 
             <div className="flex items-center gap-3">
               {/* Shift buttons */}
-              <div className="flex items-center bg-[#171A1D] rounded-xl border border-white/[0.06] p-1">
+              <div className="flex items-center bg-card rounded-xl border border-border p-1">
                 <button
                   onClick={prevPeriod}
-                  className="p-1.5 rounded-lg hover:bg-[#23272B] text-[#A7ADB5] hover:text-[#F5F5F5] transition-colors"
+                  className="p-1.5 rounded-lg hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
-                <span className="text-xs font-bold text-[#F5F5F5] px-3.5 min-w-[120px] text-center">
+                <span className="text-xs font-bold text-foreground px-3.5 min-w-[120px] text-center">
                   {viewMode === 'month'
                     ? currentDate.toLocaleString('default', { month: 'long', year: 'numeric' })
                     : viewMode === 'week'
@@ -245,20 +245,20 @@ export default function CalendarPage() {
                 </span>
                 <button
                   onClick={nextPeriod}
-                  className="p-1.5 rounded-lg hover:bg-[#23272B] text-[#A7ADB5] hover:text-[#F5F5F5] transition-colors"
+                  className="p-1.5 rounded-lg hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
 
               {/* View Modes togglers */}
-              <div className="flex rounded-xl bg-[#171A1D] p-1 border border-white/[0.06]">
+              <div className="flex rounded-xl bg-card p-1 border border-border">
                 {(['month', 'week', 'agenda', 'timeline'] as const).map((mode) => (
                   <button
                     key={mode}
                     onClick={() => setViewMode(mode)}
                     className={`px-3 py-1.5 text-[10px] font-bold rounded-lg uppercase tracking-wider transition-all cursor-pointer ${
-                      viewMode === mode ? 'bg-[#5BB98C] text-[#111315]' : 'text-[#A7ADB5] hover:text-[#F5F5F5]'
+                      viewMode === mode ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
                     {mode}
@@ -270,22 +270,22 @@ export default function CalendarPage() {
 
           {isLoading ? (
             <div className="flex h-60 items-center justify-center">
-              <Loader className="h-7 w-7 text-[#5BB98C] animate-spin" />
+              <Loader className="h-7 w-7 text-primary animate-spin" />
             </div>
           ) : (
             <>
               {/* View Grid rendering */}
               {viewMode === 'month' && (
-                <div className="border border-white/[0.06] rounded-2xl overflow-hidden bg-[#171A1D]/40 backdrop-blur-sm shadow-xl">
+                <div className="border border-border rounded-2xl overflow-hidden bg-card/40 backdrop-blur-sm shadow-xl">
                   {/* Weekday Labels */}
-                  <div className="grid grid-cols-7 border-b border-white/[0.06] bg-[#171A1D] py-2 text-center text-[10px] font-bold text-[#7E848C] uppercase tracking-wider">
+                  <div className="grid grid-cols-7 border-b border-border bg-card py-2 text-center text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
                     {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
                       <div key={day}>{day}</div>
                     ))}
                   </div>
 
                   {/* Days cells */}
-                  <div className="grid grid-cols-7 auto-rows-[90px] bg-[#111315]/40">
+                  <div className="grid grid-cols-7 auto-rows-[90px] bg-background/40">
                     {calendarCells.map((cell, idx) => {
                       const dayEvents = cell ? getEventsForDate(cell) : []
                       const isToday = cell && isSameDay(new Date(), cell.toISOString())
@@ -309,8 +309,8 @@ export default function CalendarPage() {
                               }
                             }
                           }}
-                          className={`p-1.5 border-r border-b border-white/[0.04] text-left hover:bg-[#1D2024]/40 transition-colors flex flex-col justify-between cursor-pointer ${
-                            isToday ? 'bg-[#5BB98C]/5' : ''
+                          className={`p-1.5 border-r border-b border-border text-left hover:bg-elevated/40 transition-colors flex flex-col justify-between cursor-pointer ${
+                            isToday ? 'bg-primary/5' : ''
                           }`}
                         >
                           {cell ? (
@@ -319,14 +319,14 @@ export default function CalendarPage() {
                                 <span
                                   className={`text-[10px] font-bold ${
                                     isToday
-                                      ? 'bg-[#5BB98C] text-[#111315] h-5 w-5 rounded-full flex items-center justify-center'
-                                      : 'text-[#A7ADB5]'
+                                      ? 'bg-primary text-primary-foreground h-5 w-5 rounded-full flex items-center justify-center'
+                                      : 'text-muted-foreground'
                                   }`}
                                 >
                                   {cell.getDate()}
                                 </span>
                                 {dayEvents.length > 0 && (
-                                  <span className="text-[8px] text-[#5BB98C] bg-[#5BB98C]/15 border border-[#5BB98C]/20 px-1 py-0.5 rounded-full font-bold">
+                                  <span className="text-[8px] text-primary bg-primary/15 border border-primary/20 px-1 py-0.5 rounded-full font-bold">
                                     {dayEvents.length} Item{dayEvents.length > 1 ? 's' : ''}
                                   </span>
                                 )}
@@ -345,10 +345,10 @@ export default function CalendarPage() {
                                     }}
                                     className={`px-1.5 py-0.5 rounded text-[8px] truncate font-medium border cursor-grab active:cursor-grabbing ${
                                       event.completed
-                                        ? 'bg-[#5BB98C]/5 border-[#5BB98C]/20 text-[#5BB98C]/70 line-through'
+                                        ? 'bg-primary/5 border-primary/20 text-primary/70 line-through'
                                         : event.type === 'project'
-                                        ? 'bg-blue-500/10 border-blue-500/20 text-blue-400'
-                                        : 'bg-[#1D2024] border-white/5 text-[#F5F5F5]'
+                                        ? 'bg-blue-500/10 border-blue-500/20 text-blue-700 dark:text-blue-400'
+                                        : 'bg-elevated border-border/70 text-foreground'
                                     }`}
                                   >
                                     {event.type === 'project' ? '🚀 ' : ''}
@@ -356,7 +356,7 @@ export default function CalendarPage() {
                                   </div>
                                 ))}
                                 {dayEvents.length > 3 && (
-                                  <div className="text-[7px] text-[#7E848C] italic text-center">
+                                  <div className="text-[7px] text-muted-foreground italic text-center">
                                     +{dayEvents.length - 3} more
                                   </div>
                                 )}
@@ -395,19 +395,19 @@ export default function CalendarPage() {
                             updateTaskMutation.mutate({ id: taskId, due_date: dateStr })
                           }
                         }}
-                        className={`flex flex-col border rounded-2xl bg-[#171A1D]/40 min-h-[400px] overflow-hidden ${
-                          isToday ? 'border-[#5BB98C]/30 bg-[#5BB98C]/5' : 'border-white/[0.06]'
+                        className={`flex flex-col border rounded-2xl bg-card/40 min-h-[400px] overflow-hidden ${
+                          isToday ? 'border-primary/30 bg-primary/5' : 'border-border'
                         }`}
                       >
                         {/* Day Card Header */}
                         <div
                           onClick={() => handleDateClick(day)}
-                          className="p-3 border-b border-white/[0.06] bg-[#171A1D] text-center cursor-pointer hover:bg-[#1D2024] transition-colors"
+                          className="p-3 border-b border-border bg-card text-center cursor-pointer hover:bg-elevated transition-colors"
                         >
-                          <p className="text-[10px] font-bold text-[#7E848C] uppercase tracking-wider">
+                          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
                             {day.toLocaleDateString('default', { weekday: 'short' })}
                           </p>
-                          <p className={`text-base font-bold mt-1 ${isToday ? 'text-[#5BB98C]' : 'text-white'}`}>
+                          <p className={`text-base font-bold mt-1 ${isToday ? 'text-primary' : 'text-foreground'}`}>
                             {day.getDate()}
                           </p>
                         </div>
@@ -426,27 +426,27 @@ export default function CalendarPage() {
                               }}
                               className={`p-2.5 rounded-xl border flex flex-col justify-between text-left space-y-1.5 cursor-grab active:cursor-grabbing ${
                                 event.completed
-                                  ? 'bg-[#5BB98C]/5 border-[#5BB98C]/20 text-[#5BB98C]/70 line-through'
+                                  ? 'bg-primary/5 border-primary/20 text-primary/70 line-through'
                                   : event.type === 'project'
-                                  ? 'bg-blue-500/10 border-blue-500/20 text-blue-400'
-                                  : 'bg-[#1D2024] border-white/5 text-[#F5F5F5]'
+                                  ? 'bg-blue-500/10 border-blue-500/20 text-blue-700 dark:text-blue-400'
+                                  : 'bg-elevated border-border/70 text-foreground'
                               }`}
                             >
                               <p className="text-[10px] font-semibold leading-relaxed">
-                                {event.type === 'project' && <span className="text-[8px] bg-blue-500/20 border border-blue-500/30 text-blue-400 rounded px-1 py-0.2 mr-1">Project</span>}
+                                {event.type === 'project' && <span className="text-[8px] bg-blue-500/20 border border-blue-500/30 text-blue-700 dark:text-blue-400 rounded px-1 py-0.2 mr-1">Project</span>}
                                 {event.title}
                               </p>
                               {event.priority && (
                                 <div className="flex items-center gap-1">
                                   <span className={`h-1.5 w-1.5 rounded-full ${getPriorityColor(event.priority)}`} />
-                                  <span className="text-[8px] text-[#7E848C] font-bold uppercase">{event.priority}</span>
+                                  <span className="text-[8px] text-muted-foreground font-bold uppercase">{event.priority}</span>
                                 </div>
                               )}
                             </div>
                           ))}
                           {dayEvents.length === 0 && (
                             <div className="h-full flex items-center justify-center py-20">
-                              <span className="text-[9px] text-[#7E848C] italic">No items due</span>
+                              <span className="text-[9px] text-muted-foreground italic">No items due</span>
                             </div>
                           )}
                         </div>
@@ -458,9 +458,9 @@ export default function CalendarPage() {
 
               {/* Agenda agenda list */}
               {viewMode === 'agenda' && (
-                <div className="border border-white/[0.06] rounded-2xl bg-[#171A1D] p-5 space-y-4 text-left">
-                  <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
-                    <ListTodo className="h-4.5 w-4.5 text-[#5BB98C]" /> Agenda for {selectedDate.toLocaleDateString(undefined, { dateStyle: 'long' })}
+                <div className="border border-border rounded-2xl bg-card p-5 space-y-4 text-left">
+                  <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5">
+                    <ListTodo className="h-4.5 w-4.5 text-primary" /> Agenda for {selectedDate.toLocaleDateString(undefined, { dateStyle: 'long' })}
                   </h3>
                   
                   <div className="space-y-2.5">
@@ -469,24 +469,24 @@ export default function CalendarPage() {
                         key={event.id}
                         className={`p-3.5 rounded-xl border flex items-center justify-between ${
                           event.completed
-                            ? 'bg-[#5BB98C]/5 border-[#5BB98C]/20 text-[#5BB98C]/70 line-through'
-                            : 'bg-[#1D2024] border-white/5 text-[#F5F5F5]'
+                            ? 'bg-primary/5 border-primary/20 text-primary/70 line-through'
+                            : 'bg-elevated border-border/70 text-foreground'
                         }`}
                       >
                         <div className="space-y-1">
                           <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold uppercase border ${
-                            event.type === 'project' ? 'bg-blue-500/10 border-blue-500/20 text-blue-400' : 'bg-[#171A1D] border-white/5 text-[#7E848C]'
+                            event.type === 'project' ? 'bg-blue-500/10 border-blue-500/20 text-blue-700 dark:text-blue-400' : 'bg-card border-border/70 text-muted-foreground'
                           }`}>
                             {event.type}
                           </span>
                           <p className="text-xs font-semibold mt-1.5">{event.title}</p>
                           {event.project_name && (
-                            <span className="text-[10px] text-[#7E848C]">Project: {event.project_name}</span>
+                            <span className="text-[10px] text-muted-foreground">Project: {event.project_name}</span>
                           )}
                         </div>
                         {event.priority && (
                           <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold uppercase ${
-                            event.priority === 'High' ? 'bg-[#EB5757]/15 text-[#EB5757]' : 'bg-[#7E848C]/10 text-[#7E848C]'
+                            event.priority === 'High' ? 'bg-destructive/15 text-destructive' : 'bg-muted-foreground/10 text-muted-foreground'
                           }`}>
                             {event.priority}
                           </span>
@@ -495,10 +495,10 @@ export default function CalendarPage() {
                     ))}
                     {getEventsForDate(selectedDate).length === 0 && (
                       <div className="text-center py-10">
-                        <p className="text-xs text-[#7E848C] italic">No deliverables or tasks scheduled for this day.</p>
+                        <p className="text-xs text-muted-foreground italic">No deliverables or tasks scheduled for this day.</p>
                         <button
                           onClick={() => handleDateClick(selectedDate)}
-                          className="mt-3 inline-flex items-center gap-1 py-1.5 px-3 rounded-lg bg-[#5BB98C]/15 border border-[#5BB98C]/20 text-[10px] text-[#5BB98C] font-bold"
+                          className="mt-3 inline-flex items-center gap-1 py-1.5 px-3 rounded-lg bg-primary/15 border border-primary/20 text-[10px] text-primary font-bold"
                         >
                           <Plus className="h-3.5 w-3.5" /> Add Task
                         </button>
@@ -510,16 +510,16 @@ export default function CalendarPage() {
 
               {/* Timeline (Gantt-chart view) */}
               {viewMode === 'timeline' && (
-                <div className="border border-white/[0.06] rounded-2xl bg-[#171A1D] p-5 space-y-6 text-left shadow-xl">
-                  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.06] pb-4">
-                    <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
-                      <FolderOpen className="h-4.5 w-4.5 text-[#5BB98C]" /> Gantt Timeline Tracker
+                <div className="border border-border rounded-2xl bg-card p-5 space-y-6 text-left shadow-xl">
+                  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+                    <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5">
+                      <FolderOpen className="h-4.5 w-4.5 text-primary" /> Gantt Timeline Tracker
                     </h3>
                     <div className="flex items-center gap-3">
                       <select
                         value={timelineType}
                         onChange={(e) => setTimelineType(e.target.value as 'project' | 'sprint')}
-                        className="px-3 py-1.5 border border-white/[0.06] bg-[#1D2024] text-xs text-white rounded-lg outline-none cursor-pointer focus:border-[#5BB98C]"
+                        className="px-3 py-1.5 border border-border bg-elevated text-xs text-foreground rounded-lg outline-none cursor-pointer focus:border-primary"
                       >
                         <option value="project">Project Timeline</option>
                         <option value="sprint">Sprint Timeline</option>
@@ -529,7 +529,7 @@ export default function CalendarPage() {
                         <select
                           value={timelineProjectId}
                           onChange={(e) => setTimelineProjectId(e.target.value)}
-                          className="px-3 py-1.5 border border-white/[0.06] bg-[#1D2024] text-xs text-white rounded-lg outline-none cursor-pointer focus:border-[#5BB98C]"
+                          className="px-3 py-1.5 border border-border bg-elevated text-xs text-foreground rounded-lg outline-none cursor-pointer focus:border-primary"
                         >
                           <option value="">Choose Project...</option>
                           {projects.map((p) => (
@@ -554,11 +554,11 @@ export default function CalendarPage() {
 
                           return (
                             <div key={proj.id} className="space-y-2">
-                              <div className="flex justify-between text-xs font-semibold text-white">
+                              <div className="flex justify-between text-xs font-semibold text-foreground">
                                 <span>{proj.name}</span>
-                                <span className="text-[10px] text-[#A7ADB5]">{days} Days duration</span>
+                                <span className="text-[10px] text-muted-foreground">{days} Days duration</span>
                               </div>
-                              <div className="h-6 w-full rounded-xl bg-white/[0.04] overflow-hidden flex relative border border-white/[0.02]">
+                              <div className="h-6 w-full rounded-xl bg-elevated/40 overflow-hidden flex relative border border-border">
                                 <div
                                   style={{
                                     marginLeft: '10%',
@@ -566,7 +566,7 @@ export default function CalendarPage() {
                                   }}
                                   className="h-full bg-blue-500/25 border-l-4 border-blue-500 rounded-r-lg flex items-center px-3 shadow-md"
                                 >
-                                  <span className="text-[10px] font-bold text-blue-400 truncate">
+                                  <span className="text-[10px] font-bold text-blue-700 dark:text-blue-400 truncate">
                                     Start: {start.toLocaleDateString()} - End: {proj.due_date ? new Date(proj.due_date).toLocaleDateString() : 'Continuous'}
                                   </span>
                                 </div>
@@ -575,7 +575,7 @@ export default function CalendarPage() {
                           )
                         })}
                         {projects.length === 0 && (
-                          <p className="text-xs text-[#7E848C] italic text-center py-6">No workspace projects found.</p>
+                          <p className="text-xs text-muted-foreground italic text-center py-6">No workspace projects found.</p>
                         )}
                       </div>
                     )}
@@ -584,7 +584,7 @@ export default function CalendarPage() {
                     {timelineType === 'sprint' && (
                       <div className="space-y-4">
                         {!timelineProjectId ? (
-                          <p className="text-xs text-[#7E848C] italic text-center py-10">Select a project to review its sprint deliverables timelines.</p>
+                          <p className="text-xs text-muted-foreground italic text-center py-10">Select a project to review its sprint deliverables timelines.</p>
                         ) : (
                           <>
                             {sprints.map((sp) => {
@@ -594,14 +594,14 @@ export default function CalendarPage() {
 
                               return (
                                 <div key={sp.id} className="space-y-2">
-                                  <div className="flex justify-between text-xs font-semibold text-white">
+                                  <div className="flex justify-between text-xs font-semibold text-foreground">
                                     <span className="flex items-center gap-1.5">
-                                      <span className={`h-1.5 w-1.5 rounded-full ${sp.status === 'Active' ? 'bg-[#5BB98C]' : 'bg-[#7E848C]'}`} />
+                                      <span className={`h-1.5 w-1.5 rounded-full ${sp.status === 'Active' ? 'bg-primary' : 'bg-muted-foreground'}`} />
                                       {sp.name}
                                     </span>
-                                    <span className="text-[10px] text-[#A7ADB5]">{days} Days ({sp.status})</span>
+                                    <span className="text-[10px] text-muted-foreground">{days} Days ({sp.status})</span>
                                   </div>
-                                  <div className="h-6 w-full rounded-xl bg-white/[0.04] overflow-hidden flex relative border border-white/[0.02]">
+                                  <div className="h-6 w-full rounded-xl bg-elevated/40 overflow-hidden flex relative border border-border">
                                     <div
                                       style={{
                                         marginLeft: '15%',
@@ -609,11 +609,11 @@ export default function CalendarPage() {
                                       }}
                                       className={`h-full border-l-4 rounded-r-lg flex items-center px-3 shadow-md ${
                                         sp.status === 'Active'
-                                          ? 'bg-[#5BB98C]/20 border-[#5BB98C]'
-                                          : 'bg-[#7E848C]/20 border-[#7E848C]'
+                                          ? 'bg-primary/20 border-primary'
+                                          : 'bg-muted-foreground/20 border-muted-foreground'
                                       }`}
                                     >
-                                      <span className={`text-[10px] font-bold truncate ${sp.status === 'Active' ? 'text-[#5BB98C]' : 'text-[#A7ADB5]'}`}>
+                                      <span className={`text-[10px] font-bold truncate ${sp.status === 'Active' ? 'text-primary' : 'text-muted-foreground'}`}>
                                         Start: {start.toLocaleDateString()} - End: {end.toLocaleDateString()}
                                       </span>
                                     </div>
@@ -622,7 +622,7 @@ export default function CalendarPage() {
                               )
                             })}
                             {sprints.length === 0 && (
-                              <p className="text-xs text-[#7E848C] italic text-center py-6">No sprints scheduled under this project.</p>
+                              <p className="text-xs text-muted-foreground italic text-center py-6">No sprints scheduled under this project.</p>
                             )}
                           </>
                         )}
@@ -641,16 +641,16 @@ export default function CalendarPage() {
           
           {/* Overdue alerts */}
           {overdueEvents.length > 0 && (
-            <div className="rounded-2xl border border-[#EB5757]/20 bg-[#EB5757]/5 p-4 space-y-3">
-              <div className="flex items-center gap-1.5 text-[#EB5757]">
+            <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-4 space-y-3">
+              <div className="flex items-center gap-1.5 text-destructive">
                 <AlertCircle className="h-4 w-4" />
                 <span className="text-xs font-bold uppercase tracking-wider">Overdue Deadlines ({overdueEvents.length})</span>
               </div>
               <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                 {overdueEvents.slice(0, 5).map((e) => (
-                  <div key={e.id} className="p-2.5 bg-[#171A1D] border border-white/[0.04] rounded-xl text-left">
-                    <p className="text-[10px] font-semibold text-[#F5F5F5] truncate">{e.title}</p>
-                    <span className="text-[8px] text-[#EB5757] block mt-0.5">
+                  <div key={e.id} className="p-2.5 bg-card border border-border rounded-xl text-left">
+                    <p className="text-[10px] font-semibold text-foreground truncate">{e.title}</p>
+                    <span className="text-[8px] text-destructive block mt-0.5">
                       Due {new Date(e.due_date).toLocaleDateString()}
                     </span>
                   </div>
@@ -660,39 +660,39 @@ export default function CalendarPage() {
           )}
 
           {/* Due Today */}
-          <div className="rounded-2xl border border-white/[0.06] bg-[#171A1D] p-4 space-y-3">
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5 text-[#5BB98C]" /> Due Today ({dueTodayEvents.length})
+          <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5 text-primary" /> Due Today ({dueTodayEvents.length})
             </h3>
             <div className="space-y-2">
               {dueTodayEvents.slice(0, 3).map((e) => (
-                <div key={e.id} className="p-2.5 bg-[#1D2024] rounded-xl flex items-center justify-between">
-                  <p className="text-[10px] font-semibold text-white truncate max-w-[150px]">{e.title}</p>
-                  <span className={`h-1.5 w-1.5 rounded-full ${e.completed ? 'bg-[#5BB98C]' : 'bg-[#EB5757]'}`} />
+                <div key={e.id} className="p-2.5 bg-elevated rounded-xl flex items-center justify-between">
+                  <p className="text-[10px] font-semibold text-foreground truncate max-w-[150px]">{e.title}</p>
+                  <span className={`h-1.5 w-1.5 rounded-full ${e.completed ? 'bg-primary' : 'bg-destructive'}`} />
                 </div>
               ))}
               {dueTodayEvents.length === 0 && (
-                <p className="text-[10px] text-[#7E848C] italic">No items due today.</p>
+                <p className="text-[10px] text-muted-foreground italic">No items due today.</p>
               )}
             </div>
           </div>
 
           {/* Upcoming week summary */}
-          <div className="rounded-2xl border border-white/[0.06] bg-[#171A1D] p-4 space-y-3">
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5 text-blue-400" /> Next 7 Days ({upcomingEvents.length})
+          <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" /> Next 7 Days ({upcomingEvents.length})
             </h3>
             <div className="space-y-2 max-h-60 overflow-y-auto">
               {upcomingEvents.map((e) => (
-                <div key={e.id} className="p-2.5 bg-[#1D2024] rounded-xl text-left">
-                  <p className="text-[10px] font-semibold text-white truncate">{e.title}</p>
-                  <p className="text-[8px] text-[#7E848C] mt-0.5">
+                <div key={e.id} className="p-2.5 bg-elevated rounded-xl text-left">
+                  <p className="text-[10px] font-semibold text-foreground truncate">{e.title}</p>
+                  <p className="text-[8px] text-muted-foreground mt-0.5">
                     Due {new Date(e.due_date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
                   </p>
                 </div>
               ))}
               {upcomingEvents.length === 0 && (
-                <p className="text-[10px] text-[#7E848C] italic">No upcoming deadlines.</p>
+                <p className="text-[10px] text-muted-foreground italic">No upcoming deadlines.</p>
               )}
             </div>
           </div>
@@ -703,13 +703,13 @@ export default function CalendarPage() {
 
       {/* Create Task Modal Overlay */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-[#09090b]/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-[#171A1D] border border-white/[0.06] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
-            <div className="flex items-center justify-between p-4 border-b border-white/[0.06] bg-[#1D2024]/40">
-              <h3 className="text-sm font-bold text-white">Create Task for {new Date(taskDueDate + 'T12:00:00').toLocaleDateString()}</h3>
+        <div className="fixed inset-0 bg-input backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-card border border-border rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div className="flex items-center justify-between p-4 border-b border-border bg-elevated/40">
+              <h3 className="text-sm font-bold text-foreground">Create Task for {new Date(taskDueDate + 'T12:00:00').toLocaleDateString()}</h3>
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="p-1 rounded-lg hover:bg-white/5 text-[#7E848C] hover:text-[#F5F5F5] cursor-pointer"
+                className="p-1 rounded-lg hover:bg-elevated/70 text-muted-foreground hover:text-foreground cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -717,23 +717,23 @@ export default function CalendarPage() {
 
             <form onSubmit={handleCreateTask} className="p-5 space-y-4 text-left">
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-[#7E848C] uppercase tracking-wider block">Task Title</label>
+                <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Task Title</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Design Landing Page"
                   value={taskTitle}
                   onChange={(e) => setTaskTitle(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-white/[0.06] bg-[#1D2024] text-xs text-white placeholder-[#7E848C] outline-none focus:border-[#5BB98C]"
+                  className="w-full px-3 py-2 rounded-xl border border-border bg-elevated text-xs text-foreground placeholder-muted-foreground outline-none focus:border-primary"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-[#7E848C] uppercase tracking-wider block">Associate Project (Optional)</label>
+                <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Associate Project (Optional)</label>
                 <select
                   value={taskProjectId}
                   onChange={(e) => setTaskProjectId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-white/[0.06] bg-[#1D2024] text-xs text-white outline-none cursor-pointer focus:border-[#5BB98C]"
+                  className="w-full px-3 py-2 rounded-xl border border-border bg-elevated text-xs text-foreground outline-none cursor-pointer focus:border-primary"
                 >
                   <option value="">No Project</option>
                   {projects.map((p) => (
@@ -746,11 +746,11 @@ export default function CalendarPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-bold text-[#7E848C] uppercase tracking-wider block">Priority</label>
+                  <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Priority</label>
                   <select
                     value={taskPriority}
                     onChange={(e) => setTaskPriority(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-white/[0.06] bg-[#1D2024] text-xs text-white outline-none cursor-pointer focus:border-[#5BB98C]"
+                    className="w-full px-3 py-2 rounded-xl border border-border bg-elevated text-xs text-foreground outline-none cursor-pointer focus:border-primary"
                   >
                     <option value="Low">Low</option>
                     <option value="Medium">Medium</option>
@@ -760,11 +760,11 @@ export default function CalendarPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-bold text-[#7E848C] uppercase tracking-wider block">Status</label>
+                  <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Status</label>
                   <select
                     value={taskStatus}
                     onChange={(e) => setTaskStatus(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-white/[0.06] bg-[#1D2024] text-xs text-white outline-none cursor-pointer focus:border-[#5BB98C]"
+                    className="w-full px-3 py-2 rounded-xl border border-border bg-elevated text-xs text-foreground outline-none cursor-pointer focus:border-primary"
                   >
                     <option value="Todo">Todo</option>
                     <option value="In Progress">In Progress</option>
@@ -777,7 +777,7 @@ export default function CalendarPage() {
               <button
                 type="submit"
                 disabled={createTaskMutation.isPending}
-                className="w-full py-2.5 rounded-xl bg-[#5BB98C] hover:bg-[#5BB98C]/90 text-xs font-bold text-[#111315] shadow-md transition-colors cursor-pointer disabled:opacity-50"
+                className="w-full py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-xs font-bold text-primary-foreground shadow-md transition-colors cursor-pointer disabled:opacity-50"
               >
                 {createTaskMutation.isPending ? 'Saving...' : 'Create Task'}
               </button>

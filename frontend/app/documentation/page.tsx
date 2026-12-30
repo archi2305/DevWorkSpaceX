@@ -46,32 +46,32 @@ function renderMarkdown(md: string) {
     .replace(/>/g, '&gt;')
 
   html = html.replace(/```([\s\S]*?)```/g, (match, code) => {
-    return `<pre class="bg-[#1D2024] p-3 rounded-xl border border-white/[0.06] text-xs text-[#5BB98C] font-mono my-3 overflow-x-auto">${code.trim()}</pre>`
+    return `<pre class="bg-elevated p-3 rounded-xl border border-border text-xs text-primary font-mono my-3 overflow-x-auto">${code.trim()}</pre>`
   })
 
-  html = html.replace(/`([^`]+)`/g, '<code class="bg-[#1D2024] px-1.5 py-0.5 rounded text-xs text-[#EB5757] font-mono">$1</code>')
-  html = html.replace(/^### (.*$)/gim, '<h4 class="text-sm font-bold text-[#F5F5F5] mt-4 mb-2">$1</h4>')
-  html = html.replace(/^## (.*$)/gim, '<h3 class="text-base font-bold text-[#F5F5F5] mt-6 mb-3">$1</h3>')
-  html = html.replace(/^# (.*$)/gim, '<h2 class="text-lg font-bold text-[#F5F5F5] mt-8 mb-4">$1</h2>')
-  html = html.replace(/^- \[ \] (.*$)/gim, '<div class="flex items-center gap-2 my-1 text-xs text-[#A7ADB5]"><span class="h-3.5 w-3.5 rounded border border-white/20 flex-shrink-0" /> $1</div>')
-  html = html.replace(/^- \[x\] (.*$)/gim, '<div class="flex items-center gap-2 my-1 text-xs text-[#A7ADB5]"><span class="h-3.5 w-3.5 rounded border border-[#5BB98C]/30 bg-[#5BB98C]/20 text-[#5BB98C] flex items-center justify-center flex-shrink-0">✓</span> <span class="line-through">$1</span></div>')
-  html = html.replace(/^- (.*$)/gim, '<li class="ml-4 list-disc text-xs my-1 text-[#A7ADB5]">$1</li>')
-  html = html.replace(/^\d+\. (.*$)/gim, '<li class="ml-4 list-decimal text-xs my-1 text-[#A7ADB5]">$1</li>')
+  html = html.replace(/`([^`]+)`/g, '<code class="bg-elevated px-1.5 py-0.5 rounded text-xs text-destructive font-mono">$1</code>')
+  html = html.replace(/^### (.*$)/gim, '<h4 class="text-sm font-bold text-foreground mt-4 mb-2">$1</h4>')
+  html = html.replace(/^## (.*$)/gim, '<h3 class="text-base font-bold text-foreground mt-6 mb-3">$1</h3>')
+  html = html.replace(/^# (.*$)/gim, '<h2 class="text-lg font-bold text-foreground mt-8 mb-4">$1</h2>')
+  html = html.replace(/^- \[ \] (.*$)/gim, '<div class="flex items-center gap-2 my-1 text-xs text-muted-foreground"><span class="h-3.5 w-3.5 rounded border border-border flex-shrink-0" /> $1</div>')
+  html = html.replace(/^- \[x\] (.*$)/gim, '<div class="flex items-center gap-2 my-1 text-xs text-muted-foreground"><span class="h-3.5 w-3.5 rounded border border-primary/30 bg-primary/20 text-primary flex items-center justify-center flex-shrink-0">✓</span> <span class="line-through">$1</span></div>')
+  html = html.replace(/^- (.*$)/gim, '<li class="ml-4 list-disc text-xs my-1 text-muted-foreground">$1</li>')
+  html = html.replace(/^\d+\. (.*$)/gim, '<li class="ml-4 list-decimal text-xs my-1 text-muted-foreground">$1</li>')
 
   html = html.replace(/^\|(.*)\|$/gim, (match, content) => {
-    const cols = content.split('|').map((c: string) => `<td class="border border-white/[0.06] p-2 text-xs">${c.trim()}</td>`).join('')
-    return `<tr class="border-b border-white/[0.06]">${cols}</tr>`
+    const cols = content.split('|').map((c: string) => `<td class="border border-border p-2 text-xs">${c.trim()}</td>`).join('')
+    return `<tr class="border-b border-border">${cols}</tr>`
   })
-  html = html.replace(/(<tr.*?>[\s\S]*?<\/tr>)/g, '<table class="w-full border-collapse border border-white/[0.06] my-4 bg-[#171A1D]/40 rounded-xl">$1</table>')
+  html = html.replace(/(<tr.*?>[\s\S]*?<\/tr>)/g, '<table class="w-full border-collapse border border-border my-4 bg-card/40 rounded-xl">$1</table>')
   html = html.replace(/<\/table>\s*<table.*?>/g, '')
-  html = html.replace(/!\[(.*?)\]\((.*?)\)/g, '<div class="my-4"><img src="$2" alt="$1" class="rounded-xl border border-white/[0.06] max-h-60 object-cover mx-auto" /><p class="text-[10px] text-center text-[#7E848C] mt-1">$1</p></div>')
+  html = html.replace(/!\[(.*?)\]\((.*?)\)/g, '<div class="my-4"><img src="$2" alt="$1" class="rounded-xl border border-border max-h-60 object-cover mx-auto" /><p class="text-[10px] text-center text-muted-foreground mt-1">$1</p></div>')
   html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
   html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>')
   html = html.replace(/~~([^~]+)~~/g, '<span class="line-through">$1</span>')
 
   html = html.split('\n\n').map(p => {
     if (p.trim().startsWith('<h') || p.trim().startsWith('<pre') || p.trim().startsWith('<table') || p.trim().startsWith('<li') || p.trim().startsWith('<div')) return p
-    return `<p class="text-xs text-[#A7ADB5] leading-relaxed my-2">${p.trim()}</p>`
+    return `<p class="text-xs text-muted-foreground leading-relaxed my-2">${p.trim()}</p>`
   }).join('\n')
 
   return html
@@ -269,13 +269,13 @@ export default function DocumentationPage() {
       <div className="max-w-7xl mx-auto space-y-6">
         
         {/* Toggle subtabs bar */}
-        <div className="flex border-b border-white/5">
+        <div className="flex border-b border-border/70">
           <button
             onClick={() => setActiveSubTab('wiki')}
             className={`px-6 py-3 text-xs font-bold transition-all border-b-2 cursor-pointer ${
               activeSubTab === 'wiki'
                 ? 'border-primary text-primary'
-                : 'border-transparent text-muted-foreground hover:text-white'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
             }`}
           >
             Workspace Wiki
@@ -285,7 +285,7 @@ export default function DocumentationPage() {
             className={`px-6 py-3 text-xs font-bold transition-all border-b-2 cursor-pointer flex items-center gap-1.5 ${
               activeSubTab === 'ai-docs'
                 ? 'border-primary text-primary'
-                : 'border-transparent text-muted-foreground hover:text-white'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" /> AI Docs Generator
@@ -295,13 +295,13 @@ export default function DocumentationPage() {
         {activeSubTab === 'ai-docs' ? (
           /* AI Documentation Generator Tab */
           <div className="space-y-6">
-            <div className="rounded-2xl border border-white/5 bg-gradient-to-r from-primary/10 via-card/50 to-primary/5 p-6 md:p-8 flex items-center justify-between gap-4 text-left">
+            <div className="rounded-2xl border border-border/70 bg-gradient-to-r from-primary/10 via-card/50 to-primary/5 p-6 md:p-8 flex items-center justify-between gap-4 text-left">
               <div className="flex items-center gap-4">
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 shrink-0">
                   <Sparkles className="h-6 w-6 text-primary" />
                 </div>
                 <div className="space-y-1">
-                  <h1 className="text-2xl font-bold text-white">AI Documentation Generator</h1>
+                  <h1 className="text-2xl font-bold text-foreground">AI Documentation Generator</h1>
                   <p className="text-sm text-muted-foreground">
                     Compile developer guides, installation setup steps, architecture explanations, database schemas, and REST parameters directly from your blueprint.
                   </p>
@@ -326,23 +326,23 @@ export default function DocumentationPage() {
             </div>
 
             {blueprint && (
-              <div className="p-5 rounded-2xl border border-white/5 bg-white/[0.01] flex flex-wrap items-center justify-between gap-4 text-left">
+              <div className="p-5 rounded-2xl border border-border/70 bg-elevated/40 flex flex-wrap items-center justify-between gap-4 text-left">
                 <div>
                   <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider block">Active Blueprint Loaded</span>
-                  <h2 className="text-base font-bold text-white mt-0.5">{blueprint.project_plan.title}</h2>
+                  <h2 className="text-base font-bold text-foreground mt-0.5">{blueprint.project_plan.title}</h2>
                 </div>
                 <div className="flex items-center gap-6 text-xs">
                   <div>
                     <span className="text-[9px] font-bold text-muted-foreground uppercase block">Backend</span>
-                    <span className="text-white font-semibold">{blueprint.project_plan.tech_stack.backend}</span>
+                    <span className="text-foreground font-semibold">{blueprint.project_plan.tech_stack.backend}</span>
                   </div>
                   <div>
                     <span className="text-[9px] font-bold text-muted-foreground uppercase block">Frontend</span>
-                    <span className="text-white font-semibold">{blueprint.project_plan.tech_stack.frontend}</span>
+                    <span className="text-foreground font-semibold">{blueprint.project_plan.tech_stack.frontend}</span>
                   </div>
                   <div>
                     <span className="text-[9px] font-bold text-muted-foreground uppercase block">Database</span>
-                    <span className="text-white font-semibold">{blueprint.database_design.database || blueprint.project_plan.tech_stack.database}</span>
+                    <span className="text-foreground font-semibold">{blueprint.database_design.database || blueprint.project_plan.tech_stack.database}</span>
                   </div>
                 </div>
               </div>
@@ -363,10 +363,10 @@ export default function DocumentationPage() {
                         className={`w-full p-3 rounded-xl border flex flex-col items-start gap-1 transition-all text-left cursor-pointer ${
                           isSel
                             ? 'border-primary bg-primary/5 shadow shadow-primary/5'
-                            : 'border-white/5 bg-white/[0.01] hover:bg-white/[0.02]'
+                            : 'border-border/70 bg-elevated/40 hover:bg-elevated/60'
                         }`}
                       >
-                        <span className="text-xs font-bold text-white">{doc.label}</span>
+                        <span className="text-xs font-bold text-foreground">{doc.label}</span>
                         <span className="text-[10px] text-muted-foreground line-clamp-1">{doc.desc}</span>
                       </button>
                     )
@@ -395,24 +395,24 @@ export default function DocumentationPage() {
               <div className="lg:col-span-2 space-y-4">
                 <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">2. Live Preview Documentation</span>
                 {docError && (
-                  <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/10 text-sm text-red-400">
+                  <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/10 text-sm text-red-700 dark:text-red-400">
                     {docError}
                   </div>
                 )}
                 {loadingDoc ? (
-                  <div className="h-[450px] border border-white/5 bg-[#09090b] rounded-2xl flex flex-col items-center justify-center space-y-3">
+                  <div className="h-[450px] border border-border/70 bg-input rounded-2xl flex flex-col items-center justify-center space-y-3">
                     <div className="h-8 w-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
                     <span className="text-xs text-muted-foreground">AI Architect compiling {selectedDocType.toUpperCase()} file...</span>
                   </div>
                 ) : generatedDoc ? (
-                  <div className="rounded-2xl border border-white/5 bg-[#09090b] overflow-hidden flex flex-col shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-500">
+                  <div className="rounded-2xl border border-border/70 bg-input overflow-hidden flex flex-col shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-500">
                     {/* Header */}
-                    <div className="flex items-center justify-between px-4 py-3 bg-white/[0.02] border-b border-white/5">
-                      <span className="text-xs font-mono text-white font-bold">{generatedDoc.filename}</span>
+                    <div className="flex items-center justify-between px-4 py-3 bg-elevated/40 border-b border-border/70">
+                      <span className="text-xs font-mono text-foreground font-bold">{generatedDoc.filename}</span>
                       <div className="flex items-center gap-2">
                         <button
                           onClick={handleCopy}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black border border-white/10 text-[10px] text-muted-foreground hover:text-white transition-all cursor-pointer font-bold"
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-elevated border border-border text-[10px] text-muted-foreground hover:text-foreground transition-all cursor-pointer font-bold"
                         >
                           {copied ? (
                             <>
@@ -443,9 +443,9 @@ export default function DocumentationPage() {
                     </div>
                   </div>
                 ) : (
-                  <div className="h-[450px] border border-dashed border-white/10 bg-white/[0.005] rounded-2xl flex flex-col items-center justify-center p-8 text-center space-y-2">
+                  <div className="h-[450px] border border-dashed border-border bg-elevated/40 rounded-2xl flex flex-col items-center justify-center p-8 text-center space-y-2">
                     <BookOpen className="h-8 w-8 text-muted-foreground animate-pulse" />
-                    <p className="text-sm font-semibold text-white">No document generated yet</p>
+                    <p className="text-sm font-semibold text-foreground">No document generated yet</p>
                     <p className="text-xs text-muted-foreground max-w-xs">
                       {!blueprint 
                         ? 'Generate a project plan blueprint before generating system documentation files.'
@@ -459,14 +459,14 @@ export default function DocumentationPage() {
           </div>
         ) : (
           /* Original Wiki Workspace Layout */
-          <div className="flex h-[calc(100vh-220px)] border border-white/[0.06] rounded-2xl bg-[#111315]/40 overflow-hidden text-left">
+          <div className="flex h-[calc(100vh-220px)] border border-border rounded-2xl bg-background/40 overflow-hidden text-left">
             {/* Sidebar directory list */}
-            <div className="w-64 border-r border-white/[0.06] flex flex-col bg-[#111315]/20">
-              <div className="p-4 border-b border-white/[0.06] flex items-center justify-between">
-                <span className="text-xs font-bold text-[#F5F5F5] uppercase tracking-wider">Directory</span>
+            <div className="w-64 border-r border-border flex flex-col bg-background/20">
+              <div className="p-4 border-b border-border flex items-center justify-between">
+                <span className="text-xs font-bold text-foreground uppercase tracking-wider">Directory</span>
                 <button
                   onClick={() => handleCreateNewPage()}
-                  className="p-1.5 rounded-lg bg-[#5BB98C]/10 hover:bg-[#5BB98C] text-[#5BB98C] hover:text-[#111315] transition-all cursor-pointer"
+                  className="p-1.5 rounded-lg bg-primary/10 hover:bg-primary text-primary hover:text-primary-foreground transition-all cursor-pointer"
                   title="Create new document"
                 >
                   <Plus className="h-3.5 w-3.5" />
@@ -474,14 +474,14 @@ export default function DocumentationPage() {
               </div>
 
               {/* Search bar */}
-              <div className="px-3 py-2 border-b border-white/[0.04] flex items-center gap-1.5 bg-[#0D0E10]/20">
-                <Search className="h-3 w-3 text-[#7E848C]" />
+              <div className="px-3 py-2 border-b border-border flex items-center gap-1.5 bg-input/20">
+                <Search className="h-3 w-3 text-muted-foreground" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Quick search..."
-                  className="bg-transparent border-none text-[10px] text-white outline-none placeholder-[#7E848C] w-full"
+                  className="bg-transparent border-none text-[10px] text-foreground outline-none placeholder-muted-foreground w-full"
                 />
               </div>
 
@@ -499,7 +499,7 @@ export default function DocumentationPage() {
                           setShowHistory(false)
                         }}
                         className={`w-full flex items-center justify-between p-2 rounded-lg text-left transition-all group cursor-pointer ${
-                          isSel ? 'bg-[#5BB98C]/10 text-[#5BB98C]' : 'hover:bg-white/5 text-[#A7ADB5] hover:text-white'
+                          isSel ? 'bg-primary/10 text-primary' : 'hover:bg-elevated/70 text-muted-foreground hover:text-foreground'
                         }`}
                       >
                         <div className="flex items-center gap-1.5 min-w-0">
@@ -513,7 +513,7 @@ export default function DocumentationPage() {
                               deleteMutation.mutate(doc.id)
                             }
                           }}
-                          className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-white/10 text-[#7E848C] hover:text-[#EB5757] transition-all"
+                          className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-elevated text-muted-foreground hover:text-destructive transition-all"
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>
@@ -521,7 +521,7 @@ export default function DocumentationPage() {
                     )
                   })}
                 {documents.length === 0 && (
-                  <p className="text-[10px] text-[#7E848C] italic text-center py-4">No documents found</p>
+                  <p className="text-[10px] text-muted-foreground italic text-center py-4">No documents found</p>
                 )}
               </div>
             </div>
@@ -531,7 +531,7 @@ export default function DocumentationPage() {
               <>
                 <div className="flex-1 flex flex-col min-w-0">
                   {/* Top Bar Actions */}
-                  <div className="flex items-center justify-between px-4 py-2 border-b border-white/[0.06] bg-[#111315]/40">
+                  <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-background/40">
                     <div className="flex items-center gap-3">
                       <input
                         type="text"
@@ -544,20 +544,20 @@ export default function DocumentationPage() {
                             updateMutation.mutate({ id: selectedId, title: e.target.value, content: editContent })
                           }, 3000)
                         }}
-                        className="bg-transparent border-none text-xs font-bold text-white outline-none w-64 focus:border-b focus:border-white/20"
+                        className="bg-transparent border-none text-xs font-bold text-foreground outline-none w-64 focus:border-b focus:border-border"
                       />
                       {isDirty && (
-                        <span className="text-[9px] text-[#7E848C] italic animate-pulse">Autosaving changes...</span>
+                        <span className="text-[9px] text-muted-foreground italic animate-pulse">Autosaving changes...</span>
                       )}
                       {lastSavedTime && !isDirty && (
-                        <span className="text-[9px] text-[#5BB98C]">Saved at {lastSavedTime.toLocaleTimeString()}</span>
+                        <span className="text-[9px] text-primary">Saved at {lastSavedTime.toLocaleTimeString()}</span>
                       )}
                     </div>
 
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => setIsEditorMode(!isEditorMode)}
-                        className="flex items-center gap-1 px-2.5 py-1 rounded bg-[#1D2024] hover:bg-[#23272B] text-[10px] font-bold text-[#A7ADB5] hover:text-white transition-all cursor-pointer"
+                        className="flex items-center gap-1 px-2.5 py-1 rounded bg-elevated hover:bg-secondary text-[10px] font-bold text-muted-foreground hover:text-foreground transition-all cursor-pointer"
                       >
                         {isEditorMode ? <Eye className="h-3 w-3" /> : <Edit2 className="h-3 w-3" />}
                         {isEditorMode ? 'Preview Mode' : 'Edit Split'}
@@ -565,7 +565,7 @@ export default function DocumentationPage() {
 
                       <button
                         onClick={() => setShowHistory(!showHistory)}
-                        className="flex items-center gap-1 px-2.5 py-1 rounded bg-[#1D2024] hover:bg-[#23272B] text-[10px] font-bold text-[#A7ADB5] hover:text-white transition-all cursor-pointer"
+                        className="flex items-center gap-1 px-2.5 py-1 rounded bg-elevated hover:bg-secondary text-[10px] font-bold text-muted-foreground hover:text-foreground transition-all cursor-pointer"
                       >
                         <History className="h-3 w-3" /> Versions
                       </button>
@@ -580,14 +580,14 @@ export default function DocumentationPage() {
                         value={editContent}
                         onChange={(e) => handleLocalContentChange(e.target.value)}
                         placeholder="Write details in markdown..."
-                        className="flex-1 p-4 bg-transparent text-xs text-[#F5F5F5] font-mono outline-none border-none resize-none leading-relaxed overflow-y-auto scrollbar-thin"
+                        className="flex-1 p-4 bg-transparent text-xs text-foreground font-mono outline-none border-none resize-none leading-relaxed overflow-y-auto scrollbar-thin"
                       />
                     )}
 
                     {/* Preview View */}
                     <div
                       className={`p-6 overflow-y-auto text-left leading-relaxed scrollbar-thin ${
-                        isEditorMode ? 'w-1/2 border-l border-white/[0.06] bg-[#0D0E10]/20' : 'flex-1'
+                        isEditorMode ? 'w-1/2 border-l border-border bg-input/20' : 'flex-1'
                       }`}
                       dangerouslySetInnerHTML={{ __html: renderMarkdown(editContent) }}
                     />
@@ -601,13 +601,13 @@ export default function DocumentationPage() {
                       initial={{ width: 0, opacity: 0 }}
                       animate={{ width: 240, opacity: 1 }}
                       exit={{ width: 0, opacity: 0 }}
-                      className="border-l border-white/[0.06] flex flex-col bg-[#111315]/20"
+                      className="border-l border-border flex flex-col bg-background/20"
                     >
-                      <div className="p-3 border-b border-white/[0.06] flex items-center justify-between">
-                        <span className="text-[10px] font-bold text-[#F5F5F5] uppercase tracking-wider">Version Logs</span>
+                      <div className="p-3 border-b border-border flex items-center justify-between">
+                        <span className="text-[10px] font-bold text-foreground uppercase tracking-wider">Version Logs</span>
                         <button
                           onClick={() => setShowHistory(false)}
-                          className="p-1 rounded hover:bg-white/5 text-[#7E848C] hover:text-white"
+                          className="p-1 rounded hover:bg-elevated/70 text-muted-foreground hover:text-foreground"
                         >
                           <X className="h-3 w-3" />
                         </button>
@@ -616,14 +616,14 @@ export default function DocumentationPage() {
                       <div className="flex-1 overflow-y-auto p-2 scrollbar-thin">
                         <div className="space-y-2">
                           {versions.map((ver) => (
-                            <div key={ver.id} className="p-2.5 rounded-lg border border-white/[0.04] bg-[#1D2024]/40 text-left">
+                            <div key={ver.id} className="p-2.5 rounded-lg border border-border bg-elevated/40 text-left">
                               <div className="flex items-center justify-between">
-                                <span className="text-[9px] font-mono font-bold text-white">V{ver.version_number}</span>
-                                <span className="text-[8px] text-[#7E848C]">
+                                <span className="text-[9px] font-mono font-bold text-foreground">V{ver.version_number}</span>
+                                <span className="text-[8px] text-muted-foreground">
                                   {new Date(ver.created_at).toLocaleDateString()}
                                 </span>
                               </div>
-                              <p className="text-[8px] text-[#A7ADB5] mt-1 line-clamp-2">
+                              <p className="text-[8px] text-muted-foreground mt-1 line-clamp-2">
                                 Edited by user ({ver.author_id || 'System Author'})
                               </p>
                               <button
@@ -632,14 +632,14 @@ export default function DocumentationPage() {
                                     restoreMutation.mutate({ id: selectedId!, version: ver.version_number })
                                   }
                                 }}
-                                className="w-full py-1.5 mt-2 rounded bg-[#5BB98C] hover:bg-[#5BB98C]/90 text-[#111315] font-bold text-[9px] text-center transition-colors cursor-pointer"
+                                className="w-full py-1.5 mt-2 rounded bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-[9px] text-center transition-colors cursor-pointer"
                               >
                                 Restore Snapshot
                               </button>
                             </div>
                           ))}
                           {versions.length === 0 && (
-                            <p className="text-[10px] text-[#7E848C] italic text-center py-4">No older versions stored yet.</p>
+                            <p className="text-[10px] text-muted-foreground italic text-center py-4">No older versions stored yet.</p>
                           )}
                         </div>
                       </div>
@@ -650,14 +650,14 @@ export default function DocumentationPage() {
             ) : (
               /* Empty State */
               <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
-                <BookOpen className="h-10 w-10 text-[#7E848C]/40 mb-3 animate-pulse" />
-                <h3 className="text-sm font-bold text-[#F5F5F5]">No Document Selected</h3>
-                <p className="text-xs text-[#A7ADB5] mt-1.5 max-w-xs">
+                <BookOpen className="h-10 w-10 text-muted-foreground/40 mb-3 animate-pulse" />
+                <h3 className="text-sm font-bold text-foreground">No Document Selected</h3>
+                <p className="text-xs text-muted-foreground mt-1.5 max-w-xs">
                   Select a documentation page from the directory sidebar, or create a new page to write system specs!
                 </p>
                 <button
                   onClick={() => handleCreateNewPage()}
-                  className="mt-4 rounded-xl bg-[#5BB98C] hover:bg-[#5BB98C]/90 text-[#111315] font-bold px-4 py-2 text-xs cursor-pointer shadow-md transition-all"
+                  className="mt-4 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-4 py-2 text-xs cursor-pointer shadow-md transition-all"
                 >
                   Create New Page
                 </button>

@@ -18,7 +18,8 @@ import {
   HelpCircle,
   CheckCircle2,
   Clock,
-  ExternalLink
+  ExternalLink,
+  Shield
 } from 'lucide-react'
 import {
   listBlueprints,
@@ -74,7 +75,6 @@ export default function BlueprintsPage() {
 
   // Card action handlers
   const handleOpenBlueprint = (bp: BlueprintResponseSchema, redirectPath: string) => {
-    // Inject active blueprint context parameters to localStorage for unified pages detection
     const combinedBlueprint = {
       project_plan: bp.overview,
       milestone_plan: bp.milestones,
@@ -84,7 +84,8 @@ export default function BlueprintsPage() {
     }
     localStorage.setItem('devworkspace_active_blueprint', JSON.stringify(combinedBlueprint))
     localStorage.setItem('devworkspace_active_blueprint_id', bp.id)
-    router.push(redirectPath)
+    const separator = redirectPath.includes('?') ? '&' : '?'
+    router.push(`${redirectPath}${separator}blueprint_id=${encodeURIComponent(bp.id)}`)
   }
 
   const handleDuplicate = async (id: string) => {
@@ -140,13 +141,13 @@ export default function BlueprintsPage() {
     <MainLayout>
       <div className="max-w-[1800px] w-full mx-auto space-y-6">
         {/* Banner */}
-        <div className="rounded-2xl border border-white/5 bg-gradient-to-r from-primary/10 via-card/50 to-primary/5 p-6 md:p-8 flex items-center justify-between gap-4 text-left">
+        <div className="rounded-2xl border border-border/70 bg-gradient-to-r from-primary/10 via-card/50 to-primary/5 p-6 md:p-8 flex items-center justify-between gap-4 text-left">
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 shrink-0">
               <Layers className="h-6 w-6 text-primary" />
             </div>
             <div className="space-y-1">
-              <h1 className="text-2xl font-bold text-white">My Blueprints</h1>
+              <h1 className="text-2xl font-bold text-foreground">My Blueprints</h1>
               <p className="text-sm text-muted-foreground">
                 Manage, duplicate, open, and continue working on your generated software architect blueprints.
               </p>
@@ -154,22 +155,22 @@ export default function BlueprintsPage() {
           </div>
           <button
             onClick={() => router.push('/projects/ai-planner')}
-            className="flex items-center gap-1.5 h-10 px-4 rounded-xl bg-primary hover:bg-primary/90 text-black font-bold text-xs transition-all cursor-pointer"
+            className="flex items-center gap-1.5 h-10 px-4 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs transition-all cursor-pointer"
           >
             <Plus className="h-4 w-4" /> New Blueprint
           </button>
         </div>
 
         {/* Filter bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl border border-white/5 bg-white/[0.005]">
-          <div className="flex items-center gap-2 bg-[#09090b] border border-white/5 rounded-lg px-3 py-1.5 w-full md:w-80">
+        <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl border border-border/70 bg-elevated/40">
+          <div className="flex items-center gap-2 bg-input border border-border/70 rounded-lg px-3 py-1.5 w-full md:w-80">
             <Search className="h-4 w-4 text-muted-foreground" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by project name or technology..."
-              className="bg-transparent border-none outline-none text-xs text-white placeholder-muted-foreground w-full"
+              className="bg-transparent border-none outline-none text-xs text-foreground placeholder-muted-foreground w-full"
             />
           </div>
 
@@ -179,7 +180,7 @@ export default function BlueprintsPage() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-2 py-1 rounded bg-[#09090b] border border-white/10 text-white outline-none cursor-pointer"
+                className="px-2 py-1 rounded bg-input border border-border text-foreground outline-none cursor-pointer"
               >
                 <option value="">All Statuses</option>
                 <option value="Draft">Draft</option>
@@ -192,7 +193,7 @@ export default function BlueprintsPage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="px-2 py-1 rounded bg-[#09090b] border border-white/10 text-white outline-none cursor-pointer"
+                className="px-2 py-1 rounded bg-input border border-border text-foreground outline-none cursor-pointer"
               >
                 <option value="newest">Newest</option>
                 <option value="oldest">Oldest</option>
@@ -205,7 +206,7 @@ export default function BlueprintsPage() {
                 type="checkbox"
                 checked={includeArchived}
                 onChange={(e) => setIncludeArchived(e.target.checked)}
-                className="rounded border-white/10 bg-[#09090b] text-primary focus:ring-primary h-3.5 w-3.5 cursor-pointer"
+                className="rounded border-border bg-input text-primary focus:ring-primary h-3.5 w-3.5 cursor-pointer"
               />
               <span className="text-muted-foreground">Include Archived</span>
             </label>
@@ -213,7 +214,7 @@ export default function BlueprintsPage() {
         </div>
 
         {error && (
-          <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/10 text-sm text-red-400">
+          <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/10 text-sm text-red-700 dark:text-red-400">
             {error}
           </div>
         )}
@@ -227,10 +228,10 @@ export default function BlueprintsPage() {
             <CardSkeleton />
           </div>
         ) : allBlueprints.length === 0 ? (
-          <div className="p-12 rounded-2xl border border-dashed border-white/10 bg-white/[0.005] text-center flex flex-col items-center justify-center space-y-3">
+          <div className="p-12 rounded-2xl border border-dashed border-border bg-elevated/40 text-center flex flex-col items-center justify-center space-y-3">
             <HelpCircle className="h-10 w-10 text-muted-foreground animate-pulse" />
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-white">No blueprints found</p>
+              <p className="text-sm font-semibold text-foreground">No blueprints found</p>
               <p className="text-xs text-muted-foreground">
                 Start by creating your very first specifications blueprint inside the AI Software Architect Project Planner.
               </p>
@@ -247,7 +248,7 @@ export default function BlueprintsPage() {
                 <div
                   key={bp.id}
                   className={`p-5 rounded-2xl border bg-card flex flex-col justify-between space-y-4 hover:border-primary/20 transition-all ${
-                    bp.is_archived ? 'opacity-50 border-dashed border-white/10' : 'border-white/5'
+                    bp.is_archived ? 'opacity-50 border-dashed border-border' : 'border-border/70'
                   }`}
                 >
                   <div className="space-y-3">
@@ -259,17 +260,17 @@ export default function BlueprintsPage() {
                             type="text"
                             value={renameTitle}
                             onChange={(e) => setRenameTitle(e.target.value)}
-                            className="px-2 py-1 text-xs text-white bg-[#09090b] border border-white/10 rounded outline-none w-full"
+                            className="px-2 py-1 text-xs text-foreground bg-input border border-border rounded outline-none w-full"
                           />
                           <button
                             onClick={saveRename}
-                            className="px-2.5 py-1 text-[10px] bg-primary text-black font-bold rounded cursor-pointer"
+                            className="px-2.5 py-1 text-[10px] bg-primary text-primary-foreground font-bold rounded cursor-pointer"
                           >
                             Save
                           </button>
                           <button
                             onClick={() => setRenamingId(null)}
-                            className="px-2 py-1 text-[10px] bg-white/5 hover:bg-white/10 text-white rounded cursor-pointer"
+                            className="px-2 py-1 text-[10px] bg-elevated/50 hover:bg-elevated text-foreground rounded cursor-pointer"
                           >
                             Cancel
                           </button>
@@ -277,9 +278,9 @@ export default function BlueprintsPage() {
                       ) : (
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-1.5">
-                            <h3 className="text-sm font-bold text-white leading-tight">{bp.title}</h3>
+                            <h3 className="text-sm font-bold text-foreground leading-tight">{bp.title}</h3>
                             {bp.is_archived && (
-                              <span className="text-[8px] bg-yellow-500/20 text-yellow-400 font-bold uppercase rounded px-1 py-0.2">
+                              <span className="text-[8px] bg-yellow-500/20 text-amber-700 dark:text-amber-400 font-bold uppercase rounded px-1 py-0.2">
                                 ARCHIVED
                               </span>
                             )}
@@ -291,7 +292,7 @@ export default function BlueprintsPage() {
                       {!renamingId && (
                         <div className="flex items-center gap-1">
                           <span className={`text-[8px] font-bold uppercase rounded px-1.5 py-0.5 flex items-center gap-1 ${
-                            isDraft ? 'bg-blue-500/10 text-blue-400' : 'bg-primary/10 text-primary'
+                            isDraft ? 'bg-blue-500/10 text-blue-700 dark:text-blue-400' : 'bg-primary/10 text-primary'
                           }`}>
                             {isDraft ? <Clock className="h-2 w-2" /> : <CheckCircle2 className="h-2 w-2" />}
                             {bp.status}
@@ -301,16 +302,16 @@ export default function BlueprintsPage() {
                     </div>
 
                     {/* Tech details */}
-                    <div className="grid grid-cols-2 gap-2 text-[10px] border-t border-white/5 pt-3">
+                    <div className="grid grid-cols-2 gap-2 text-[10px] border-t border-border/70 pt-3">
                       <div>
                         <span className="text-muted-foreground block">Stack</span>
-                        <span className="text-white font-semibold block truncate">
+                        <span className="text-foreground font-semibold block truncate">
                           {tech.frontend ? `${tech.frontend} / ${tech.backend}` : 'Not configured'}
                         </span>
                       </div>
                       <div>
                         <span className="text-muted-foreground block">Database</span>
-                        <span className="text-white font-semibold block truncate">
+                        <span className="text-foreground font-semibold block truncate">
                           {tech.database || 'Not configured'}
                         </span>
                       </div>
@@ -325,22 +326,31 @@ export default function BlueprintsPage() {
                   </div>
 
                   {/* Actions toolbar */}
-                  <div className="flex items-center justify-between border-t border-white/5 pt-3 gap-2">
+                  <div className="flex items-center justify-between border-t border-border/70 pt-3 gap-2">
                     {/* Primary options */}
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         onClick={() => handleOpenBlueprint(bp, '/projects/ai-planner')}
-                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[10px] font-semibold text-white cursor-pointer"
+                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-elevated/50 hover:bg-elevated text-[10px] font-semibold text-foreground cursor-pointer"
                         title="Open Blueprint Planner"
                       >
                         <FolderOpen className="h-3 w-3" /> Planner
                       </button>
                       <button
+                        type="button"
                         onClick={() => handleOpenBlueprint(bp, '/projects/code-generator')}
                         className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 text-[10px] font-bold cursor-pointer"
                         title="Open Code Generator"
                       >
                         <Terminal className="h-3 w-3" /> Generator
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenBlueprint(bp, '/projects/review')}
+                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-secondary hover:bg-elevated text-foreground border border-border text-[10px] font-bold cursor-pointer"
+                        title="Open AI Review Center"
+                      >
+                        <Shield className="h-3 w-3" /> Review
                       </button>
                     </div>
 
@@ -348,22 +358,22 @@ export default function BlueprintsPage() {
                     <div className="flex items-center gap-1.5">
                       <button
                         onClick={() => startRenaming(bp)}
-                        className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-muted-foreground hover:text-white transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg bg-elevated/50 hover:bg-elevated text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                         title="Rename Blueprint"
                       >
                         <Edit2 className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => handleDuplicate(bp.id)}
-                        className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-muted-foreground hover:text-white transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg bg-elevated/50 hover:bg-elevated text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                         title="Duplicate Blueprint"
                       >
                         <Copy className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => handleArchive(bp.id, bp.is_archived)}
-                        className={`p-1.5 rounded-lg bg-white/5 hover:bg-white/10 transition-colors cursor-pointer ${
-                          bp.is_archived ? 'text-yellow-500' : 'text-muted-foreground hover:text-white'
+                        className={`p-1.5 rounded-lg bg-elevated/50 hover:bg-elevated transition-colors cursor-pointer ${
+                          bp.is_archived ? 'text-yellow-500' : 'text-muted-foreground hover:text-foreground'
                         }`}
                         title={bp.is_archived ? 'Unarchive Blueprint' : 'Archive Blueprint'}
                       >
@@ -371,7 +381,7 @@ export default function BlueprintsPage() {
                       </button>
                       <button
                         onClick={() => handleDelete(bp.id)}
-                        className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-muted-foreground hover:text-red-400 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg bg-elevated/50 hover:bg-elevated text-muted-foreground hover:text-red-700 dark:text-red-400 transition-colors cursor-pointer"
                         title="Delete Blueprint"
                       >
                         <Trash2 className="h-3.5 w-3.5" />

@@ -209,7 +209,7 @@ export function CommandPalette() {
     return (
       <>
         {before}
-        <mark className="bg-[#5BB98C]/35 text-white font-semibold rounded px-0.5">{match}</mark>
+        <mark className="bg-primary/35 text-foreground font-semibold rounded px-0.5">{match}</mark>
         {after}
       </>
     )
@@ -265,23 +265,23 @@ export function CommandPalette() {
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-start justify-center pt-[12vh] p-4 text-left">
       <div
         ref={paletteRef}
-        className="w-full max-w-2xl bg-[#171A1D] border border-white/[0.08] rounded-2xl shadow-2xl flex flex-col max-h-[70vh] overflow-hidden"
+        className="w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl flex flex-col max-h-[70vh] overflow-hidden"
       >
         {/* Command Input Header */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/[0.06]">
-          <Search className="h-4.5 w-4.5 text-[#7E848C]" />
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-border">
+          <Search className="h-4.5 w-4.5 text-muted-foreground" />
           <input
             ref={inputRef}
             type="text"
             placeholder="Type to search workspace or select commands..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="flex-1 bg-transparent text-sm text-white placeholder-[#7E848C] outline-none"
+            className="flex-1 bg-transparent text-sm text-foreground placeholder-muted-foreground outline-none"
           />
-          {loading && <Loader className="h-4 w-4 text-[#5BB98C] animate-spin" />}
+          {loading && <Loader className="h-4 w-4 text-primary animate-spin" />}
           <button
             onClick={() => setIsOpen(false)}
-            className="p-1 rounded hover:bg-white/5 text-[#7E848C] hover:text-white transition-colors"
+            className="p-1 rounded hover:bg-elevated/70 text-muted-foreground hover:text-foreground transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
@@ -293,8 +293,8 @@ export function CommandPalette() {
           {/* 1. Predefined / Filtered Commands */}
           {staticCommands.filter(c => c.title.toLowerCase().includes(query.toLowerCase())).length > 0 && (
             <div className="space-y-1">
-              <div className="text-[10px] font-bold text-[#7E848C] uppercase tracking-wider px-2 flex items-center gap-1">
-                <Terminal className="h-3 w-3 text-[#5BB98C]" /> Commands
+              <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider px-2 flex items-center gap-1">
+                <Terminal className="h-3 w-3 text-primary" /> Commands
               </div>
               {staticCommands.filter(c => c.title.toLowerCase().includes(query.toLowerCase())).map((cmd) => {
                 const isCurrentActive = activeIndex === absoluteCounter++
@@ -303,14 +303,14 @@ export function CommandPalette() {
                     key={cmd.id}
                     onClick={() => executeCommand(cmd.title, cmd.url)}
                     className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs border border-transparent transition-all cursor-pointer text-left ${
-                      isCurrentActive ? 'bg-[#5BB98C]/15 text-white border-[#5BB98C]/20' : 'text-[#A7ADB5] hover:bg-[#5BB98C]/10 hover:text-white'
+                      isCurrentActive ? 'bg-primary/15 text-foreground border-primary/20' : 'text-muted-foreground hover:bg-primary/10 hover:text-foreground'
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <Terminal className="h-3.5 w-3.5 text-[#5BB98C]" />
+                      <Terminal className="h-3.5 w-3.5 text-primary" />
                       <span>{highlightMatch(cmd.title, query)}</span>
                     </div>
-                    <CornerDownLeft className={`h-3.5 w-3.5 text-[#5BB98C] transition-opacity ${isCurrentActive ? 'opacity-100' : 'opacity-0'}`} />
+                    <CornerDownLeft className={`h-3.5 w-3.5 text-primary transition-opacity ${isCurrentActive ? 'opacity-100' : 'opacity-0'}`} />
                   </button>
                 )
               })}
@@ -322,9 +322,9 @@ export function CommandPalette() {
             <>
               {recentCommands.length > 0 && (
                 <div className="space-y-1">
-                  <div className="flex items-center justify-between text-[10px] font-bold text-[#7E848C] uppercase tracking-wider px-2">
+                  <div className="flex items-center justify-between text-[10px] font-bold text-muted-foreground uppercase tracking-wider px-2">
                     <span className="flex items-center gap-1"><History className="h-3 w-3" /> Recent Commands</span>
-                    <button onClick={clearRecentCommands} className="hover:text-white cursor-pointer uppercase">Clear</button>
+                    <button onClick={clearRecentCommands} className="hover:text-foreground cursor-pointer uppercase">Clear</button>
                   </div>
                   {recentCommands.map((cTitle, idx) => {
                     const isCurrentActive = activeIndex === absoluteCounter++
@@ -334,14 +334,14 @@ export function CommandPalette() {
                         key={idx}
                         onClick={() => executeCommand(cTitle, matchingCmd?.url || '')}
                         className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-all cursor-pointer text-left ${
-                          isCurrentActive ? 'bg-[#5BB98C]/10 text-white' : 'text-[#A7ADB5] hover:bg-white/5 hover:text-white'
+                          isCurrentActive ? 'bg-primary/10 text-foreground' : 'text-muted-foreground hover:bg-elevated/70 hover:text-foreground'
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <Terminal className="h-3.5 w-3.5 text-[#7E848C]" />
+                          <Terminal className="h-3.5 w-3.5 text-muted-foreground" />
                           <span>{cTitle}</span>
                         </div>
-                        <CornerDownLeft className={`h-3.5 w-3.5 text-[#5BB98C] transition-opacity ${isCurrentActive ? 'opacity-100' : 'opacity-0'}`} />
+                        <CornerDownLeft className={`h-3.5 w-3.5 text-primary transition-opacity ${isCurrentActive ? 'opacity-100' : 'opacity-0'}`} />
                       </button>
                     )
                   })}
@@ -349,10 +349,10 @@ export function CommandPalette() {
               )}
 
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-[10px] font-bold text-[#7E848C] uppercase tracking-wider px-2">
+                <div className="flex items-center justify-between text-[10px] font-bold text-muted-foreground uppercase tracking-wider px-2">
                   <span className="flex items-center gap-1"><History className="h-3 w-3" /> Recent Searches</span>
                   {recentSearches.length > 0 && (
-                    <button onClick={clearRecentSearches} className="hover:text-white cursor-pointer uppercase">Clear</button>
+                    <button onClick={clearRecentSearches} className="hover:text-foreground cursor-pointer uppercase">Clear</button>
                   )}
                 </div>
                 <div className="space-y-1">
@@ -363,19 +363,19 @@ export function CommandPalette() {
                         key={idx}
                         onClick={() => setQuery(s)}
                         className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-all cursor-pointer text-left ${
-                          isCurrentActive ? 'bg-[#5BB98C]/10 text-white' : 'text-[#A7ADB5] hover:bg-white/5 hover:text-white'
+                          isCurrentActive ? 'bg-primary/10 text-foreground' : 'text-muted-foreground hover:bg-elevated/70 hover:text-foreground'
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <History className="h-3.5 w-3.5 text-[#7E848C]" />
+                          <History className="h-3.5 w-3.5 text-muted-foreground" />
                           <span>{s}</span>
                         </div>
-                        <CornerDownLeft className={`h-3.5 w-3.5 text-[#5BB98C] transition-opacity ${isCurrentActive ? 'opacity-100' : 'opacity-0'}`} />
+                        <CornerDownLeft className={`h-3.5 w-3.5 text-primary transition-opacity ${isCurrentActive ? 'opacity-100' : 'opacity-0'}`} />
                       </button>
                     )
                   })}
                   {recentSearches.length === 0 && (
-                    <p className="text-[11px] text-[#7E848C] italic px-2 py-1">No recent searches recorded.</p>
+                    <p className="text-[11px] text-muted-foreground italic px-2 py-1">No recent searches recorded.</p>
                   )}
                 </div>
               </div>
@@ -389,7 +389,7 @@ export function CommandPalette() {
               {/* Projects section */}
               {results.projects.length > 0 && (
                 <div className="space-y-1">
-                  <div className="text-[10px] font-bold text-[#7E848C] uppercase tracking-wider px-2">Projects</div>
+                  <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider px-2">Projects</div>
                   {results.projects.map((p) => {
                     const isCurrentActive = activeIndex === absoluteCounter++
                     return (
@@ -397,14 +397,14 @@ export function CommandPalette() {
                         key={p.id}
                         onClick={() => navigateToResult(`/projects/${p.id}`)}
                         className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs border border-transparent transition-all cursor-pointer text-left ${
-                          isCurrentActive ? 'bg-[#5BB98C]/15 text-white border-[#5BB98C]/20' : 'text-[#A7ADB5] hover:bg-[#5BB98C]/10 hover:text-white'
+                          isCurrentActive ? 'bg-primary/15 text-foreground border-primary/20' : 'text-muted-foreground hover:bg-primary/10 hover:text-foreground'
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <Folder className="h-3.5 w-3.5 text-blue-400" />
+                          <Folder className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
                           <span>{highlightMatch(p.name, query)}</span>
                         </div>
-                        <CornerDownLeft className={`h-3.5 w-3.5 text-[#5BB98C] transition-opacity ${isCurrentActive ? 'opacity-100' : 'opacity-0'}`} />
+                        <CornerDownLeft className={`h-3.5 w-3.5 text-primary transition-opacity ${isCurrentActive ? 'opacity-100' : 'opacity-0'}`} />
                       </button>
                     )
                   })}
@@ -414,7 +414,7 @@ export function CommandPalette() {
               {/* Tasks section */}
               {results.tasks.length > 0 && (
                 <div className="space-y-1">
-                  <div className="text-[10px] font-bold text-[#7E848C] uppercase tracking-wider px-2">Tasks</div>
+                  <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider px-2">Tasks</div>
                   {results.tasks.map((t) => {
                     const isCurrentActive = activeIndex === absoluteCounter++
                     return (
@@ -422,19 +422,19 @@ export function CommandPalette() {
                         key={t.id}
                         onClick={() => navigateToResult(`/calendar`)}
                         className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs border border-transparent transition-all cursor-pointer text-left ${
-                          isCurrentActive ? 'bg-[#5BB98C]/15 text-white border-[#5BB98C]/20' : 'text-[#A7ADB5] hover:bg-[#5BB98C]/10 hover:text-white'
+                          isCurrentActive ? 'bg-primary/15 text-foreground border-primary/20' : 'text-muted-foreground hover:bg-primary/10 hover:text-foreground'
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <CheckSquare className="h-3.5 w-3.5 text-[#5BB98C]" />
+                          <CheckSquare className="h-3.5 w-3.5 text-primary" />
                           <div>
-                            <div className="font-medium text-white">{highlightMatch(t.title, query)}</div>
-                            {t.description && <div className="text-[10px] text-[#7E848C] truncate max-w-lg">{t.description}</div>}
+                            <div className="font-medium text-foreground">{highlightMatch(t.title, query)}</div>
+                            {t.description && <div className="text-[10px] text-muted-foreground truncate max-w-lg">{t.description}</div>}
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="text-[9px] px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[#7E848C]">{t.status}</span>
-                          <CornerDownLeft className={`h-3.5 w-3.5 text-[#5BB98C] transition-opacity ${isCurrentActive ? 'opacity-100' : 'opacity-0'}`} />
+                          <span className="text-[9px] px-1.5 py-0.5 rounded bg-elevated/50 border border-border text-muted-foreground">{t.status}</span>
+                          <CornerDownLeft className={`h-3.5 w-3.5 text-primary transition-opacity ${isCurrentActive ? 'opacity-100' : 'opacity-0'}`} />
                         </div>
                       </button>
                     )
@@ -445,7 +445,7 @@ export function CommandPalette() {
               {/* Members section */}
               {results.members.length > 0 && (
                 <div className="space-y-1">
-                  <div className="text-[10px] font-bold text-[#7E848C] uppercase tracking-wider px-2">Workspace Members</div>
+                  <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider px-2">Workspace Members</div>
                   {results.members.map((m) => {
                     const isCurrentActive = activeIndex === absoluteCounter++
                     return (
@@ -453,19 +453,19 @@ export function CommandPalette() {
                         key={m.id}
                         onClick={() => navigateToResult(`/team`)}
                         className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs border border-transparent transition-all cursor-pointer text-left ${
-                          isCurrentActive ? 'bg-[#5BB98C]/15 text-white border-[#5BB98C]/20' : 'text-[#A7ADB5] hover:bg-[#5BB98C]/10 hover:text-white'
+                          isCurrentActive ? 'bg-primary/15 text-foreground border-primary/20' : 'text-muted-foreground hover:bg-primary/10 hover:text-foreground'
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <div className="h-5 w-5 rounded-full bg-[#5BB98C]/15 border border-[#5BB98C]/25 text-[#5BB98C] flex items-center justify-center text-[9px] font-bold">
+                          <div className="h-5 w-5 rounded-full bg-primary/15 border border-primary/25 text-primary flex items-center justify-center text-[9px] font-bold">
                             {m.full_name[0].toUpperCase()}
                           </div>
                           <div>
-                            <div className="font-medium text-white">{highlightMatch(m.full_name, query)}</div>
-                            <div className="text-[9px] text-[#7E848C]">{highlightMatch(m.email, query)}</div>
+                            <div className="font-medium text-foreground">{highlightMatch(m.full_name, query)}</div>
+                            <div className="text-[9px] text-muted-foreground">{highlightMatch(m.email, query)}</div>
                           </div>
                         </div>
-                        <CornerDownLeft className={`h-3.5 w-3.5 text-[#5BB98C] transition-opacity ${isCurrentActive ? 'opacity-100' : 'opacity-0'}`} />
+                        <CornerDownLeft className={`h-3.5 w-3.5 text-primary transition-opacity ${isCurrentActive ? 'opacity-100' : 'opacity-0'}`} />
                       </button>
                     )
                   })}
@@ -475,7 +475,7 @@ export function CommandPalette() {
               {/* Documents section */}
               {results.documents.length > 0 && (
                 <div className="space-y-1">
-                  <div className="text-[10px] font-bold text-[#7E848C] uppercase tracking-wider px-2">Documentation</div>
+                  <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider px-2">Documentation</div>
                   {results.documents.map((d) => {
                     const isCurrentActive = activeIndex === absoluteCounter++
                     return (
@@ -483,17 +483,17 @@ export function CommandPalette() {
                         key={d.id}
                         onClick={() => navigateToResult(`/documentation`)}
                         className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs border border-transparent transition-all cursor-pointer text-left ${
-                          isCurrentActive ? 'bg-[#5BB98C]/15 text-white border-[#5BB98C]/20' : 'text-[#A7ADB5] hover:bg-[#5BB98C]/10 hover:text-white'
+                          isCurrentActive ? 'bg-primary/15 text-foreground border-primary/20' : 'text-muted-foreground hover:bg-primary/10 hover:text-foreground'
                         }`}
                       >
                         <div className="flex items-center gap-3">
                           <FileText className="h-3.5 w-3.5 text-yellow-500" />
                           <div>
-                            <div className="font-medium text-white">{highlightMatch(d.title, query)}</div>
-                            {d.content && <div className="text-[10px] text-[#7E848C] truncate max-w-lg">{d.content}</div>}
+                            <div className="font-medium text-foreground">{highlightMatch(d.title, query)}</div>
+                            {d.content && <div className="text-[10px] text-muted-foreground truncate max-w-lg">{d.content}</div>}
                           </div>
                         </div>
-                        <CornerDownLeft className={`h-3.5 w-3.5 text-[#5BB98C] transition-opacity ${isCurrentActive ? 'opacity-100' : 'opacity-0'}`} />
+                        <CornerDownLeft className={`h-3.5 w-3.5 text-primary transition-opacity ${isCurrentActive ? 'opacity-100' : 'opacity-0'}`} />
                       </button>
                     )
                   })}
@@ -503,7 +503,7 @@ export function CommandPalette() {
               {/* Comments section */}
               {results.comments.length > 0 && (
                 <div className="space-y-1">
-                  <div className="text-[10px] font-bold text-[#7E848C] uppercase tracking-wider px-2">Comments</div>
+                  <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider px-2">Comments</div>
                   {results.comments.map((c) => {
                     const isCurrentActive = activeIndex === absoluteCounter++
                     return (
@@ -514,14 +514,14 @@ export function CommandPalette() {
                           else navigateToResult(`/projects`)
                         }}
                         className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs border border-transparent transition-all cursor-pointer text-left ${
-                          isCurrentActive ? 'bg-[#5BB98C]/15 text-white border-[#5BB98C]/20' : 'text-[#A7ADB5] hover:bg-[#5BB98C]/10 hover:text-white'
+                          isCurrentActive ? 'bg-primary/15 text-foreground border-primary/20' : 'text-muted-foreground hover:bg-primary/10 hover:text-foreground'
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <MessageSquare className="h-3.5 w-3.5 text-purple-400" />
+                          <MessageSquare className="h-3.5 w-3.5 text-primary" />
                           <span className="truncate max-w-lg">{highlightMatch(c.content, query)}</span>
                         </div>
-                        <CornerDownLeft className={`h-3.5 w-3.5 text-[#5BB98C] transition-opacity ${isCurrentActive ? 'opacity-100' : 'opacity-0'}`} />
+                        <CornerDownLeft className={`h-3.5 w-3.5 text-primary transition-opacity ${isCurrentActive ? 'opacity-100' : 'opacity-0'}`} />
                       </button>
                     )
                   })}
@@ -531,7 +531,7 @@ export function CommandPalette() {
               {/* Files section */}
               {results.files.length > 0 && (
                 <div className="space-y-1">
-                  <div className="text-[10px] font-bold text-[#7E848C] uppercase tracking-wider px-2">Files</div>
+                  <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider px-2">Files</div>
                   {results.files.map((f) => {
                     const isCurrentActive = activeIndex === absoluteCounter++
                     return (
@@ -539,7 +539,7 @@ export function CommandPalette() {
                         key={f.id}
                         onClick={() => navigateToResult(`/files`)}
                         className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs border border-transparent transition-all cursor-pointer text-left ${
-                          isCurrentActive ? 'bg-[#5BB98C]/15 text-white border-[#5BB98C]/20' : 'text-[#A7ADB5] hover:bg-[#5BB98C]/10 hover:text-white'
+                          isCurrentActive ? 'bg-primary/15 text-foreground border-primary/20' : 'text-muted-foreground hover:bg-primary/10 hover:text-foreground'
                         }`}
                       >
                         <div className="flex items-center gap-3">
@@ -547,8 +547,8 @@ export function CommandPalette() {
                           <span>{highlightMatch(f.name, query)}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="text-[9px] text-[#7E848C] font-mono">{(f.size / 1024).toFixed(1)} KB</span>
-                          <CornerDownLeft className={`h-3.5 w-3.5 text-[#5BB98C] transition-opacity ${isCurrentActive ? 'opacity-100' : 'opacity-0'}`} />
+                          <span className="text-[9px] text-muted-foreground font-mono">{(f.size / 1024).toFixed(1)} KB</span>
+                          <CornerDownLeft className={`h-3.5 w-3.5 text-primary transition-opacity ${isCurrentActive ? 'opacity-100' : 'opacity-0'}`} />
                         </div>
                       </button>
                     )
@@ -558,7 +558,7 @@ export function CommandPalette() {
 
               {/* Empty results view */}
               {!hasResults && !loading && (
-                <div className="text-center py-8 text-xs text-[#7E848C] italic">
+                <div className="text-center py-8 text-xs text-muted-foreground italic">
                   No matches found for &quot;{query}&quot;
                 </div>
               )}
@@ -568,7 +568,7 @@ export function CommandPalette() {
         </div>
 
         {/* Footer shortcuts helper */}
-        <div className="px-4 py-2 border-t border-white/[0.04] bg-[#141618] text-[9px] text-[#7E848C] flex items-center justify-between">
+        <div className="px-4 py-2 border-t border-border bg-card text-[9px] text-muted-foreground flex items-center justify-between">
           <span>Search projects, tasks, team, docs, commands (Theme, Create Task)...</span>
           <div className="flex gap-2">
             <span>↑↓ to navigate</span>

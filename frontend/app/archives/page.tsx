@@ -73,17 +73,17 @@ export default function ArchivesPage() {
       <div className="max-w-6xl mx-auto space-y-6">
         
         {/* Header section */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.06] pb-5 text-left">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5 text-left">
           <div>
-            <h1 className="text-2xl font-bold text-[#F5F5F5] flex items-center gap-2">
-              <Trash2 className="h-6 w-6 text-red-400" /> Trash & Recovery
+            <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+              <Trash2 className="h-6 w-6 text-red-700 dark:text-red-400" /> Trash & Recovery
             </h1>
-            <p className="text-xs text-[#A7ADB5] mt-1">Review soft-deleted projects or tasks, recover items within 30 days, or permanently empty them.</p>
+            <p className="text-xs text-muted-foreground mt-1">Review soft-deleted projects or tasks, recover items within 30 days, or permanently empty them.</p>
           </div>
 
           <button
             onClick={handleManualSync}
-            className="p-2.5 rounded-xl border border-white/[0.06] bg-[#171A1D] hover:bg-[#23272B] text-white transition-colors cursor-pointer"
+            className="p-2.5 rounded-xl border border-border bg-card hover:bg-secondary text-foreground transition-colors cursor-pointer"
           >
             <RefreshCw className="h-4 w-4" />
           </button>
@@ -93,19 +93,19 @@ export default function ArchivesPage() {
         <div className="p-4 border border-yellow-500/20 bg-yellow-500/5 rounded-2xl flex items-start gap-3 text-left">
           <AlertTriangle className="h-5 w-5 text-yellow-500 flex-shrink-0 mt-0.5" />
           <div>
-            <h4 className="text-xs font-bold text-white">Retention Period (30 Days)</h4>
-            <p className="text-[10px] text-[#A7ADB5] mt-1 leading-relaxed">
+            <h4 className="text-xs font-bold text-foreground">Retention Period (30 Days)</h4>
+            <p className="text-[10px] text-muted-foreground mt-1 leading-relaxed">
               Trashed items are retained for exactly 30 days. After this interval, the automatic scheduler permanently empties them from PostgreSQL databases.
             </p>
           </div>
         </div>
 
         {/* Tab Buttons */}
-        <div className="flex gap-4 border-b border-white/[0.06] pb-3 text-left">
+        <div className="flex gap-4 border-b border-border pb-3 text-left">
           <button
             onClick={() => setActiveTab('projects')}
             className={`pb-1 text-xs font-bold cursor-pointer transition-colors ${
-              activeTab === 'projects' ? 'text-[#5BB98C] border-b-2 border-[#5BB98C]' : 'text-[#7E848C] hover:text-white'
+              activeTab === 'projects' ? 'text-primary border-b-2 border-primary' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             Deleted Projects ({trashedProjects.length})
@@ -113,7 +113,7 @@ export default function ArchivesPage() {
           <button
             onClick={() => setActiveTab('tasks')}
             className={`pb-1 text-xs font-bold cursor-pointer transition-colors ${
-              activeTab === 'tasks' ? 'text-[#5BB98C] border-b-2 border-[#5BB98C]' : 'text-[#7E848C] hover:text-white'
+              activeTab === 'tasks' ? 'text-primary border-b-2 border-primary' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             Deleted Tasks ({trashedTasks.length})
@@ -123,7 +123,7 @@ export default function ArchivesPage() {
         {/* Content list */}
         {isLoading ? (
           <div className="flex h-48 items-center justify-center">
-            <Loader className="h-6 w-6 text-[#5BB98C] animate-spin" />
+            <Loader className="h-6 w-6 text-primary animate-spin" />
           </div>
         ) : (
           <div className="space-y-3">
@@ -132,13 +132,13 @@ export default function ArchivesPage() {
             {activeTab === 'projects' && (
               <div className="grid grid-cols-1 gap-3">
                 {trashedProjects.map((p) => (
-                  <div key={p.id} className="p-4 border border-white/[0.06] bg-[#171A1D] rounded-2xl flex flex-wrap items-center justify-between gap-4 text-left shadow-md">
+                  <div key={p.id} className="p-4 border border-border bg-card rounded-2xl flex flex-wrap items-center justify-between gap-4 text-left shadow-md">
                     <div className="flex items-center gap-3">
-                      <Folder className="h-5 w-5 text-red-400" />
+                      <Folder className="h-5 w-5 text-red-700 dark:text-red-400" />
                       <div>
-                        <span className="text-xs font-bold text-white">{p.name}</span>
+                        <span className="text-xs font-bold text-foreground">{p.name}</span>
                         {p.deleted_at && (
-                          <span className="text-[9px] text-[#7E848C] block mt-0.5">
+                          <span className="text-[9px] text-muted-foreground block mt-0.5">
                             Deleted: {new Date(p.deleted_at).toLocaleDateString()} (Auto-purges soon)
                           </span>
                         )}
@@ -148,7 +148,7 @@ export default function ArchivesPage() {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => restoreProjectMutation.mutate(p.id)}
-                        className="px-3 py-1.5 border border-white/[0.08] hover:bg-[#1D2024] text-white text-[10px] font-bold rounded-xl flex items-center gap-1 transition-colors cursor-pointer"
+                        className="px-3 py-1.5 border border-border hover:bg-elevated text-foreground text-[10px] font-bold rounded-xl flex items-center gap-1 transition-colors cursor-pointer"
                       >
                         <RotateCcw className="h-3 w-3" /> Restore
                       </button>
@@ -158,7 +158,7 @@ export default function ArchivesPage() {
                             permDeleteProjectMutation.mutate(p.id)
                           }
                         }}
-                        className="px-3 py-1.5 border border-red-500/20 hover:bg-red-500/10 text-red-400 text-[10px] font-bold rounded-xl flex items-center gap-1 transition-colors cursor-pointer"
+                        className="px-3 py-1.5 border border-red-500/20 hover:bg-red-500/10 text-red-700 dark:text-red-400 text-[10px] font-bold rounded-xl flex items-center gap-1 transition-colors cursor-pointer"
                       >
                         Delete Permanently
                       </button>
@@ -166,7 +166,7 @@ export default function ArchivesPage() {
                   </div>
                 ))}
                 {trashedProjects.length === 0 && (
-                  <div className="py-12 border border-dashed border-white/10 rounded-2xl text-[#7E848C] text-xs">
+                  <div className="py-12 border border-dashed border-border rounded-2xl text-muted-foreground text-xs">
                     No soft-deleted projects in trash.
                   </div>
                 )}
@@ -177,13 +177,13 @@ export default function ArchivesPage() {
             {activeTab === 'tasks' && (
               <div className="grid grid-cols-1 gap-3">
                 {trashedTasks.map((t) => (
-                  <div key={t.id} className="p-4 border border-white/[0.06] bg-[#171A1D] rounded-2xl flex flex-wrap items-center justify-between gap-4 text-left shadow-md">
+                  <div key={t.id} className="p-4 border border-border bg-card rounded-2xl flex flex-wrap items-center justify-between gap-4 text-left shadow-md">
                     <div className="flex items-center gap-3">
-                      <CheckSquare className="h-5 w-5 text-red-400" />
+                      <CheckSquare className="h-5 w-5 text-red-700 dark:text-red-400" />
                       <div>
-                        <span className="text-xs font-bold text-white">{t.title}</span>
+                        <span className="text-xs font-bold text-foreground">{t.title}</span>
                         {t.deleted_at && (
-                          <span className="text-[9px] text-[#7E848C] block mt-0.5">
+                          <span className="text-[9px] text-muted-foreground block mt-0.5">
                             Deleted: {new Date(t.deleted_at).toLocaleDateString()} (Auto-purges soon)
                           </span>
                         )}
@@ -193,7 +193,7 @@ export default function ArchivesPage() {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => restoreTaskMutation.mutate(t.id)}
-                        className="px-3 py-1.5 border border-white/[0.08] hover:bg-[#1D2024] text-white text-[10px] font-bold rounded-xl flex items-center gap-1 transition-colors cursor-pointer"
+                        className="px-3 py-1.5 border border-border hover:bg-elevated text-foreground text-[10px] font-bold rounded-xl flex items-center gap-1 transition-colors cursor-pointer"
                       >
                         <RotateCcw className="h-3 w-3" /> Restore
                       </button>
@@ -203,7 +203,7 @@ export default function ArchivesPage() {
                             permDeleteTaskMutation.mutate(t.id)
                           }
                         }}
-                        className="px-3 py-1.5 border border-red-500/20 hover:bg-red-500/10 text-red-400 text-[10px] font-bold rounded-xl flex items-center gap-1 transition-colors cursor-pointer"
+                        className="px-3 py-1.5 border border-red-500/20 hover:bg-red-500/10 text-red-700 dark:text-red-400 text-[10px] font-bold rounded-xl flex items-center gap-1 transition-colors cursor-pointer"
                       >
                         Delete Permanently
                       </button>
@@ -211,7 +211,7 @@ export default function ArchivesPage() {
                   </div>
                 ))}
                 {trashedTasks.length === 0 && (
-                  <div className="py-12 border border-dashed border-white/10 rounded-2xl text-[#7E848C] text-xs">
+                  <div className="py-12 border border-dashed border-border rounded-2xl text-muted-foreground text-xs">
                     No soft-deleted tasks in trash.
                   </div>
                 )}

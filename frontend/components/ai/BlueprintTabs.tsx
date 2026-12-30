@@ -10,13 +10,13 @@ interface BlueprintTabsProps {
 
 export function BlueprintTabs({ activeTab, setActiveTab, hasBlueprint }: BlueprintTabsProps) {
   return (
-    <div className="flex border-b border-white/5 space-x-6 text-sm font-semibold">
+    <div className="flex border-b border-border/70 space-x-6 text-sm font-semibold">
       <button
         onClick={() => setActiveTab('planner')}
         className={`pb-3 transition-colors ${
           activeTab === 'planner'
             ? 'text-primary border-b-2 border-primary'
-            : 'text-muted-foreground hover:text-white'
+            : 'text-muted-foreground hover:text-foreground'
         }`}
       >
         Project Planner
@@ -29,7 +29,7 @@ export function BlueprintTabs({ activeTab, setActiveTab, hasBlueprint }: Bluepri
         className={`pb-3 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
           activeTab === 'blueprint'
             ? 'text-primary border-b-2 border-primary'
-            : 'text-muted-foreground hover:text-white'
+            : 'text-muted-foreground hover:text-foreground'
         }`}
       >
         Blueprint

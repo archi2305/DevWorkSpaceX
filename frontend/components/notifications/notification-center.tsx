@@ -97,13 +97,13 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case 'Task Assigned':
-        return <UserPlus className="h-4 w-4 text-blue-400" />
+        return <UserPlus className="h-4 w-4 text-blue-700 dark:text-blue-400" />
       case 'Comment Added':
-        return <MessageSquare className="h-4 w-4 text-purple-400" />
+        return <MessageSquare className="h-4 w-4 text-primary" />
       case 'Sprint Started':
-        return <Play className="h-4 w-4 text-green-400" />
+        return <Play className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
       case 'Project Updated':
-        return <FolderKanban className="h-4 w-4 text-yellow-400" />
+        return <FolderKanban className="h-4 w-4 text-amber-700 dark:text-amber-400" />
       case 'Mention':
         return <AtSign className="h-4 w-4 text-pink-400" />
       default:
@@ -116,7 +116,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
       case 'Task Assigned':
         return 'bg-blue-500/10 border-blue-500/20'
       case 'Comment Added':
-        return 'bg-purple-500/10 border-purple-500/20'
+        return 'bg-primary/10 border-primary/20'
       case 'Sprint Started':
         return 'bg-green-500/10 border-green-500/20'
       case 'Project Updated':
@@ -153,34 +153,34 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
       {/* Notification Panel */}
       <div
         ref={containerRef}
-        className="relative w-full max-w-md h-full bg-[#171A1D] border-l border-white/[0.1] shadow-2xl flex flex-col"
+        className="relative w-full max-w-md h-full bg-card border-l border-border shadow-2xl flex flex-col"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <div className="flex items-center gap-3">
             <div className="relative">
-              <Bell className="h-5 w-5 text-[#5BB98C]" />
+              <Bell className="h-5 w-5 text-primary" />
               {unreadCount.count > 0 && (
-                <span className="absolute -top-1 -right-1 h-4 w-4 bg-[#EB5757] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 h-4 w-4 bg-destructive rounded-full text-[10px] font-bold text-white flex items-center justify-center">
                   {unreadCount.count > 9 ? '9+' : unreadCount.count}
                 </span>
               )}
             </div>
-            <h2 className="text-sm font-bold text-white">Notifications</h2>
+            <h2 className="text-sm font-bold text-foreground">Notifications</h2>
           </div>
           <div className="flex items-center gap-2">
             {unreadCount.count > 0 && (
               <button
                 onClick={handleMarkAllAsRead}
                 disabled={markAllReadMutation.isPending}
-                className="text-xs text-[#7E848C] hover:text-white transition-colors disabled:opacity-50"
+                className="text-xs text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
               >
                 Mark all read
               </button>
             )}
             <button
               onClick={onClose}
-              className="p-1 rounded hover:bg-white/5 text-[#7E848C] hover:text-white transition-colors"
+              className="p-1 rounded hover:bg-elevated/70 text-muted-foreground hover:text-foreground transition-colors"
             >
               <X className="h-4 w-4" />
             </button>
@@ -191,20 +191,20 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
         <div className="flex-1 overflow-y-auto">
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader className="h-6 w-6 text-[#5BB98C] animate-spin" />
+              <Loader className="h-6 w-6 text-primary animate-spin" />
             </div>
           ) : notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <Bell className="h-12 w-12 text-[#7E848C] mb-4" />
-              <p className="text-sm text-[#7E848C]">No notifications yet</p>
+              <Bell className="h-12 w-12 text-muted-foreground mb-4" />
+              <p className="text-sm text-muted-foreground">No notifications yet</p>
             </div>
           ) : (
-            <div className="divide-y divide-white/[0.04]">
+            <div className="divide-y divide-border">
               {notifications.map((notification) => (
                 <div
                   key={notification.id}
-                  className={`p-4 hover:bg-white/[0.02] transition-colors ${
-                    !notification.is_read ? 'bg-white/[0.02]' : ''
+                  className={`p-4 hover:bg-elevated/60 transition-colors ${
+                    !notification.is_read ? 'bg-elevated/40' : ''
                   }`}
                 >
                   <div className="flex items-start gap-3">
@@ -217,14 +217,14 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1">
-                          <p className="text-sm font-semibold text-white">{notification.title}</p>
-                          <p className="text-xs text-[#A7ADB5] mt-1 line-clamp-2">{notification.message}</p>
+                          <p className="text-sm font-semibold text-foreground">{notification.title}</p>
+                          <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{notification.message}</p>
                         </div>
                         {!notification.is_read && (
                           <button
                             onClick={() => handleMarkAsRead(notification.id)}
                             disabled={markReadMutation.isPending}
-                            className="p-1 rounded hover:bg-white/5 text-[#5BB98C] hover:text-white transition-colors disabled:opacity-50"
+                            className="p-1 rounded hover:bg-elevated/70 text-primary hover:text-foreground transition-colors disabled:opacity-50"
                             title="Mark as read"
                           >
                             <Check className="h-4 w-4" />
@@ -234,11 +234,11 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
 
                       {/* Footer */}
                       <div className="flex items-center justify-between mt-2">
-                        <span className="text-[10px] text-[#7E848C]">{formatTime(notification.created_at)}</span>
+                        <span className="text-[10px] text-muted-foreground">{formatTime(notification.created_at)}</span>
                         <button
                           onClick={() => handleDelete(notification.id)}
                           disabled={deleteMutation.isPending}
-                          className="text-[10px] text-[#7E848C] hover:text-[#EB5757] transition-colors disabled:opacity-50"
+                          className="text-[10px] text-muted-foreground hover:text-destructive transition-colors disabled:opacity-50"
                         >
                           Delete
                         </button>
@@ -252,8 +252,8 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-white/[0.06] bg-[#111315]">
-          <div className="flex items-center justify-between text-[10px] text-[#7E848C]">
+        <div className="px-5 py-3 border-t border-border bg-background">
+          <div className="flex items-center justify-between text-[10px] text-muted-foreground">
             <span>Real-time notifications via WebSocket</span>
             <span>{notifications.length} total</span>
           </div>

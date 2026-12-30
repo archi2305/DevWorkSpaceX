@@ -131,15 +131,15 @@ export default function TeamPage() {
         {/* Header section */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5 text-left">
-            <h1 className="text-xl font-bold text-[#F5F5F5] tracking-tight">Workspace Team</h1>
-            <p className="text-xs text-[#A7ADB5]">
+            <h1 className="text-xl font-bold text-foreground tracking-tight">Workspace Team</h1>
+            <p className="text-xs text-muted-foreground">
               Manage invitations, security credentials, and department roles.
             </p>
           </div>
           {hasPermission('invite_members') && (
             <button
               onClick={() => setIsInviteOpen(true)}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#5BB98C] hover:bg-[#5BB98C]/90 text-[#111315] font-bold px-4 py-2.5 text-xs transition-all cursor-pointer shadow-md self-start"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-4 py-2.5 text-xs transition-all cursor-pointer shadow-md self-start"
             >
               <UserPlus className="h-4 w-4" /> Invite Member
             </button>
@@ -149,22 +149,22 @@ export default function TeamPage() {
         {/* Filter controls */}
         <div className="flex flex-col md:flex-row md:items-center gap-3">
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#7E848C]" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
               type="text"
               placeholder="Search member name or email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-white/[0.06] bg-[#171A1D] text-xs text-[#F5F5F5] placeholder-[#7E848C] focus:border-[#5BB98C] outline-none transition-colors"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-card text-xs text-foreground placeholder-muted-foreground focus:border-primary outline-none transition-colors"
             />
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-[#A7ADB5]">Filter Role:</span>
+            <span className="text-xs font-semibold text-muted-foreground">Filter Role:</span>
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="px-3.5 py-2.5 rounded-xl border border-white/[0.06] bg-[#171A1D] text-xs text-[#F5F5F5] outline-none focus:border-[#5BB98C] cursor-pointer"
+              className="px-3.5 py-2.5 rounded-xl border border-border bg-card text-xs text-foreground outline-none focus:border-primary cursor-pointer"
             >
               <option value="All">All Roles</option>
               {rolesList.map((r) => (
@@ -182,19 +182,19 @@ export default function TeamPage() {
             {[1, 2, 3].map((placeholder) => (
               <div
                 key={placeholder}
-                className="h-40 rounded-2xl border border-white/[0.06] bg-[#171A1D] animate-pulse"
+                className="h-40 rounded-2xl border border-border bg-card animate-pulse"
               />
             ))}
           </div>
         ) : error ? (
-          <div className="p-4 rounded-xl border border-red-500/10 bg-red-500/5 text-xs text-red-400 text-left">
+          <div className="p-4 rounded-xl border border-red-500/10 bg-red-500/5 text-xs text-red-700 dark:text-red-400 text-left">
             Failed to query workspace team logs.
           </div>
         ) : filteredMembers.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center border border-dashed border-white/[0.06] rounded-2xl bg-[#171A1D]/40 p-6">
-            <Users className="h-10 w-10 text-[#7E848C]/40 mb-3" />
-            <h3 className="text-sm font-bold text-[#F5F5F5]">No Members Found</h3>
-            <p className="text-xs text-[#A7ADB5] mt-1.5 max-w-[280px]">
+          <div className="flex flex-col items-center justify-center py-16 text-center border border-dashed border-border rounded-2xl bg-card/40 p-6">
+            <Users className="h-10 w-10 text-muted-foreground/40 mb-3" />
+            <h3 className="text-sm font-bold text-foreground">No Members Found</h3>
+            <p className="text-xs text-muted-foreground mt-1.5 max-w-[280px]">
               Try adjusting your query filter or invite a teammate to collaborate!
             </p>
           </div>
@@ -215,12 +215,12 @@ export default function TeamPage() {
                 <motion.div
                   key={member.id}
                   layoutId={member.id}
-                  className="rounded-2xl border border-white/[0.06] bg-[#171A1D] p-5 flex flex-col justify-between hover:border-[#5BB98C]/30 hover:shadow-lg transition-all duration-300 group relative"
+                  className="rounded-2xl border border-border bg-card p-5 flex flex-col justify-between hover:border-primary/30 hover:shadow-lg transition-all duration-300 group relative"
                 >
                   <div className="flex items-start gap-3.5 text-left">
                     {/* Avatar initials badge */}
                     <div className="relative flex-shrink-0">
-                      <div className="h-10 w-10 rounded-full bg-[#1D2024] border border-white/[0.06] flex items-center justify-center font-bold text-xs text-[#5BB98C]">
+                      <div className="h-10 w-10 rounded-full bg-elevated border border-border flex items-center justify-center font-bold text-xs text-primary">
                         {member.user.profile_image ? (
                           <img
                             src={member.user.profile_image}
@@ -231,42 +231,42 @@ export default function TeamPage() {
                           initials || '?'
                         )}
                       </div>
-                      <span className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#171A1D] ${
-                        isOnline ? 'bg-[#5BB98C]' : 'bg-[#7E848C]'
+                      <span className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-border ${
+                        isOnline ? 'bg-primary' : 'bg-muted-foreground'
                       }`} />
                     </div>
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <h3 className="text-xs font-bold text-[#F5F5F5] truncate">
+                        <h3 className="text-xs font-bold text-foreground truncate">
                           {member.user.full_name}
                         </h3>
-                        <span className="text-[9px] bg-[#1D2024] border border-white/[0.06] text-[#5BB98C] rounded px-1.5 py-0.5 font-semibold">
+                        <span className="text-[9px] bg-elevated border border-border text-primary rounded px-1.5 py-0.5 font-semibold">
                           {member.role}
                         </span>
                       </div>
-                      <p className="text-[10px] text-[#A7ADB5] truncate mt-0.5">
+                      <p className="text-[10px] text-muted-foreground truncate mt-0.5">
                         {member.user.email}
                       </p>
                       <div className="flex items-center gap-1 mt-1">
-                        <span className="text-[8px] text-[#7E848C] uppercase font-bold tracking-wide">
+                        <span className="text-[8px] text-muted-foreground uppercase font-bold tracking-wide">
                           {isOnline ? 'Active Now' : 'Away'}
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-white/[0.06] pt-3.5 mt-4">
+                  <div className="flex items-center justify-between border-t border-border pt-3.5 mt-4">
                     {/* Role update select */}
                     <div className="flex items-center gap-1.5">
-                      <Shield className="h-3 w-3 text-[#7E848C]" />
+                      <Shield className="h-3 w-3 text-muted-foreground" />
                       <select
                         value={member.role}
                         onChange={(e) => handleRoleChange(member.id, e.target.value)}
-                        className="bg-transparent border-none text-[10px] text-[#A7ADB5] focus:text-[#F5F5F5] outline-none font-semibold cursor-pointer py-0.5"
+                        className="bg-transparent border-none text-[10px] text-muted-foreground focus:text-foreground outline-none font-semibold cursor-pointer py-0.5"
                       >
                         {rolesList.map((r) => (
-                          <option key={r} value={r} className="bg-[#171A1D] text-[#F5F5F5]">
+                          <option key={r} value={r} className="bg-card text-foreground">
                             {r}
                           </option>
                         ))}
@@ -277,13 +277,13 @@ export default function TeamPage() {
                     <div className="flex gap-2 items-center">
                       <button
                         onClick={() => setSelectedMember(member)}
-                        className="text-[9px] font-bold text-[#5BB98C] hover:text-[#B7E4C7] cursor-pointer"
+                        className="text-[9px] font-bold text-primary hover:text-secondary-foreground cursor-pointer"
                       >
                         Profile
                       </button>
                       <button
                         onClick={() => handleRemoveMember(member.id)}
-                        className="opacity-0 group-hover:opacity-100 text-[#EB5757] hover:text-red-400 transition-opacity cursor-pointer"
+                        className="opacity-0 group-hover:opacity-100 text-destructive hover:text-red-700 dark:text-red-400 transition-opacity cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -296,18 +296,18 @@ export default function TeamPage() {
         )}
 
         {/* Roles Permission Matrix Card */}
-        <div className="rounded-2xl border border-white/[0.06] bg-[#171A1D] p-6 space-y-4 shadow-lg text-left mt-10">
-          <div className="border-b border-white/[0.06] pb-3">
-            <h2 className="text-sm font-bold text-white flex items-center gap-2">
-              <Shield className="h-4.5 w-4.5 text-[#5BB98C]" /> Workspace Roles & Permissions Matrix
+        <div className="rounded-2xl border border-border bg-card p-6 space-y-4 shadow-lg text-left mt-10">
+          <div className="border-b border-border pb-3">
+            <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+              <Shield className="h-4.5 w-4.5 text-primary" /> Workspace Roles & Permissions Matrix
             </h2>
-            <p className="text-[11px] text-[#A7ADB5] mt-1">Workspace operations mapped to dynamic user roles policies.</p>
+            <p className="text-[11px] text-muted-foreground mt-1">Workspace operations mapped to dynamic user roles policies.</p>
           </div>
           
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
               <thead>
-                <tr className="border-b border-white/[0.06] text-[#7E848C]">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="py-2.5 font-bold uppercase tracking-wider">Role</th>
                   <th className="py-2.5 text-center font-bold uppercase tracking-wider">Manage Workspace</th>
                   <th className="py-2.5 text-center font-bold uppercase tracking-wider">Invite Members</th>
@@ -316,7 +316,7 @@ export default function TeamPage() {
                   <th className="py-2.5 text-center font-bold uppercase tracking-wider">Delete Workspace</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.04] text-[#A7ADB5]">
+              <tbody className="divide-y divide-border text-muted-foreground">
                 {[
                   { role: 'Owner', manage: true, invite: true, create: true, del_proj: true, del_ws: true },
                   { role: 'Admin', manage: true, invite: true, create: true, del_proj: false, del_ws: false },
@@ -324,13 +324,13 @@ export default function TeamPage() {
                   { role: 'Designer', manage: false, invite: false, create: true, del_proj: false, del_ws: false },
                   { role: 'Viewer', manage: false, invite: false, create: false, del_proj: false, del_ws: false },
                 ].map((row) => (
-                  <tr key={row.role} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="py-3 font-bold text-white">{row.role}</td>
-                    <td className="py-3 text-center">{row.manage ? <span className="text-[#5BB98C] font-semibold">✓</span> : <span className="text-red-400">✗</span>}</td>
-                    <td className="py-3 text-center">{row.invite ? <span className="text-[#5BB98C] font-semibold">✓</span> : <span className="text-red-400">✗</span>}</td>
-                    <td className="py-3 text-center">{row.create ? <span className="text-[#5BB98C] font-semibold">✓</span> : <span className="text-red-400">✗</span>}</td>
-                    <td className="py-3 text-center">{row.del_proj ? <span className="text-[#5BB98C] font-semibold">✓</span> : <span className="text-red-400">✗</span>}</td>
-                    <td className="py-3 text-center">{row.del_ws ? <span className="text-[#5BB98C] font-semibold">✓</span> : <span className="text-red-400">✗</span>}</td>
+                  <tr key={row.role} className="hover:bg-elevated/60 transition-colors">
+                    <td className="py-3 font-bold text-foreground">{row.role}</td>
+                    <td className="py-3 text-center">{row.manage ? <span className="text-primary font-semibold">✓</span> : <span className="text-red-700 dark:text-red-400">✗</span>}</td>
+                    <td className="py-3 text-center">{row.invite ? <span className="text-primary font-semibold">✓</span> : <span className="text-red-700 dark:text-red-400">✗</span>}</td>
+                    <td className="py-3 text-center">{row.create ? <span className="text-primary font-semibold">✓</span> : <span className="text-red-700 dark:text-red-400">✗</span>}</td>
+                    <td className="py-3 text-center">{row.del_proj ? <span className="text-primary font-semibold">✓</span> : <span className="text-red-700 dark:text-red-400">✗</span>}</td>
+                    <td className="py-3 text-center">{row.del_ws ? <span className="text-primary font-semibold">✓</span> : <span className="text-red-700 dark:text-red-400">✗</span>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -346,25 +346,25 @@ export default function TeamPage() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="w-full max-w-sm rounded-2xl border border-white/[0.06] bg-[#171A1D] p-6 shadow-2xl relative"
+                className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-2xl relative"
               >
                 <button
                   onClick={() => {
                     setIsInviteOpen(false)
                     setInviteError(null)
                   }}
-                  className="absolute right-4 top-4 rounded-xl p-1.5 text-[#A7ADB5] hover:bg-white/5 hover:text-[#F5F5F5] transition-all cursor-pointer"
+                  className="absolute right-4 top-4 rounded-xl p-1.5 text-muted-foreground hover:bg-elevated/70 hover:text-foreground transition-all cursor-pointer"
                 >
                   <X className="h-4.5 w-4.5" />
                 </button>
 
-                <h3 className="text-base font-bold text-[#F5F5F5] mb-2 text-left">Invite Workspace Member</h3>
-                <p className="text-xs text-[#A7ADB5] mb-4 text-left">
+                <h3 className="text-base font-bold text-foreground mb-2 text-left">Invite Workspace Member</h3>
+                <p className="text-xs text-muted-foreground mb-4 text-left">
                   Collaborate with teammates by inviting them to this workspace environment.
                 </p>
 
                 {inviteError && (
-                  <div className="p-3 mb-3 text-xs font-semibold rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-left">
+                  <div className="p-3 mb-3 text-xs font-semibold rounded-lg bg-red-500/10 border border-red-500/20 text-red-700 dark:text-red-400 text-left">
                     {inviteError}
                   </div>
                 )}
@@ -372,47 +372,47 @@ export default function TeamPage() {
                 <form onSubmit={handleInviteSubmit} className="space-y-4">
 
                   <div className="space-y-1.5 text-left">
-                    <label className="text-xs font-semibold text-[#A7ADB5] block">Email Address</label>
+                    <label className="text-xs font-semibold text-muted-foreground block">Email Address</label>
                     <input
                       type="email"
                       required
                       value={inviteEmail}
                       onChange={(e) => setInviteEmail(e.target.value)}
                       placeholder="e.g. robin@dev.workspace"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-sm text-[#F5F5F5] focus:border-[#5BB98C] outline-none"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-elevated text-sm text-foreground focus:border-primary outline-none"
                     />
                   </div>
 
                   <div className="space-y-1.5 text-left">
-                    <label className="text-xs font-semibold text-[#A7ADB5] block">Workspace Role</label>
+                    <label className="text-xs font-semibold text-muted-foreground block">Workspace Role</label>
                     <select
                       value={inviteRole}
                       onChange={(e) => setInviteRole(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl border border-white/[0.06] bg-[#1D2024] text-xs text-[#F5F5F5] outline-none focus:border-[#5BB98C] cursor-pointer"
+                      className="w-full px-3 py-2.5 rounded-xl border border-border bg-elevated text-xs text-foreground outline-none focus:border-primary cursor-pointer"
                     >
                       {rolesList.map((r) => (
-                        <option key={r} value={r} className="bg-[#171A1D]">
+                        <option key={r} value={r} className="bg-card">
                           {r}
                         </option>
                       ))}
                     </select>
                   </div>
 
-                  <div className="flex gap-2 justify-end pt-2 border-t border-white/[0.06]">
+                  <div className="flex gap-2 justify-end pt-2 border-t border-border">
                     <button
                       type="button"
                       onClick={() => {
                         setIsInviteOpen(false)
                         setInviteError(null)
                       }}
-                      className="rounded-xl px-4 py-2.5 text-xs font-bold text-[#A7ADB5] hover:bg-[#1D2024] hover:text-[#F5F5F5] transition-all cursor-pointer"
+                      className="rounded-xl px-4 py-2.5 text-xs font-bold text-muted-foreground hover:bg-elevated hover:text-foreground transition-all cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={inviteMutation.isPending}
-                      className="rounded-xl bg-[#5BB98C] hover:bg-[#5BB98C]/90 text-[#111315] font-bold px-4 py-2.5 text-xs transition-all cursor-pointer shadow-md"
+                      className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-4 py-2.5 text-xs transition-all cursor-pointer shadow-md"
                     >
                       {inviteMutation.isPending ? 'Inviting...' : 'Send Invitation'}
                     </button>
@@ -431,17 +431,17 @@ export default function TeamPage() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="w-full max-w-md rounded-2xl border border-white/[0.06] bg-[#171A1D] p-6 shadow-2xl relative text-left"
+                className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl relative text-left"
               >
                 <button
                   onClick={() => setSelectedMember(null)}
-                  className="absolute right-4 top-4 rounded-xl p-1.5 text-[#A7ADB5] hover:bg-white/5 hover:text-[#F5F5F5] transition-all cursor-pointer"
+                  className="absolute right-4 top-4 rounded-xl p-1.5 text-muted-foreground hover:bg-elevated/70 hover:text-foreground transition-all cursor-pointer"
                 >
                   <X className="h-4.5 w-4.5" />
                 </button>
 
-                <div className="flex items-center gap-4 border-b border-white/[0.06] pb-4 mb-4">
-                  <div className="h-14 w-14 rounded-full bg-[#1D2024] border border-white/[0.06] flex items-center justify-center font-bold text-lg text-[#5BB98C]">
+                <div className="flex items-center gap-4 border-b border-border pb-4 mb-4">
+                  <div className="h-14 w-14 rounded-full bg-elevated border border-border flex items-center justify-center font-bold text-lg text-primary">
                     {selectedMember.user.profile_image ? (
                       <img
                         src={selectedMember.user.profile_image}
@@ -458,9 +458,9 @@ export default function TeamPage() {
                     )}
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-[#F5F5F5]">{selectedMember.user.full_name}</h3>
-                    <p className="text-xs text-[#A7ADB5] mt-0.5">{selectedMember.user.email}</p>
-                    <span className="inline-block text-[9px] bg-[#5BB98C]/10 border border-[#5BB98C]/20 text-[#5BB98C] rounded-full px-2 py-0.5 font-bold mt-1.5">
+                    <h3 className="text-sm font-bold text-foreground">{selectedMember.user.full_name}</h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">{selectedMember.user.email}</p>
+                    <span className="inline-block text-[9px] bg-primary/10 border border-primary/20 text-primary rounded-full px-2 py-0.5 font-bold mt-1.5">
                       {selectedMember.role}
                     </span>
                   </div>
@@ -468,73 +468,73 @@ export default function TeamPage() {
 
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <h4 className="text-xs font-bold text-[#7E848C] uppercase tracking-wider">Account Metadata & Workload</h4>
-                    <div className="grid grid-cols-2 gap-2.5 bg-[#1D2024] border border-white/[0.06] rounded-xl p-3.5 text-xs">
+                    <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Account Metadata & Workload</h4>
+                    <div className="grid grid-cols-2 gap-2.5 bg-elevated border border-border rounded-xl p-3.5 text-xs">
                       <div className="flex flex-col gap-1">
-                        <span className="text-[10px] text-[#7E848C]">Joined</span>
-                        <span className="text-white font-bold">{new Date(selectedMember.created_at).toLocaleDateString()}</span>
+                        <span className="text-[10px] text-muted-foreground">Joined</span>
+                        <span className="text-foreground font-bold">{new Date(selectedMember.created_at).toLocaleDateString()}</span>
                       </div>
                       <div className="flex flex-col gap-1">
-                        <span className="text-[10px] text-[#7E848C]">Workload State</span>
+                        <span className="text-[10px] text-muted-foreground">Workload State</span>
                         {(() => {
                           const tc = profileDetails?.tasks_count ?? 0
-                          if (tc >= 8) return <span className="text-[#EB5757] font-bold">High Load ({tc})</span>
+                          if (tc >= 8) return <span className="text-destructive font-bold">High Load ({tc})</span>
                           if (tc >= 4) return <span className="text-orange-400 font-bold">Medium Load ({tc})</span>
-                          if (tc > 0) return <span className="text-[#5BB98C] font-bold">Optimal ({tc})</span>
-                          return <span className="text-[#7E848C] font-medium">None</span>
+                          if (tc > 0) return <span className="text-primary font-bold">Optimal ({tc})</span>
+                          return <span className="text-muted-foreground font-medium">None</span>
                         })()}
                       </div>
                       <div className="flex flex-col gap-1">
-                        <span className="text-[10px] text-[#7E848C]">Projects Count</span>
-                        <span className="text-[#5BB98C] font-extrabold">{profileDetails?.projects_count ?? 0}</span>
+                        <span className="text-[10px] text-muted-foreground">Projects Count</span>
+                        <span className="text-primary font-extrabold">{profileDetails?.projects_count ?? 0}</span>
                       </div>
                       <div className="flex flex-col gap-1">
-                        <span className="text-[10px] text-[#7E848C]">Status</span>
-                        <span className="text-[#5BB98C] font-bold">Active</span>
+                        <span className="text-[10px] text-muted-foreground">Status</span>
+                        <span className="text-primary font-bold">Active</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Workload Assignments */}
                   <div className="space-y-2">
-                    <h4 className="text-xs font-bold text-[#7E848C] uppercase tracking-wider">Active Task Assignments</h4>
-                    <div className="bg-[#1D2024] border border-white/[0.06] rounded-xl p-3.5 text-xs text-[#A7ADB5] space-y-2 max-h-[150px] overflow-y-auto">
+                    <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Active Task Assignments</h4>
+                    <div className="bg-elevated border border-border rounded-xl p-3.5 text-xs text-muted-foreground space-y-2 max-h-[150px] overflow-y-auto">
                       {isProfileLoading ? (
-                        <div className="flex justify-center py-2"><Loader className="h-4 w-4 text-[#5BB98C] animate-spin" /></div>
+                        <div className="flex justify-center py-2"><Loader className="h-4 w-4 text-primary animate-spin" /></div>
                       ) : (profileDetails as any)?.assigned_tasks?.length > 0 ? (
                         (profileDetails as any).assigned_tasks.map((task: any) => (
-                          <div key={task.id} className="flex justify-between items-center border-b border-white/[0.04] pb-1.5 last:border-0 last:pb-0">
-                            <span className="text-white font-semibold truncate max-w-[200px]" title={task.title}>{task.title}</span>
+                          <div key={task.id} className="flex justify-between items-center border-b border-border pb-1.5 last:border-0 last:pb-0">
+                            <span className="text-foreground font-semibold truncate max-w-[200px]" title={task.title}>{task.title}</span>
                             <div className="flex items-center gap-1.5 flex-shrink-0">
-                              <span className="text-[9px] bg-white/5 px-1.5 py-0.5 rounded text-[#A7ADB5]">{task.status}</span>
-                              <span className="text-[8px] text-[#EB5757] font-bold uppercase">{task.priority}</span>
+                              <span className="text-[9px] bg-elevated/50 px-1.5 py-0.5 rounded text-muted-foreground">{task.status}</span>
+                              <span className="text-[8px] text-destructive font-bold uppercase">{task.priority}</span>
                             </div>
                           </div>
                         ))
                       ) : (
-                        <p className="italic text-[10px] text-[#7E848C]">No active task assignments.</p>
+                        <p className="italic text-[10px] text-muted-foreground">No active task assignments.</p>
                       )}
                     </div>
                   </div>
 
                   {/* Recent Activities Feed */}
                   <div className="space-y-2">
-                    <h4 className="text-xs font-bold text-[#7E848C] uppercase tracking-wider">Recent Activity Logs</h4>
-                    <div className="bg-[#1D2024] border border-white/[0.06] rounded-xl p-3.5 text-xs text-[#A7ADB5] space-y-2 max-h-[150px] overflow-y-auto">
+                    <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Recent Activity Logs</h4>
+                    <div className="bg-elevated border border-border rounded-xl p-3.5 text-xs text-muted-foreground space-y-2 max-h-[150px] overflow-y-auto">
                       {isProfileLoading ? (
-                        <div className="flex justify-center py-2"><Loader className="h-4 w-4 text-[#5BB98C] animate-spin" /></div>
+                        <div className="flex justify-center py-2"><Loader className="h-4 w-4 text-primary animate-spin" /></div>
                       ) : profileDetails?.recent_activities?.length > 0 ? (
                         profileDetails.recent_activities.map((act: any) => (
-                          <div key={act.id} className="border-b border-white/[0.04] pb-1.5 last:border-0 last:pb-0">
-                            <div className="flex justify-between items-center text-[10px] font-bold text-white">
+                          <div key={act.id} className="border-b border-border pb-1.5 last:border-0 last:pb-0">
+                            <div className="flex justify-between items-center text-[10px] font-bold text-foreground">
                               <span>{act.action}</span>
-                              <span className="text-[8px] text-[#7E848C] font-normal">{new Date(act.created_at).toLocaleDateString()}</span>
+                              <span className="text-[8px] text-muted-foreground font-normal">{new Date(act.created_at).toLocaleDateString()}</span>
                             </div>
-                            <p className="text-[10px] text-[#7E848C] mt-0.5">{act.details}</p>
+                            <p className="text-[10px] text-muted-foreground mt-0.5">{act.details}</p>
                           </div>
                         ))
                       ) : (
-                        <p className="italic text-[10px] text-[#7E848C]">No recent activity logs recorded.</p>
+                        <p className="italic text-[10px] text-muted-foreground">No recent activity logs recorded.</p>
                       )}
                     </div>
                   </div>

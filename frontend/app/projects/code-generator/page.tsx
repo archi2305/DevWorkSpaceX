@@ -36,7 +36,7 @@ const categories = [
   { id: 'backend', label: 'Backend', desc: 'APIs, services, logic', icon: Terminal, color: 'text-blue-500 bg-blue-500/10' },
   { id: 'frontend', label: 'Frontend', desc: 'Pages, components', icon: Monitor, color: 'text-emerald-500 bg-emerald-500/10' },
   { id: 'database', label: 'Database', desc: 'Schemas, models', icon: Database, color: 'text-amber-500 bg-amber-500/10' },
-  { id: 'api', label: 'API Specs', desc: 'OpenAPI, docs', icon: Code, color: 'text-purple-500 bg-purple-500/10' },
+  { id: 'api', label: 'API Specs', desc: 'OpenAPI, docs', icon: Code, color: 'text-purple-500 bg-primary/10' },
   { id: 'utilities', label: 'Utilities', desc: 'Helpers, configs', icon: Cpu, color: 'text-pink-500 bg-pink-500/10' }
 ]
 
@@ -127,7 +127,9 @@ export default function CodeGeneratorPage() {
     }
 
     const hydrate = async () => {
-      const savedId = localStorage.getItem('devworkspace_active_blueprint_id')
+      const params = new URLSearchParams(window.location.search)
+      const queryId = params.get('blueprint_id')
+      const savedId = queryId || localStorage.getItem('devworkspace_active_blueprint_id')
       if (savedId) {
         try {
           const detail = await getBlueprintDetail(savedId)
@@ -138,11 +140,14 @@ export default function CodeGeneratorPage() {
             api_design: detail.api_design,
             architecture: detail.architecture,
           }
+          localStorage.setItem('devworkspace_active_blueprint_id', detail.id)
           localStorage.setItem('devworkspace_active_blueprint', JSON.stringify(combined))
           applyBlueprint(combined, detail.generated_code)
           return
         } catch {
-          // Fall back to localStorage or latest saved blueprint
+          if (localStorage.getItem('devworkspace_active_blueprint_id') === savedId) {
+            localStorage.removeItem('devworkspace_active_blueprint_id')
+          }
         }
       }
       const saved = localStorage.getItem('devworkspace_active_blueprint')
@@ -299,13 +304,13 @@ export default function CodeGeneratorPage() {
         </div>
 
         {error && (
-          <div className="p-4 rounded-xl border border-red-500/25 bg-red-500/10 text-sm text-red-400 font-medium flex items-center justify-between gap-4">
+          <div className="p-4 rounded-xl border border-red-500/25 bg-red-500/10 text-sm text-red-700 dark:text-red-400 font-medium flex items-center justify-between gap-4">
             <span>{error}</span>
             {blueprint && (
               <button
                 type="button"
                 onClick={() => handleGenerate()}
-                className="px-3 py-1.5 rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-xs font-bold text-red-300 shrink-0 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-xs font-bold text-red-700 dark:text-red-300 shrink-0 cursor-pointer"
               >
                 Retry
               </button>
@@ -337,7 +342,7 @@ export default function CodeGeneratorPage() {
               </div>
               <div className="space-y-1">
                 <span className="text-[9px] font-bold uppercase block tracking-wider">Database</span>
-                <span className="px-2.5 py-0.5 rounded-full border border-purple-500/20 bg-purple-500/10 text-purple-500 font-bold block">
+                <span className="px-2.5 py-0.5 rounded-full border border-primary/20 bg-primary/10 text-purple-500 font-bold block">
                   {blueprint.database_design.database || blueprint.project_plan.tech_stack.database}
                 </span>
               </div>
@@ -367,7 +372,7 @@ export default function CodeGeneratorPage() {
                       className={`p-4 rounded-2xl border flex flex-col items-start gap-4 transition-all text-left cursor-pointer ${
                         isActive
                           ? 'border-primary bg-primary/5 shadow-md shadow-primary/5'
-                          : 'border-border bg-card hover:bg-white/[0.01]'
+                          : 'border-border bg-card hover:bg-elevated/60'
                       }`}
                     >
                       <div className={`p-2 rounded-xl ${cat.color}`}>
@@ -398,11 +403,11 @@ export default function CodeGeneratorPage() {
                       className={`p-4 rounded-xl border flex items-center justify-between gap-3 transition-all text-left cursor-pointer ${
                         isSel
                           ? 'border-primary bg-primary/5'
-                          : 'border-border bg-card hover:bg-white/[0.01]'
+                          : 'border-border bg-card hover:bg-elevated/60'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className={`p-1.5 rounded-lg border ${isSel ? 'border-primary/20 bg-primary/10 text-primary' : 'border-border bg-white/5 text-muted-foreground'}`}>
+                        <div className={`p-1.5 rounded-lg border ${isSel ? 'border-primary/20 bg-primary/10 text-primary' : 'border-border bg-elevated/50 text-muted-foreground'}`}>
                           <Icon className="h-4.5 w-4.5 shrink-0" />
                         </div>
                         <div className="min-w-0">
@@ -492,7 +497,7 @@ export default function CodeGeneratorPage() {
             >
               {isGenerating ? (
                 <>
-                  <RefreshCw className="h-4 w-4 animate-spin text-white" />
+                  <RefreshCw className="h-4 w-4 animate-spin text-foreground" />
                   Compiling {stage.toUpperCase()}...
                 </>
               ) : (
@@ -536,10 +541,10 @@ export default function CodeGeneratorPage() {
                 <span className="text-xs text-muted-foreground">AI compiling code workspace...</span>
               </div>
             ) : activeFile ? (
-              <div className="rounded-2xl border border-border bg-[#0B0F19] overflow-hidden flex flex-col shadow-2xl h-[520px]">
+              <div className="rounded-2xl border border-border bg-[var(--code-bg)] overflow-hidden flex flex-col shadow-2xl h-[520px]">
                 
                 {/* Editor Tab Bar */}
-                <div className="flex items-center justify-between px-4 py-3 border-b border-white/5 bg-[#070A10] gap-2">
+                <div className="flex items-center justify-between px-4 py-3 border-b border-border/70 bg-[var(--code-header)] gap-2">
                   <div className="flex items-center gap-1.5 overflow-x-auto min-w-0">
                     {generatedFiles.map((file, idx) => (
                       <button
@@ -549,7 +554,7 @@ export default function CodeGeneratorPage() {
                         className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                           idx === activeFileIdx
                             ? 'bg-primary/20 text-primary border border-primary/30'
-                            : 'text-slate-400 hover:text-white border border-transparent'
+                            : 'text-slate-400 hover:text-foreground border border-transparent'
                         }`}
                       >
                         <FileCode className="h-3.5 w-3.5" />
@@ -560,13 +565,13 @@ export default function CodeGeneratorPage() {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleCopyCode(activeFile.content, activeFileIdx)}
-                      className="p-1.5 rounded-lg border border-white/10 hover:border-white/20 text-slate-400 hover:text-white transition-all cursor-pointer bg-white/5"
+                      className="p-1.5 rounded-lg border border-border hover:border-primary/50 text-slate-400 hover:text-foreground transition-all cursor-pointer bg-elevated/50"
                     >
                       {copiedFileIdx === activeFileIdx ? <Check className="h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5" />}
                     </button>
                     <button
                       onClick={() => handleDownloadFile(activeFile)}
-                      className="p-1.5 rounded-lg border border-white/10 hover:border-white/20 text-slate-400 hover:text-white transition-all cursor-pointer bg-white/5"
+                      className="p-1.5 rounded-lg border border-border hover:border-primary/50 text-slate-400 hover:text-foreground transition-all cursor-pointer bg-elevated/50"
                     >
                       <Download className="h-3.5 w-3.5" />
                     </button>
@@ -582,7 +587,7 @@ export default function CodeGeneratorPage() {
                 </div>
 
                 {/* Bottom Bar */}
-                <div className="flex items-center justify-between px-4 py-2 bg-[#070A10] border-t border-white/5 text-[10px] text-slate-500 font-bold select-none">
+                <div className="flex items-center justify-between px-4 py-2 bg-[var(--code-header)] border-t border-border/70 text-[10px] text-slate-500 font-bold select-none">
                   <div className="flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-emerald-500" />
                     <span>Generated{generationSeconds !== null ? ` • ${generationSeconds}s` : ''}</span>

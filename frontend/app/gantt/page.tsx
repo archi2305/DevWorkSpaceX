@@ -289,19 +289,19 @@ export default function GanttPage() {
   return (
     <MainLayout>
       <div className="mx-auto max-w-7xl space-y-6 text-left">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.06] pb-5">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
           <div>
-            <h1 className="flex items-center gap-2 text-2xl font-bold text-[#F5F5F5]">
-              <Grid className="h-6 w-6 text-[#5BB98C]" /> Gantt Chart
+            <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground">
+              <Grid className="h-6 w-6 text-primary" /> Gantt Chart
             </h1>
-            <p className="mt-1 text-xs text-[#A7ADB5]">Projects, milestones, tasks, and PostgreSQL-backed dependencies in one interactive timeline.</p>
+            <p className="mt-1 text-xs text-muted-foreground">Projects, milestones, tasks, and PostgreSQL-backed dependencies in one interactive timeline.</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <select
               value={selectedProjectId}
               onChange={(event) => setSelectedProjectId(event.target.value)}
-              className="rounded-xl border border-white/[0.06] bg-[#171A1D] px-3.5 py-2.5 text-xs text-[#F5F5F5] outline-none"
+              className="rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs text-foreground outline-none"
             >
               <option value="all">All Projects</option>
               {projects.map((project) => (
@@ -309,13 +309,13 @@ export default function GanttPage() {
               ))}
             </select>
 
-            <div className="flex items-center rounded-xl border border-white/[0.06] bg-[#171A1D] p-1">
+            <div className="flex items-center rounded-xl border border-border bg-card p-1">
               {zoomLevels.map((level) => (
                 <button
                   key={level}
                   onClick={() => setZoom(level)}
                   className={`rounded-lg px-3 py-1.5 text-[10px] font-bold uppercase transition-colors ${
-                    zoom === level ? 'bg-[#5BB98C] text-[#111315]' : 'text-[#A7ADB5] hover:text-white'
+                    zoom === level ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   {level}
@@ -326,44 +326,44 @@ export default function GanttPage() {
         </header>
 
         <section className="grid grid-cols-1 gap-4 md:grid-cols-4">
-          <div className="rounded-xl border border-white/[0.06] bg-[#171A1D] p-4">
-            <p className="text-[10px] font-bold uppercase text-[#7E848C]">Projects</p>
-            <p className="mt-1 text-2xl font-bold text-white">{visibleProjects.length}</p>
+          <div className="rounded-xl border border-border bg-card p-4">
+            <p className="text-[10px] font-bold uppercase text-muted-foreground">Projects</p>
+            <p className="mt-1 text-2xl font-bold text-foreground">{visibleProjects.length}</p>
           </div>
-          <div className="rounded-xl border border-white/[0.06] bg-[#171A1D] p-4">
-            <p className="text-[10px] font-bold uppercase text-[#7E848C]">Milestones</p>
-            <p className="mt-1 text-2xl font-bold text-white">{milestones.length}</p>
+          <div className="rounded-xl border border-border bg-card p-4">
+            <p className="text-[10px] font-bold uppercase text-muted-foreground">Milestones</p>
+            <p className="mt-1 text-2xl font-bold text-foreground">{milestones.length}</p>
           </div>
-          <div className="rounded-xl border border-white/[0.06] bg-[#171A1D] p-4">
-            <p className="text-[10px] font-bold uppercase text-[#7E848C]">Tasks</p>
-            <p className="mt-1 text-2xl font-bold text-white">{tasks.length}</p>
+          <div className="rounded-xl border border-border bg-card p-4">
+            <p className="text-[10px] font-bold uppercase text-muted-foreground">Tasks</p>
+            <p className="mt-1 text-2xl font-bold text-foreground">{tasks.length}</p>
           </div>
-          <div className="rounded-xl border border-white/[0.06] bg-[#171A1D] p-4">
-            <p className="text-[10px] font-bold uppercase text-[#7E848C]">Dependencies</p>
-            <p className="mt-1 text-2xl font-bold text-white">{dependencies.length}</p>
+          <div className="rounded-xl border border-border bg-card p-4">
+            <p className="text-[10px] font-bold uppercase text-muted-foreground">Dependencies</p>
+            <p className="mt-1 text-2xl font-bold text-foreground">{dependencies.length}</p>
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-2xl border border-white/[0.06] bg-[#171A1D] shadow-lg">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] bg-[#111315]/60 px-4 py-3">
-            <span className="flex items-center gap-2 text-xs text-[#A7ADB5]">
-              <CalendarDays className="h-4 w-4 text-[#5BB98C]" />
+        <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background/60 px-4 py-3">
+            <span className="flex items-center gap-2 text-xs text-muted-foreground">
+              <CalendarDays className="h-4 w-4 text-primary" />
               Drag task bars to move dates. Resize task bars to change duration. Project and milestone rows are read-only.
             </span>
-            <span className="flex items-center gap-2 text-xs text-[#A7ADB5]">
-              <GitBranch className="h-4 w-4 text-[#5BB98C]" /> Dependency arrows are loaded from PostgreSQL.
+            <span className="flex items-center gap-2 text-xs text-muted-foreground">
+              <GitBranch className="h-4 w-4 text-primary" /> Dependency arrows are loaded from PostgreSQL.
             </span>
           </div>
 
           {isLoading ? (
-            <div className="flex items-center justify-center gap-2 py-16 text-sm text-[#A7ADB5]">
-              <Loader className="h-5 w-5 animate-spin text-[#5BB98C]" /> Loading Gantt data...
+            <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
+              <Loader className="h-5 w-5 animate-spin text-primary" /> Loading Gantt data...
             </div>
           ) : rows.length === 0 ? (
             <div className="py-16 text-center">
-              <ZoomIn className="mx-auto h-10 w-10 text-[#7E848C]" />
-              <p className="mt-3 text-sm font-semibold text-white">No timeline data available.</p>
-              <p className="mt-1 text-xs text-[#A7ADB5]">Create projects, milestones, and tasks to populate the chart.</p>
+              <ZoomIn className="mx-auto h-10 w-10 text-muted-foreground" />
+              <p className="mt-3 text-sm font-semibold text-foreground">No timeline data available.</p>
+              <p className="mt-1 text-xs text-muted-foreground">Create projects, milestones, and tasks to populate the chart.</p>
             </div>
           ) : (
             <div className="gantt-container overflow-auto">
@@ -373,12 +373,12 @@ export default function GanttPage() {
         </section>
 
         {selectedRow && (
-          <section className="rounded-xl border border-white/[0.06] bg-[#171A1D] p-4">
-            <p className="text-[10px] font-bold uppercase text-[#7E848C]">Selected</p>
-            <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-white">
+          <section className="rounded-xl border border-border bg-card p-4">
+            <p className="text-[10px] font-bold uppercase text-muted-foreground">Selected</p>
+            <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-foreground">
               <span className="font-bold">{selectedRow.name}</span>
-              <span className="text-[#A7ADB5]">{selectedRow.start} to {selectedRow.end}</span>
-              <span className="text-[#5BB98C]">{Math.round(selectedRow.progress || 0)}%</span>
+              <span className="text-muted-foreground">{selectedRow.start} to {selectedRow.end}</span>
+              <span className="text-primary">{Math.round(selectedRow.progress || 0)}%</span>
             </div>
           </section>
         )}

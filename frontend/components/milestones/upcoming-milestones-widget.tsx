@@ -28,13 +28,13 @@ export function UpcomingMilestonesWidget() {
 
   if (isLoading) {
     return (
-      <div className="p-6 rounded-lg border border-white/5 bg-white/[0.02]">
+      <div className="p-6 rounded-lg border border-border/70 bg-elevated/40">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold">Upcoming Milestones</h3>
         </div>
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-16 rounded-lg bg-white/5 animate-pulse" />
+            <div key={i} className="h-16 rounded-lg bg-elevated/50 animate-pulse" />
           ))}
         </div>
       </div>
@@ -43,7 +43,7 @@ export function UpcomingMilestonesWidget() {
 
   if (!milestones || milestones.length === 0) {
     return (
-      <div className="p-6 rounded-lg border border-white/5 bg-white/[0.02]">
+      <div className="p-6 rounded-lg border border-border/70 bg-elevated/40">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold">Upcoming Milestones</h3>
         </div>
@@ -57,7 +57,7 @@ export function UpcomingMilestonesWidget() {
   }
 
   return (
-    <div className="p-6 rounded-lg border border-white/5 bg-white/[0.02]">
+    <div className="p-6 rounded-lg border border-border/70 bg-elevated/40">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-semibold">Upcoming Milestones</h3>
         <Link href="/milestones" className="text-sm text-primary hover:underline flex items-center">
@@ -74,14 +74,14 @@ export function UpcomingMilestonesWidget() {
           return (
             <div
               key={milestone.milestone_id}
-              className="p-4 rounded-lg border border-white/5 bg-white/[0.02] hover:bg-white/[0.04] transition-colors"
+              className="p-4 rounded-lg border border-border/70 bg-elevated/40 hover:bg-elevated/60 transition-colors"
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <h4 className="font-medium text-sm mb-1">{milestone.title}</h4>
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     {milestone.due_date && (
-                      <div className={`flex items-center gap-1 ${overdue ? 'text-red-400' : ''}`}>
+                      <div className={`flex items-center gap-1 ${overdue ? 'text-red-700 dark:text-red-400' : ''}`}>
                         {overdue ? (
                           <AlertCircle className="h-3 w-3" />
                         ) : (
@@ -103,7 +103,7 @@ export function UpcomingMilestonesWidget() {
               </div>
 
               {/* Progress bar */}
-              <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-elevated rounded-full overflow-hidden">
                 <div
                   className={`h-full transition-all ${overdue ? 'bg-red-500' : 'bg-primary'}`}
                   style={{ width: `${milestone.completion_percentage}%` }}
@@ -113,9 +113,9 @@ export function UpcomingMilestonesWidget() {
               {/* Status badge */}
               <div className="mt-2">
                 <span className={`text-xs px-2 py-1 rounded-full ${
-                  milestone.status === 'Active' ? 'bg-blue-500/10 text-blue-400' :
+                  milestone.status === 'Active' ? 'bg-blue-500/10 text-blue-700 dark:text-blue-400' :
                   milestone.status === 'Planned' ? 'bg-gray-500/10 text-gray-400' :
-                  'bg-green-500/10 text-green-400'
+                  'bg-green-500/10 text-emerald-700 dark:text-emerald-400'
                 }`}>
                   {milestone.status}
                 </span>

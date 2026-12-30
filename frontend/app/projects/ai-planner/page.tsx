@@ -30,7 +30,8 @@ import {
   ApiDesignResponse,
   ArchitectureResponse,
   createBlueprint,
-  updateBlueprint
+  updateBlueprint,
+  getBlueprintDetail
 } from '@/services/ai'
 
 import { PlannerForm } from '@/components/ai/PlannerForm'
@@ -44,21 +45,31 @@ import { ArchitectureSection } from '@/components/ai/ArchitectureSection'
 import { AIChatPanel } from '@/components/ai/AIChatPanel'
 
 interface CompleteBlueprint {
-  project_plan: ProjectPlanResponse
-  milestone_plan: MilestonePlanResponse
-  database_design: DatabaseDesignResponse
-  api_design: ApiDesignResponse
-  architecture: ArchitectureResponse
+  project_plan?: ProjectPlanResponse
+  milestone_plan?: MilestonePlanResponse
+  database_design?: DatabaseDesignResponse
+  api_design?: ApiDesignResponse
+  architecture?: ArchitectureResponse
 }
 
-type GenerationStep =
-  | 'idle'
-  | 'project-plan'
-  | 'milestone'
-  | 'database'
-  | 'api'
-  | 'architecture'
-  | 'ready'
+type SectionStep = 'project-plan' | 'milestone' | 'database' | 'api' | 'architecture'
+type GenerationStep = 'idle' | SectionStep | 'ready'
+
+const STEP_LABELS: Record<SectionStep, string> = {
+  'project-plan': 'Project Plan',
+  milestone: 'Milestone Plan',
+  database: 'Database Design',
+  api: 'API Specification',
+  architecture: 'System Architecture',
+}
+
+const STEP_TO_SUBTAB: Record<SectionStep, 'overview' | 'stack' | 'features' | 'database' | 'api' | 'architecture' | 'milestones'> = {
+  'project-plan': 'overview',
+  milestone: 'milestones',
+  database: 'database',
+  api: 'api',
+  architecture: 'architecture',
+}
 
 export default function AIArchitectPage() {
   const [prompt, setPrompt] = useState('Build a collaborative task management board with real-time sync')
@@ -68,7 +79,9 @@ export default function AIArchitectPage() {
   const [techStackInput, setTechStackInput] = useState('Next.js, FastAPI, PostgreSQL')
 
   const [step, setStep] = useState<GenerationStep>('idle')
+  const [failedStep, setFailedStep] = useState<SectionStep | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [saveWarning, setSaveWarning] = useState<string | null>(null)
   const [blueprint, setBlueprint] = useState<CompleteBlueprint | null>(null)
   
   const [activeTab, setActiveTab] = useState<'planner' | 'blueprint'>('planner')
@@ -80,6 +93,29 @@ export default function AIArchitectPage() {
     if (queryPrompt && queryPrompt.trim()) {
       setPrompt(queryPrompt.trim())
       setActiveTab('planner')
+      return
+    }
+    const queryBpId = params.get('blueprint_id')
+    if (queryBpId) {
+      getBlueprintDetail(queryBpId)
+        .then((detail) => {
+          const combined: CompleteBlueprint = {
+            project_plan: detail.overview || undefined,
+            milestone_plan: detail.milestones || undefined,
+            database_design: detail.database_design || undefined,
+            api_design: detail.api_design || undefined,
+            architecture: detail.architecture || undefined,
+          }
+          localStorage.setItem('devworkspace_active_blueprint_id', detail.id)
+          localStorage.setItem('devworkspace_active_blueprint', JSON.stringify(combined))
+          setBlueprint(combined)
+          setStep('ready')
+          setActiveTab('blueprint')
+        })
+        .catch(() => {
+          localStorage.removeItem('devworkspace_active_blueprint_id')
+          setError('The requested blueprint could not be found. Create a new blueprint below.')
+        })
       return
     }
     const saved = localStorage.getItem('devworkspace_active_blueprint')
@@ -94,112 +130,206 @@ export default function AIArchitectPage() {
     }
   }, [])
 
-  const handleGenerate = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault()
-    if (!prompt.trim()) return
+  const persistBlueprintState = async (draft: CompleteBlueprint, isComplete: boolean) => {
+    localStorage.setItem('devworkspace_active_blueprint', JSON.stringify(draft))
+    if (!draft.project_plan) return
+    try {
+      setSaveWarning(null)
+      const savedId = localStorage.getItem('devworkspace_active_blueprint_id')
+      const payload = {
+        title: draft.project_plan.title,
+        description: draft.project_plan.description,
+        status: isComplete ? 'Completed' : 'Draft',
+        overview: draft.project_plan,
+        tech_stack: draft.project_plan.tech_stack,
+        features: draft.project_plan.features,
+        database_design: draft.database_design,
+        api_design: draft.api_design,
+        architecture: draft.architecture,
+        milestones: draft.milestone_plan,
+      }
+      if (savedId) {
+        await updateBlueprint(savedId, payload)
+      } else {
+        const res = await createBlueprint(payload)
+        localStorage.setItem('devworkspace_active_blueprint_id', res.id)
+      }
+    } catch (saveErr) {
+      console.error('Failed to auto-save blueprint', saveErr)
+      setSaveWarning('Blueprint generated, but auto-saving to your workspace failed. Please retry saving.')
+    }
+  }
+
+  const runPipelineFrom = async (startStep: SectionStep, existing: CompleteBlueprint = {}) => {
+    const current: CompleteBlueprint = { ...existing }
+    const order: SectionStep[] = ['project-plan', 'milestone', 'database', 'api', 'architecture']
+    const startIdx = order.indexOf(startStep)
 
     setError(null)
-    setBlueprint(null)
-    setStep('project-plan')
-    setActiveTab('planner')
+    setFailedStep(null)
+    setSaveWarning(null)
 
+    let activeStep: SectionStep = startStep
     try {
-      const projectPlan = await generateProjectPlan({
-        idea: prompt,
-        project_type: projectType,
-        difficulty,
-        timeline,
-        preferred_stack: techStackInput || undefined
-      })
-
-      setStep('milestone')
-      const firstMilestone = projectPlan.milestones?.[0] || 'Initial Setup'
-      const milestonePlan = await generateMilestonePlan({
-        project_title: projectPlan.title,
-        milestone: firstMilestone,
-        preferred_stack: techStackInput || undefined
-      })
-
-      setStep('database')
-      const databaseDesign = await generateDatabaseDesign({
-        project_title: projectPlan.title,
-        description: projectPlan.description,
-        preferred_database: projectPlan.tech_stack?.database || techStackInput || undefined
-      })
-
-      setStep('api')
-      const tablesList = databaseDesign.tables?.map((t) => t.name) || []
-      const apiDesign = await generateApiDesign({
-        project_title: projectPlan.title,
-        description: projectPlan.description,
-        database_tables: tablesList
-      })
-
-      setStep('architecture')
-      const resourceNames = apiDesign.resources?.map((r) => r.name) || []
-      const architecture = await generateArchitecture({
-        project_title: projectPlan.title,
-        description: projectPlan.description,
-        tech_stack: projectPlan.tech_stack,
-        database_tables: tablesList,
-        api_resources: resourceNames
-      })
-
-      const combinedBlueprint = {
-        project_plan: projectPlan,
-        milestone_plan: milestonePlan,
-        database_design: databaseDesign,
-        api_design: apiDesign,
-        architecture: architecture
-      }
-      setBlueprint(combinedBlueprint)
-      localStorage.setItem('devworkspace_active_blueprint', JSON.stringify(combinedBlueprint))
-      
-      try {
-        const savedId = localStorage.getItem('devworkspace_active_blueprint_id')
-        const payload = {
-          title: projectPlan.title,
-          description: projectPlan.description,
-          status: 'Draft',
-          overview: projectPlan,
-          tech_stack: projectPlan.tech_stack,
-          features: projectPlan.features,
-          database_design: databaseDesign,
-          api_design: apiDesign,
-          architecture: architecture,
-          milestones: milestonePlan
-        }
-        if (savedId) {
-          await updateBlueprint(savedId, payload)
-        } else {
-          const res = await createBlueprint(payload)
-          localStorage.setItem('devworkspace_active_blueprint_id', res.id)
-        }
-      } catch (saveErr) {
-        console.error('Failed to auto-save blueprint', saveErr)
+      if (startIdx <= 0 || !current.project_plan) {
+        activeStep = 'project-plan'
+        setStep('project-plan')
+        current.project_plan = await generateProjectPlan({
+          idea: prompt,
+          project_type: projectType,
+          difficulty,
+          timeline,
+          preferred_stack: techStackInput || undefined,
+        })
+        setBlueprint({ ...current })
+        localStorage.setItem('devworkspace_active_blueprint', JSON.stringify(current))
       }
 
+      if (startIdx <= 1 || !current.milestone_plan) {
+        activeStep = 'milestone'
+        setStep('milestone')
+        const firstMilestone = current.project_plan.milestones?.[0] || 'Initial Setup'
+        current.milestone_plan = await generateMilestonePlan({
+          project_title: current.project_plan.title,
+          milestone: firstMilestone,
+          preferred_stack: techStackInput || undefined,
+        })
+        setBlueprint({ ...current })
+        localStorage.setItem('devworkspace_active_blueprint', JSON.stringify(current))
+      }
+
+      if (startIdx <= 2 || !current.database_design) {
+        activeStep = 'database'
+        setStep('database')
+        current.database_design = await generateDatabaseDesign({
+          project_title: current.project_plan.title,
+          description: current.project_plan.description,
+          preferred_database: current.project_plan.tech_stack?.database || techStackInput || undefined,
+        })
+        setBlueprint({ ...current })
+        localStorage.setItem('devworkspace_active_blueprint', JSON.stringify(current))
+      }
+
+      if (startIdx <= 3 || !current.api_design) {
+        activeStep = 'api'
+        setStep('api')
+        const tablesList = current.database_design.tables?.map((t) => t.name) || []
+        current.api_design = await generateApiDesign({
+          project_title: current.project_plan.title,
+          description: current.project_plan.description,
+          database_tables: tablesList,
+        })
+        setBlueprint({ ...current })
+        localStorage.setItem('devworkspace_active_blueprint', JSON.stringify(current))
+      }
+
+      if (startIdx <= 4 || !current.architecture) {
+        activeStep = 'architecture'
+        setStep('architecture')
+        const tablesList = current.database_design.tables?.map((t) => t.name) || []
+        const resourceNames = current.api_design.resources?.map((r) => r.name) || []
+        current.architecture = await generateArchitecture({
+          project_title: current.project_plan.title,
+          description: current.project_plan.description,
+          tech_stack: current.project_plan.tech_stack,
+          database_tables: tablesList,
+          api_resources: resourceNames,
+        })
+        setBlueprint({ ...current })
+      }
+
+      await persistBlueprintState(current, true)
       setStep('ready')
       setActiveTab('blueprint')
     } catch (err: any) {
-      setError(formatApiError(err, 'An error occurred during blueprint generation. Please try again.'))
+      // Preserve every successfully generated section instead of discarding the blueprint.
+      const hasAnySection = Boolean(
+        current.project_plan ||
+          current.milestone_plan ||
+          current.database_design ||
+          current.api_design ||
+          current.architecture
+      )
+      if (hasAnySection) {
+        setBlueprint({ ...current })
+        await persistBlueprintState(current, false)
+        setActiveTab('blueprint')
+        setBlueprintSubTab(STEP_TO_SUBTAB[activeStep])
+      }
+      setFailedStep(activeStep)
+      setError(
+        formatApiError(
+          err,
+          `${STEP_LABELS[activeStep]} could not be generated right now. Please retry this section.`
+        )
+      )
       setStep('idle')
     }
   }
 
+  const handleGenerate = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault()
+    if (!prompt.trim()) return
+    localStorage.removeItem('devworkspace_active_blueprint_id')
+    setBlueprint(null)
+    setActiveTab('planner')
+    await runPipelineFrom('project-plan', {})
+  }
+
+  const handleRetrySection = async (targetStep: SectionStep) => {
+    if (!blueprint && targetStep !== 'project-plan') return
+    await runPipelineFrom(targetStep, blueprint || {})
+  }
+
   const handleDownloadJson = () => {
     if (!blueprint) return
+    const titleSlug = (blueprint.project_plan?.title || 'project').toLowerCase().replace(/\s+/g, '_')
     const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(blueprint, null, 2))
     const downloadAnchor = document.createElement('a')
     downloadAnchor.setAttribute('href', dataStr)
-    downloadAnchor.setAttribute('download', `${blueprint.project_plan.title.toLowerCase().replace(/\s+/g, '_')}_blueprint.json`)
+    downloadAnchor.setAttribute('download', `${titleSlug}_blueprint.json`)
     document.body.appendChild(downloadAnchor)
     downloadAnchor.click()
     downloadAnchor.remove()
   }
 
   const handleExportMarkdown = () => {
-    if (!blueprint) return
+    if (!blueprint?.project_plan) return
+    const dbTablesMd = blueprint.database_design?.tables
+      ? blueprint.database_design.tables
+          .map(
+            (table) => `
+#### Table: ${table.name}
+*Description*: ${table.description}
+*Columns*:
+${table.columns.map((c) => `- \`${c.name}\` (${c.type}) ${c.primary_key ? '[PK]' : ''} ${c.nullable ? '[Null]' : '[Not Null]'} ${c.unique ? '[Unique]' : ''}`).join('\n')}
+`
+          )
+          .join('\n')
+      : '_Not generated yet._'
+
+    const apiMd = blueprint.api_design
+      ? `Base URL: \`${blueprint.api_design.base_url}\`
+Authentication: ${blueprint.api_design.authentication.login.description} (${blueprint.api_design.authentication.login.method} ${blueprint.api_design.authentication.login.path})
+
+### Endpoints
+${blueprint.api_design.resources
+  .map(
+    (res) => `
+#### Resource: ${res.name}
+${res.endpoints.map((e) => `- **${e.method}** \`${e.path}\` : ${e.description}`).join('\n')}
+`
+  )
+  .join('\n')}`
+      : '_Not generated yet._'
+
+    const archMd = blueprint.architecture
+      ? `- **Style**: ${blueprint.architecture.architecture_style}
+- **Core Modules**: ${blueprint.architecture.modules.join(', ')}
+- **External Dependencies**: ${blueprint.architecture.external_services.join(', ') || 'None'}
+- **Communication Flow**: ${blueprint.architecture.communication}`
+      : '_Not generated yet._'
+
     const mdContent = `
 # Software Engineering Blueprint: ${blueprint.project_plan.title}
 
@@ -216,31 +346,16 @@ ${blueprint.project_plan.description}
 - **Database**: ${blueprint.project_plan.tech_stack.database}
 
 ## 3. Database Design Details
-Selected Database: ${blueprint.database_design.database}
+Selected Database: ${blueprint.database_design?.database || 'Pending'}
 
 ### Tables
-${blueprint.database_design.tables.map((table) => `
-#### Table: ${table.name}
-*Description*: ${table.description}
-*Columns*:
-${table.columns.map((c) => `- \`${c.name}\` (${c.type}) ${c.primary_key ? '[PK]' : ''} ${c.nullable ? '[Null]' : '[Not Null]'} ${c.unique ? '[Unique]' : ''}`).join('\n')}
-`).join('\n')}
+${dbTablesMd}
 
 ## 4. API Design Specs
-Base URL: \`${blueprint.api_design.base_url}\`
-Authentication: ${blueprint.api_design.authentication.login.description} (${blueprint.api_design.authentication.login.method} ${blueprint.api_design.authentication.login.path})
-
-### Endpoints
-${blueprint.api_design.resources.map((res) => `
-#### Resource: ${res.name}
-${res.endpoints.map((e) => `- **${e.method}** \`${e.path}\` : ${e.description}`).join('\n')}
-`).join('\n')}
+${apiMd}
 
 ## 5. System Architecture Layout
-- **Style**: ${blueprint.architecture.architecture_style}
-- **Core Modules**: ${blueprint.architecture.modules.join(', ')}
-- **External Dependencies**: ${blueprint.architecture.external_services.join(', ')}
-- **Communication Flow**: ${blueprint.architecture.communication}
+${archMd}
     `
     const dataStr = 'data:text/markdown;charset=utf-8,' + encodeURIComponent(mdContent.trim())
     const downloadAnchor = document.createElement('a')
@@ -274,7 +389,7 @@ ${res.endpoints.map((e) => `- **${e.method}** \`${e.path}\` : ${e.description}`)
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   onClick={handleDownloadJson}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#09090b] border border-border text-xs text-muted-foreground hover:text-white transition-all cursor-pointer"
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-input border border-border text-xs text-muted-foreground hover:text-foreground transition-all cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5" /> JSON
                 </button>
@@ -305,7 +420,7 @@ ${res.endpoints.map((e) => `- **${e.method}** \`${e.path}\` : ${e.description}`)
                 const isAct = s.id === step
                 return (
                   <div key={s.id} className="space-y-1">
-                    <div className="h-1 rounded-full bg-white/5 relative overflow-hidden">
+                    <div className="h-1 rounded-full bg-elevated/50 relative overflow-hidden">
                       {isDone && <div className="absolute inset-0 bg-primary" />}
                       {isAct && <div className="absolute inset-0 bg-primary animate-pulse" />}
                     </div>
@@ -344,13 +459,30 @@ ${res.endpoints.map((e) => `- **${e.method}** \`${e.path}\` : ${e.description}`)
           </div>
 
           <div className="space-y-6">
+            {error && (
+              <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-sm text-red-700 dark:text-red-400 font-medium">{error}</p>
+                {failedStep && (
+                  <button
+                    type="button"
+                    onClick={() => handleRetrySection(failedStep)}
+                    disabled={isGenerating}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 px-3.5 py-2 text-xs font-bold text-red-200 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+                  >
+                    <RefreshCw className={`h-3.5 w-3.5 ${isGenerating ? 'animate-spin' : ''}`} />
+                    Retry {STEP_LABELS[failedStep]}
+                  </button>
+                )}
+              </div>
+            )}
+            {saveWarning && (
+              <div className="p-3.5 rounded-xl border border-amber-500/20 bg-amber-500/10 text-xs text-amber-700 dark:text-amber-300 font-medium">
+                {saveWarning}
+              </div>
+            )}
+
             {activeTab === 'planner' ? (
               <div className="space-y-6">
-                {error && (
-                  <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/10 text-sm text-red-400 font-medium">
-                    {error}
-                  </div>
-                )}
                 <PlannerForm
                   prompt={prompt}
                   setPrompt={setPrompt}
@@ -392,31 +524,33 @@ ${res.endpoints.map((e) => `- **${e.method}** \`${e.path}\` : ${e.description}`)
                   {/* Blueprint subtabs bar */}
                   <div className="flex flex-wrap gap-2 text-xs font-bold">
                     {[
-                      { id: 'overview', label: 'Overview' },
-                      { id: 'stack', label: 'Tech Stack' },
-                      { id: 'features', label: 'Features' },
-                      { id: 'database', label: 'Database Design' },
-                      { id: 'api', label: 'API Specs' },
-                      { id: 'architecture', label: 'Architecture' },
-                      { id: 'milestones', label: 'Milestones' }
+                      { id: 'overview', label: 'Overview', ready: Boolean(blueprint.project_plan) },
+                      { id: 'stack', label: 'Tech Stack', ready: Boolean(blueprint.project_plan?.tech_stack) },
+                      { id: 'features', label: 'Features', ready: Boolean(blueprint.project_plan?.features) },
+                      { id: 'database', label: 'Database Design', ready: Boolean(blueprint.database_design) },
+                      { id: 'api', label: 'API Specs', ready: Boolean(blueprint.api_design) },
+                      { id: 'architecture', label: 'Architecture', ready: Boolean(blueprint.architecture) },
+                      { id: 'milestones', label: 'Milestones', ready: Boolean(blueprint.milestone_plan) },
                     ].map((tab) => (
                       <button
                         key={tab.id}
+                        type="button"
                         onClick={() => setBlueprintSubTab(tab.id as any)}
-                        className={`px-4 py-2 rounded-lg border transition-all cursor-pointer ${
+                        className={`px-4 py-2 rounded-lg border transition-all cursor-pointer flex items-center gap-1.5 ${
                           blueprintSubTab === tab.id
                             ? 'border-primary bg-primary/5 text-primary'
                             : 'border-border bg-card text-muted-foreground hover:text-foreground'
                         }`}
                       >
                         {tab.label}
+                        {!tab.ready && <span className="h-1.5 w-1.5 rounded-full bg-amber-400" title="Pending or failed" />}
                       </button>
                     ))}
                   </div>
 
                   {/* Render active subtab section */}
                   <div className="p-6 rounded-2xl border border-border bg-card">
-                    {blueprintSubTab === 'overview' && (
+                    {blueprintSubTab === 'overview' && blueprint.project_plan && (
                       <OverviewSection
                         title={blueprint.project_plan.title}
                         description={blueprint.project_plan.description}
@@ -426,38 +560,92 @@ ${res.endpoints.map((e) => `- **${e.method}** \`${e.path}\` : ${e.description}`)
                         preferredStack={techStackInput}
                       />
                     )}
-                    {blueprintSubTab === 'stack' && (
+                    {blueprintSubTab === 'stack' && blueprint.project_plan?.tech_stack && (
                       <TechStackSection
                         frontend={blueprint.project_plan.tech_stack.frontend}
                         backend={blueprint.project_plan.tech_stack.backend}
                         database={blueprint.project_plan.tech_stack.database}
                       />
                     )}
-                    {blueprintSubTab === 'features' && (
+                    {blueprintSubTab === 'features' && blueprint.project_plan && (
                       <FeaturesSection
                         features={blueprint.project_plan.features || []}
                       />
                     )}
                     {blueprintSubTab === 'database' && (
-                      <DatabaseSection
-                        databaseDesign={blueprint.database_design}
-                      />
+                      blueprint.database_design ? (
+                        <DatabaseSection databaseDesign={blueprint.database_design} />
+                      ) : (
+                        <div className="py-10 text-center space-y-3">
+                          <p className="text-sm text-muted-foreground">Database design has not been generated yet. Your other sections are safely preserved.</p>
+                          <button
+                            type="button"
+                            onClick={() => handleRetrySection('database')}
+                            disabled={isGenerating}
+                            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:opacity-90 cursor-pointer disabled:opacity-50"
+                          >
+                            <RefreshCw className={`h-3.5 w-3.5 ${isGenerating ? 'animate-spin' : ''}`} />
+                            Retry Database Design
+                          </button>
+                        </div>
+                      )
                     )}
                     {blueprintSubTab === 'api' && (
-                      <ApiSection
-                        apiDesign={blueprint.api_design}
-                      />
+                      blueprint.api_design ? (
+                        <ApiSection apiDesign={blueprint.api_design} />
+                      ) : (
+                        <div className="py-10 text-center space-y-3">
+                          <p className="text-sm text-muted-foreground">API specification has not been generated yet. Your completed sections are preserved.</p>
+                          <button
+                            type="button"
+                            onClick={() => handleRetrySection(blueprint.database_design ? 'api' : 'database')}
+                            disabled={isGenerating}
+                            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:opacity-90 cursor-pointer disabled:opacity-50"
+                          >
+                            <RefreshCw className={`h-3.5 w-3.5 ${isGenerating ? 'animate-spin' : ''}`} />
+                            Retry {blueprint.database_design ? 'API Specification' : 'Database Design'}
+                          </button>
+                        </div>
+                      )
                     )}
                     {blueprintSubTab === 'architecture' && (
-                      <ArchitectureSection
-                        architecture={blueprint.architecture}
-                      />
+                      blueprint.architecture ? (
+                        <ArchitectureSection architecture={blueprint.architecture} />
+                      ) : (
+                        <div className="py-10 text-center space-y-3">
+                          <p className="text-sm text-muted-foreground">System architecture has not been generated yet. Your completed sections are preserved.</p>
+                          <button
+                            type="button"
+                            onClick={() => handleRetrySection(blueprint.api_design ? 'architecture' : blueprint.database_design ? 'api' : 'database')}
+                            disabled={isGenerating}
+                            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:opacity-90 cursor-pointer disabled:opacity-50"
+                          >
+                            <RefreshCw className={`h-3.5 w-3.5 ${isGenerating ? 'animate-spin' : ''}`} />
+                            Retry {blueprint.api_design ? 'System Architecture' : blueprint.database_design ? 'API Specification' : 'Database Design'}
+                          </button>
+                        </div>
+                      )
                     )}
                     {blueprintSubTab === 'milestones' && (
-                      <MilestoneSection
-                        milestones={blueprint.project_plan.milestones || []}
-                        milestonePlan={blueprint.milestone_plan}
-                      />
+                      blueprint.milestone_plan ? (
+                        <MilestoneSection
+                          milestones={blueprint.project_plan?.milestones || []}
+                          milestonePlan={blueprint.milestone_plan}
+                        />
+                      ) : (
+                        <div className="py-10 text-center space-y-3">
+                          <p className="text-sm text-muted-foreground">Milestone plan has not been generated yet.</p>
+                          <button
+                            type="button"
+                            onClick={() => handleRetrySection('milestone')}
+                            disabled={isGenerating}
+                            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:opacity-90 cursor-pointer disabled:opacity-50"
+                          >
+                            <RefreshCw className={`h-3.5 w-3.5 ${isGenerating ? 'animate-spin' : ''}`} />
+                            Retry Milestone Plan
+                          </button>
+                        </div>
+                      )
                     )}
                   </div>
                 </div>
@@ -468,7 +656,17 @@ ${res.endpoints.map((e) => `- **${e.method}** \`${e.path}\` : ${e.description}`)
 
         {/* Right side companion AI Chat drawer */}
         <div className="w-[360px] shrink-0 hidden xl:block">
-          <AIChatPanel blueprint={blueprint} />
+          <AIChatPanel
+            blueprint={
+              blueprint?.project_plan &&
+              blueprint?.milestone_plan &&
+              blueprint?.database_design &&
+              blueprint?.api_design &&
+              blueprint?.architecture
+                ? blueprint
+                : null
+            }
+          />
         </div>
       </div>
     </MainLayout>

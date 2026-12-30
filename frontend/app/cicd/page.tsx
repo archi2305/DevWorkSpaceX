@@ -65,35 +65,35 @@ export default function CICDPage() {
       <div className="max-w-6xl mx-auto space-y-6">
         
         {/* Header section */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.06] pb-5 text-left">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5 text-left">
           <div>
-            <h1 className="text-2xl font-bold text-[#F5F5F5] flex items-center gap-2">
-              <Activity className="h-6 w-6 text-[#5BB98C]" /> CI/CD Actions Cockpit
+            <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+              <Activity className="h-6 w-6 text-primary" /> CI/CD Actions Cockpit
             </h1>
-            <p className="text-xs text-[#A7ADB5] mt-1">Real-time status updates, environment deployments, and build pipeline telemetry.</p>
+            <p className="text-xs text-muted-foreground mt-1">Real-time status updates, environment deployments, and build pipeline telemetry.</p>
           </div>
 
           <div className="flex items-center gap-3">
             <button
               onClick={handleManualSync}
-              className="p-2.5 rounded-xl border border-white/[0.06] bg-[#171A1D] hover:bg-[#23272B] text-white transition-colors cursor-pointer"
+              className="p-2.5 rounded-xl border border-border bg-card hover:bg-secondary text-foreground transition-colors cursor-pointer"
             >
               <RefreshCw className="h-4 w-4" />
             </button>
-            <span className="text-[9px] bg-[#5BB98C]/15 text-[#5BB98C] px-2 py-0.5 rounded font-bold uppercase">Actions Connected</span>
+            <span className="text-[9px] bg-primary/15 text-primary px-2 py-0.5 rounded font-bold uppercase">Actions Connected</span>
           </div>
         </div>
 
         {/* Repository selector */}
-        <div className="bg-[#171A1D] border border-white/[0.06] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="bg-card border border-border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3 text-left">
-            <Code className="h-5 w-5 text-[#A7ADB5]" />
+            <Code className="h-5 w-5 text-muted-foreground" />
             <div>
-              <label className="text-[10px] font-extrabold text-[#7E848C] uppercase tracking-wider block">Repository Scope</label>
+              <label className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider block">Repository Scope</label>
               <select
                 value={selectedRepoId}
                 onChange={(e) => setSelectedRepoId(e.target.value)}
-                className="bg-transparent border-none text-sm font-bold text-white outline-none cursor-pointer mt-0.5 focus:text-[#5BB98C]"
+                className="bg-transparent border-none text-sm font-bold text-foreground outline-none cursor-pointer mt-0.5 focus:text-primary"
               >
                 {repos.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -110,34 +110,34 @@ export default function CICDPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           
           {/* Build status */}
-          <div className="bg-[#171A1D] border border-white/[0.06] rounded-2xl p-5 text-left flex items-center justify-between shadow-md">
+          <div className="bg-card border border-border rounded-2xl p-5 text-left flex items-center justify-between shadow-md">
             <div>
-              <span className="text-[10px] font-bold text-[#7E848C] uppercase tracking-wider block">Latest Build Status</span>
-              <span className="text-xl font-extrabold text-white mt-1.5 block">{buildStatus}</span>
+              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Latest Build Status</span>
+              <span className="text-xl font-extrabold text-foreground mt-1.5 block">{buildStatus}</span>
             </div>
             {buildStatus === 'Passing' ? (
-              <CheckCircle2 className="h-8 w-8 text-[#5BB98C]" />
+              <CheckCircle2 className="h-8 w-8 text-primary" />
             ) : buildStatus === 'Failing' ? (
-              <XCircle className="h-8 w-8 text-red-400" />
+              <XCircle className="h-8 w-8 text-red-700 dark:text-red-400" />
             ) : (
-              <Clock className="h-8 w-8 text-[#7E848C]" />
+              <Clock className="h-8 w-8 text-muted-foreground" />
             )}
           </div>
 
           {/* Active deployments */}
-          <div className="bg-[#171A1D] border border-white/[0.06] rounded-2xl p-5 text-left flex items-center justify-between shadow-md">
+          <div className="bg-card border border-border rounded-2xl p-5 text-left flex items-center justify-between shadow-md">
             <div>
-              <span className="text-[10px] font-bold text-[#7E848C] uppercase tracking-wider block">Active Deployments</span>
-              <span className="text-xl font-extrabold text-white mt-1.5 block">{deploymentsCount} Environments</span>
+              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Active Deployments</span>
+              <span className="text-xl font-extrabold text-foreground mt-1.5 block">{deploymentsCount} Environments</span>
             </div>
-            <Server className="h-8 w-8 text-blue-400" />
+            <Server className="h-8 w-8 text-blue-700 dark:text-blue-400" />
           </div>
 
           {/* Pipeline failures */}
-          <div className="bg-[#171A1D] border border-white/[0.06] rounded-2xl p-5 text-left flex items-center justify-between shadow-md">
+          <div className="bg-card border border-border rounded-2xl p-5 text-left flex items-center justify-between shadow-md">
             <div>
-              <span className="text-[10px] font-bold text-[#7E848C] uppercase tracking-wider block">Build Failures Count</span>
-              <span className="text-xl font-extrabold text-white mt-1.5 block">{failuresCount} Failed Runs</span>
+              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Build Failures Count</span>
+              <span className="text-xl font-extrabold text-foreground mt-1.5 block">{failuresCount} Failed Runs</span>
             </div>
             <AlertTriangle className="h-8 w-8 text-yellow-500" />
           </div>
@@ -149,28 +149,28 @@ export default function CICDPage() {
           
           {/* Recent workflow runs table */}
           <div className="md:col-span-2 space-y-3">
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider text-left">Recent Actions Build Logs</h3>
+            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider text-left">Recent Actions Build Logs</h3>
             
             {loadingRuns ? (
-              <div className="flex h-48 items-center justify-center border border-white/[0.06] bg-[#171A1D] rounded-2xl">
-                <Loader className="h-5 w-5 text-[#5BB98C] animate-spin" />
+              <div className="flex h-48 items-center justify-center border border-border bg-card rounded-2xl">
+                <Loader className="h-5 w-5 text-primary animate-spin" />
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-3">
                 {runs.map((run) => (
-                  <div key={run.id} className="p-4 border border-white/[0.06] bg-[#171A1D] rounded-2xl flex flex-wrap items-center justify-between gap-4 text-left shadow-md">
+                  <div key={run.id} className="p-4 border border-border bg-card rounded-2xl flex flex-wrap items-center justify-between gap-4 text-left shadow-md">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         {run.conclusion === 'success' ? (
-                          <CheckCircle2 className="h-4 w-4 text-[#5BB98C]" />
+                          <CheckCircle2 className="h-4 w-4 text-primary" />
                         ) : run.conclusion === 'failure' ? (
-                          <XCircle className="h-4 w-4 text-red-400" />
+                          <XCircle className="h-4 w-4 text-red-700 dark:text-red-400" />
                         ) : (
                           <Clock className="h-4 w-4 text-yellow-500 animate-pulse" />
                         )}
-                        <span className="text-xs font-bold text-white">Run #{run.run_number}</span>
+                        <span className="text-xs font-bold text-foreground">Run #{run.run_number}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-[10px] text-[#7E848C]">
+                      <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
                         <span>Event: {run.event}</span>
                         <span>•</span>
                         <span>Created: {new Date(run.created_at).toLocaleString()}</span>
@@ -181,14 +181,14 @@ export default function CICDPage() {
                       href={run.html_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 border border-white/[0.08] hover:bg-[#1D2024] text-white text-[10px] font-bold rounded-xl flex items-center gap-1.5 transition-colors"
+                      className="px-3 py-1.5 border border-border hover:bg-elevated text-foreground text-[10px] font-bold rounded-xl flex items-center gap-1.5 transition-colors"
                     >
                       View Logs <ExternalLink className="h-3 w-3" />
                     </a>
                   </div>
                 ))}
                 {runs.length === 0 && (
-                  <div className="py-12 border border-dashed border-white/10 rounded-2xl text-[#7E848C] text-xs bg-[#171A1D]">
+                  <div className="py-12 border border-dashed border-border rounded-2xl text-muted-foreground text-xs bg-card">
                     No recent builds registered.
                   </div>
                 )}
@@ -198,30 +198,30 @@ export default function CICDPage() {
 
           {/* Sidebar environments tracker */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider text-left">Pipeline Deployments</h3>
+            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider text-left">Pipeline Deployments</h3>
             
             {loadingDeployments ? (
-              <div className="flex h-48 items-center justify-center border border-white/[0.06] bg-[#171A1D] rounded-2xl">
-                <Loader className="h-5 w-5 text-[#5BB98C] animate-spin" />
+              <div className="flex h-48 items-center justify-center border border-border bg-card rounded-2xl">
+                <Loader className="h-5 w-5 text-primary animate-spin" />
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-3">
                 {deployments.map((d) => (
-                  <div key={d.id} className="p-4 border border-white/[0.06] bg-[#171A1D] rounded-2xl text-left space-y-3 shadow-md">
+                  <div key={d.id} className="p-4 border border-border bg-card rounded-2xl text-left space-y-3 shadow-md">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-extrabold text-white uppercase">{d.environment}</span>
+                      <span className="text-xs font-extrabold text-foreground uppercase">{d.environment}</span>
                       <span className={`text-[9px] px-2 py-0.5 rounded font-bold uppercase ${
-                        d.status === 'success' ? 'bg-[#5BB98C]/15 text-[#5BB98C]' : 'bg-red-500/15 text-red-400'
+                        d.status === 'success' ? 'bg-primary/15 text-primary' : 'bg-red-500/15 text-red-700 dark:text-red-400'
                       }`}>{d.status}</span>
                     </div>
 
-                    <div className="text-[10px] text-[#A7ADB5] leading-relaxed">
+                    <div className="text-[10px] text-muted-foreground leading-relaxed">
                       Auto-triggered from `main` branch. Deployments are secure and verified.
                     </div>
                   </div>
                 ))}
                 {deployments.length === 0 && (
-                  <div className="py-12 border border-dashed border-white/10 rounded-2xl text-[#7E848C] text-xs bg-[#171A1D]">
+                  <div className="py-12 border border-dashed border-border rounded-2xl text-muted-foreground text-xs bg-card">
                     No active environments linked.
                   </div>
                 )}
@@ -229,10 +229,10 @@ export default function CICDPage() {
             )}
 
             {/* Future Ready Card */}
-            <div className="p-4 border border-[#5BB98C]/20 bg-[#5BB98C]/5 rounded-2xl text-left space-y-2">
-              <span className="text-[9px] bg-[#5BB98C]/15 text-[#5BB98C] px-2 py-0.5 rounded font-bold uppercase inline-block">Future Ready</span>
-              <h4 className="text-xs font-extrabold text-white">External Runner Actions Ready</h4>
-              <p className="text-[10px] text-[#A7ADB5] leading-relaxed">
+            <div className="p-4 border border-primary/20 bg-primary/5 rounded-2xl text-left space-y-2">
+              <span className="text-[9px] bg-primary/15 text-primary px-2 py-0.5 rounded font-bold uppercase inline-block">Future Ready</span>
+              <h4 className="text-xs font-extrabold text-foreground">External Runner Actions Ready</h4>
+              <p className="text-[10px] text-muted-foreground leading-relaxed">
                 Connect external builders via the project webhooks endpoint. Simulates automated pushes and test runs.
               </p>
             </div>
