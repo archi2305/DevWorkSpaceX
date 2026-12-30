@@ -1,4 +1,4 @@
-import { api } from './api'
+import { api, AI_REQUEST_TIMEOUT_MS } from './api'
 
 export interface AIChatResponse {
   conversation_id: string
@@ -31,10 +31,11 @@ export const aiService = {
    * Post prompt message to persistent PostgreSQL AI thread.
    */
   async chat(prompt: string, conversationId?: string): Promise<AIChatResponse> {
-    const response = await api.post<AIChatResponse>('/ai/chat', {
-      prompt,
-      conversation_id: conversationId || undefined,
-    })
+    const response = await api.post<AIChatResponse>(
+      '/ai/chat',
+      { prompt, conversation_id: conversationId || undefined },
+      { timeout: AI_REQUEST_TIMEOUT_MS }
+    )
     return response.data
   },
 
@@ -174,7 +175,7 @@ export async function generateProjectPlan(params: {
   timeline: string
   preferred_stack?: string
 }): Promise<ProjectPlanResponse> {
-  const response = await api.post<ProjectPlanResponse>('/api/ai/project-plan', params)
+  const response = await api.post<ProjectPlanResponse>('/api/ai/project-plan', params, { timeout: AI_REQUEST_TIMEOUT_MS })
   return response.data
 }
 
@@ -270,7 +271,7 @@ export async function generateMilestonePlan(params: {
   milestone: string
   preferred_stack?: string
 }): Promise<MilestonePlanResponse> {
-  const response = await api.post<MilestonePlanResponse>('/api/ai/milestone-plan', params)
+  const response = await api.post<MilestonePlanResponse>('/api/ai/milestone-plan', params, { timeout: AI_REQUEST_TIMEOUT_MS })
   return response.data
 }
 
@@ -279,7 +280,7 @@ export async function generateDatabaseDesign(params: {
   description: string
   preferred_database?: string
 }): Promise<DatabaseDesignResponse> {
-  const response = await api.post<DatabaseDesignResponse>('/api/ai/database-design', params)
+  const response = await api.post<DatabaseDesignResponse>('/api/ai/database-design', params, { timeout: AI_REQUEST_TIMEOUT_MS })
   return response.data
 }
 
@@ -288,7 +289,7 @@ export async function generateApiDesign(params: {
   description: string
   database_tables: string[]
 }): Promise<ApiDesignResponse> {
-  const response = await api.post<ApiDesignResponse>('/api/ai/api-design', params)
+  const response = await api.post<ApiDesignResponse>('/api/ai/api-design', params, { timeout: AI_REQUEST_TIMEOUT_MS })
   return response.data
 }
 
@@ -299,7 +300,7 @@ export async function generateArchitecture(params: {
   database_tables: string[]
   api_resources: string[]
 }): Promise<ArchitectureResponse> {
-  const response = await api.post<ArchitectureResponse>('/api/ai/architecture', params)
+  const response = await api.post<ArchitectureResponse>('/api/ai/architecture', params, { timeout: AI_REQUEST_TIMEOUT_MS })
   return response.data
 }
 
@@ -308,7 +309,7 @@ export interface ChatResponse {
 }
 
 export async function generateChat(message: string, projectContext?: any): Promise<ChatResponse> {
-  const response = await api.post<ChatResponse>('/api/ai/chat', { message, project_context: projectContext })
+  const response = await api.post<ChatResponse>('/api/ai/chat', { message, project_context: projectContext }, { timeout: AI_REQUEST_TIMEOUT_MS })
   return response.data
 }
 
@@ -334,7 +335,7 @@ export async function generateCode(params: {
   include_tests: boolean
   generate_doc: boolean
 }): Promise<CodeGenerationResponse> {
-  const response = await api.post<CodeGenerationResponse>('/api/ai/generate-code', params)
+  const response = await api.post<CodeGenerationResponse>('/api/ai/generate-code', params, { timeout: AI_REQUEST_TIMEOUT_MS })
   return response.data
 }
 
@@ -403,7 +404,7 @@ export async function generateDocumentation(params: {
   project_context: any
   doc_type: string
 }): Promise<DocumentationResponse> {
-  const response = await api.post<DocumentationResponse>('/api/ai/generate-docs', params)
+  const response = await api.post<DocumentationResponse>('/api/ai/generate-docs', params, { timeout: AI_REQUEST_TIMEOUT_MS })
   return response.data
 }
 
@@ -430,6 +431,6 @@ export interface ReviewResponse {
 export async function generateReview(params: {
   project_context: any
 }): Promise<ReviewResponse> {
-  const response = await api.post<ReviewResponse>('/api/ai/review', params)
+  const response = await api.post<ReviewResponse>('/api/ai/review', params, { timeout: AI_REQUEST_TIMEOUT_MS })
   return response.data
 }

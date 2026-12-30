@@ -216,6 +216,10 @@ async def websocket_endpoint(
         return
         
     try:
+        from app.models.token_blacklist import BlacklistedToken
+        if db.query(BlacklistedToken).filter(BlacklistedToken.token == token).first():
+            await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
+            return
         payload = jwt.decode(token, settings.JWT_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])
         user_id_str = payload.get("sub")
         if not user_id_str:

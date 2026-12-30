@@ -22,18 +22,25 @@ class RateLimiterMiddleware(BaseHTTPMiddleware):
         if request.method == "OPTIONS":
             return await call_next(request)
 
-        client_ip = request.client.host if request.client else "127.0.0.1"
+        forwarded_for = request.headers.get("x-forwarded-for")
+        client_ip = (
+            forwarded_for.split(",")[0].strip()
+            if forwarded_for
+            else (request.client.host if request.client else "127.0.0.1")
+        )
         path = request.url.path
         now = time.time()
 
         limit, window = self.requests_limit, self.window_seconds
+        bucket = "default"
         for prefix, config in self.rate_limit_endpoints.items():
             if path.startswith(prefix):
                 limit, window = config
+                bucket = prefix
                 break
 
-        # Unique key based on IP + endpoint prefix
-        key = f"{client_ip}:{limit}"
+        # Unique key based on real client IP + endpoint bucket
+        key = f"{client_ip}:{bucket}"
         history = self.request_history[key]
 
         # Evict timestamps outside the window

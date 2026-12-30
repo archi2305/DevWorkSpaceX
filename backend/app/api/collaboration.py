@@ -88,9 +88,14 @@ async def websocket_collaboration(websocket: WebSocket, token: str, db: Session 
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
         return
 
-    # Verify user exists in database
+    # Verify token is not blacklisted and user exists/is active
+    from app.models.token_blacklist import BlacklistedToken
+    if db.query(BlacklistedToken).filter(BlacklistedToken.token == token).first():
+        await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
+        return
+
     user = db.query(User).filter(User.id == user_id).first()
-    if not user:
+    if not user or not user.is_active:
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
         return
 

@@ -1,7 +1,8 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { formatApiError } from '@/lib/error'
 import {
   Archive,
   ArchiveRestore,
@@ -52,11 +53,21 @@ export default function MilestonesPage() {
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [editingMilestone, setEditingMilestone] = useState<Milestone | null>(null)
   const [form, setForm] = useState<MilestoneForm>(emptyForm)
+  const [formError, setFormError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [hasInitProject, setHasInitProject] = useState(false)
 
   const { data: projects = [] } = useQuery({
     queryKey: ['projects'],
     queryFn: () => projectService.getProjects(),
   })
+
+  useEffect(() => {
+    if (projects.length > 0 && !hasInitProject) {
+      setSelectedProjectId(projects[0].id)
+      setHasInitProject(true)
+    }
+  }, [projects, hasInitProject])
 
   const { data: milestones = [], isLoading: loadingMilestones } = useQuery({
     queryKey: ['milestones', selectedProjectId, showArchived],
@@ -75,6 +86,7 @@ export default function MilestonesPage() {
     queryClient.invalidateQueries({ queryKey: ['tasks', { project_id: selectedProjectId }] })
     queryClient.invalidateQueries({ queryKey: ['upcoming-milestones'] })
     queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+    queryClient.invalidateQueries({ queryKey: ['analytics'] })
   }
 
   const createMutation = useMutation({
@@ -83,13 +95,18 @@ export default function MilestonesPage() {
         project_id: selectedProjectId,
         title: form.title.trim(),
         description: form.description.trim() || undefined,
-        due_date: form.due_date ? new Date(form.due_date).toISOString() : undefined,
+        due_date: form.due_date ? new Date(`${form.due_date}T00:00:00Z`).toISOString() : undefined,
         status: form.status,
       }),
     onSuccess: () => {
+      setFormError(null)
+      setActionError(null)
       setIsFormOpen(false)
       setForm(emptyForm)
       refresh()
+    },
+    onError: (err: any) => {
+      setFormError(formatApiError(err, 'Failed to create milestone. Please check inputs and try again.'))
     },
   })
 
@@ -98,14 +115,19 @@ export default function MilestonesPage() {
       milestoneService.updateMilestone(editingMilestone!.id, {
         title: form.title.trim(),
         description: form.description.trim() || null,
-        due_date: form.due_date ? new Date(form.due_date).toISOString() : null,
+        due_date: form.due_date ? new Date(`${form.due_date}T00:00:00Z`).toISOString() : null,
         status: form.status,
       } as Partial<Milestone>),
     onSuccess: () => {
+      setFormError(null)
+      setActionError(null)
       setIsFormOpen(false)
       setEditingMilestone(null)
       setForm(emptyForm)
       refresh()
+    },
+    onError: (err: any) => {
+      setFormError(formatApiError(err, 'Failed to update milestone.'))
     },
   })
 
@@ -114,33 +136,59 @@ export default function MilestonesPage() {
       milestone.is_archived
         ? milestoneService.updateMilestone(milestone.id, { is_archived: false } as Partial<Milestone>)
         : milestoneService.archiveMilestone(milestone.id),
-    onSuccess: refresh,
+    onSuccess: () => {
+      setActionError(null)
+      refresh()
+    },
+    onError: (err: any) => {
+      setActionError(formatApiError(err, 'Failed to update milestone archive status.'))
+    },
   })
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => milestoneService.deleteMilestone(id),
-    onSuccess: refresh,
+    onSuccess: () => {
+      setActionError(null)
+      refresh()
+    },
+    onError: (err: any) => {
+      setActionError(formatApiError(err, 'Failed to delete milestone.'))
+    },
   })
 
   const assignTaskMutation = useMutation({
     mutationFn: ({ milestoneId, taskId }: { milestoneId: string; taskId: string }) =>
       milestoneService.assignTasksToMilestone(milestoneId, [taskId]),
-    onSuccess: refresh,
+    onSuccess: () => {
+      setActionError(null)
+      refresh()
+    },
+    onError: (err: any) => {
+      setActionError(formatApiError(err, 'Failed to assign task to milestone.'))
+    },
   })
 
   const removeTaskMutation = useMutation({
     mutationFn: ({ milestoneId, taskId }: { milestoneId: string; taskId: string }) =>
       milestoneService.removeTaskFromMilestone(milestoneId, taskId),
-    onSuccess: refresh,
+    onSuccess: () => {
+      setActionError(null)
+      refresh()
+    },
+    onError: (err: any) => {
+      setActionError(formatApiError(err, 'Failed to remove task from milestone.'))
+    },
   })
 
   const openCreate = () => {
+    setFormError(null)
     setEditingMilestone(null)
     setForm(emptyForm)
     setIsFormOpen(true)
   }
 
   const openEdit = (milestone: Milestone) => {
+    setFormError(null)
     setEditingMilestone(milestone)
     setForm({
       title: milestone.title,
@@ -291,6 +339,12 @@ export default function MilestonesPage() {
           </div>
         </header>
 
+        {actionError && (
+          <div className="rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-xs font-medium text-red-400">
+            {actionError}
+          </div>
+        )}
+
         {!selectedProjectId ? (
           <div className="rounded-2xl border border-dashed border-white/[0.06] bg-[#171A1D]/20 p-12 text-center">
             <Target className="mx-auto h-10 w-10 text-[#7E848C]" />
@@ -362,6 +416,11 @@ export default function MilestonesPage() {
               </button>
             </div>
             <div className="space-y-4">
+              {formError && (
+                <div className="rounded-xl border border-red-500/25 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-400">
+                  {formError}
+                </div>
+              )}
               <label className="space-y-1 block">
                 <span className="text-[10px] font-bold uppercase text-[#A7ADB5]">Title</span>
                 <input required value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} className="w-full rounded-xl border border-white/[0.06] bg-[#1D2024] px-3 py-2 text-xs text-white outline-none" />
@@ -387,7 +446,7 @@ export default function MilestonesPage() {
             </div>
             <div className="mt-6 flex justify-end gap-2 border-t border-white/[0.06] pt-4">
               <button type="button" onClick={() => setIsFormOpen(false)} className="rounded-xl border border-white/[0.06] px-4 py-2 text-xs font-bold text-white hover:bg-white/5">Cancel</button>
-              <button type="submit" className="rounded-xl bg-[#5BB98C] px-4 py-2 text-xs font-bold text-[#111315]">
+              <button type="submit" disabled={createMutation.isPending || updateMutation.isPending} className="rounded-xl bg-[#5BB98C] px-4 py-2 text-xs font-bold text-[#111315] disabled:opacity-50 cursor-pointer">
                 {createMutation.isPending || updateMutation.isPending ? 'Saving...' : 'Save Milestone'}
               </button>
             </div>

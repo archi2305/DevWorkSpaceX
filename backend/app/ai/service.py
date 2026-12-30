@@ -1,4 +1,5 @@
 import logging
+import re
 import json
 from typing import List, Optional
 from groq import Groq
@@ -18,10 +19,27 @@ class AIService:
             self.client = None
         else:
             try:
-                self.client = Groq(api_key=self.api_key)
+                self.client = Groq(api_key=self.api_key, timeout=60.0, max_retries=2)
             except Exception as e:
                 logger.error("Failed to initialize Groq Client: %s", str(e))
                 self.client = None
+
+    @staticmethod
+    def _parse_json_reply(raw_reply: str) -> dict:
+        cleaned = raw_reply.strip()
+        if cleaned.startswith("```"):
+            cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
+            cleaned = re.sub(r"\s*```$", "", cleaned)
+            cleaned = cleaned.strip()
+        try:
+            return json.loads(cleaned)
+        except json.JSONDecodeError:
+            # Attempt extracting the outermost JSON object if model emitted brief text around it
+            start = cleaned.find("{")
+            end = cleaned.rfind("}")
+            if start != -1 and end > start:
+                return json.loads(cleaned[start : end + 1])
+            raise
 
     def generate(self, prompt: str) -> str:
         """
@@ -843,7 +861,7 @@ class AIService:
                     detail="Received empty content from Groq AI provider during code generation."
                 )
 
-            data = json.loads(response.choices[0].message.content)
+            data = self._parse_json_reply(response.choices[0].message.content)
             from pydantic import ValidationError
             return CodeGenerationResponse.model_validate(data)
 
@@ -1115,7 +1133,7 @@ class AIService:
             f"Requirements:\n"
             f"1. Score each category out of 100 and calculate an Overall score. Return them as a key-value dictionary.\n"
             f"2. List specific strengths, weaknesses, and concrete actionable recommendations (with priority: HIGH, MEDIUM, LOW and optional fix_snippet if relevant) for each category.\n"
-            f"3. Return ONLY a JSON object that satisfies the ReviewResponse Pydantic schema structure.\n\n"
+            f"3. Return ONLY a JSON object that satisfies the ReviewResponse Pydantic schema structure. Include ALL top-level keys: \"scores\", \"categories\", and \"overall_summary\" (a concise non-empty string).\n\n"
             f"JSON Response Schema Example:\n"
             f"{{\n"
             f"  \"scores\": {{\n"
@@ -1159,7 +1177,14 @@ class AIService:
                     detail="Received empty content from Groq AI provider during review generation."
                 )
 
-            data = json.loads(response.choices[0].message.content)
+            data = self._parse_json_reply(response.choices[0].message.content)
+            # Normalize alternative key if provider returned "summary" instead of "overall_summary"
+            if isinstance(data, dict) and not data.get("overall_summary"):
+                alt_summary = data.get("summary") or data.get("verdict")
+                if isinstance(alt_summary, str) and alt_summary.strip():
+                    data["overall_summary"] = alt_summary.strip()
+                elif data.get("categories"):
+                    data["overall_summary"] = "Review completed across the evaluated architectural categories."
             from pydantic import ValidationError
             return ReviewResponse.model_validate(data)
 

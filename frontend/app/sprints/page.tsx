@@ -22,6 +22,17 @@ import { projectService } from '@/services/project'
 import { sprintService, Sprint, SprintStats } from '@/services/sprint'
 import { taskService, TaskResponse } from '@/services/task'
 import { timeLogService } from '@/services/time-log'
+import { formatApiError } from '@/lib/error'
+
+function SprintTimeValue({ sprintId }: { sprintId: string }) {
+  const { data: timeTotals } = useQuery({
+    queryKey: ['time-totals', { sprint_id: sprintId }],
+    queryFn: () => timeLogService.getTimeTotals({ sprint_id: sprintId }),
+    enabled: !!sprintId,
+  })
+  const seconds = timeTotals?.total_sprint_seconds || 0
+  return <>{`${(seconds / 3600).toFixed(2)}h`}</>
+}
 
 type SprintFormState = {
   name: string
@@ -111,6 +122,7 @@ export default function SprintsPage() {
     queryClient.invalidateQueries({ queryKey: ['sprints', selectedProjectId] })
     queryClient.invalidateQueries({ queryKey: ['tasks', { project_id: selectedProjectId }] })
     queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+    queryClient.invalidateQueries({ queryKey: ['analytics'] })
   }
 
   const createSprintMutation = useMutation({
@@ -130,7 +142,7 @@ export default function SprintsPage() {
       refreshSprintData()
     },
     onError: (error: any) => {
-      alert(error.response?.data?.detail || 'Failed to create sprint.')
+      alert(formatApiError(error, 'Failed to create sprint.'))
     }
   })
 
@@ -151,26 +163,26 @@ export default function SprintsPage() {
       refreshSprintData()
     },
     onError: (error: any) => {
-      alert(error.response?.data?.detail || 'Failed to update sprint.')
+      alert(formatApiError(error, 'Failed to update sprint.'))
     }
   })
 
   const startSprintMutation = useMutation({
     mutationFn: (id: string) => sprintService.startSprint(id),
     onSuccess: refreshSprintData,
-    onError: (error: any) => alert(error.response?.data?.detail || 'Failed to start sprint.'),
+    onError: (error: any) => alert(formatApiError(error, 'Failed to start sprint.')),
   })
 
   const completeSprintMutation = useMutation({
     mutationFn: (id: string) => sprintService.completeSprint(id),
     onSuccess: refreshSprintData,
-    onError: (error: any) => alert(error.response?.data?.detail || 'Failed to complete sprint.'),
+    onError: (error: any) => alert(formatApiError(error, 'Failed to complete sprint.')),
   })
 
   const archiveSprintMutation = useMutation({
     mutationFn: (id: string) => sprintService.archiveSprint(id),
     onSuccess: refreshSprintData,
-    onError: (error: any) => alert(error.response?.data?.detail || 'Failed to archive sprint.'),
+    onError: (error: any) => alert(formatApiError(error, 'Failed to archive sprint.')),
   })
 
   const deleteSprintMutation = useMutation({
@@ -289,18 +301,6 @@ export default function SprintsPage() {
     const completedPoints = taskPoints(sprintTasks.filter((task) => task.completed || ['Done', 'Completed'].includes(task.status)))
     const progress = totalPoints > 0 ? Math.round((completedPoints / totalPoints) * 100) : 0
 
-    // Query time totals for this sprint
-    const { data: timeTotals } = useQuery({
-      queryKey: ['time-totals', { sprint_id: sprint.id }],
-      queryFn: () => timeLogService.getTimeTotals({ sprint_id: sprint.id }),
-      enabled: !!sprint.id
-    })
-
-    const formatHours = (seconds: number) => {
-      const hours = seconds / 3600
-      return `${hours.toFixed(2)}h`
-    }
-
     return (
       <section key={sprint.id} className="rounded-xl border border-white/[0.06] bg-[#171A1D] p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -364,7 +364,7 @@ export default function SprintsPage() {
               <Clock className="h-3 w-3" /> Time
             </p>
             <p className="mt-1 text-lg font-bold text-white">
-              {timeTotals ? formatHours(timeTotals.total_sprint_seconds) : '0h'}
+              <SprintTimeValue sprintId={sprint.id} />
             </p>
           </div>
         </div>

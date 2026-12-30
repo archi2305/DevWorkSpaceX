@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { 
   ArrowLeft, Calendar, User as UserIcon, Trash2, Edit3, 
-  Clock, AlertCircle, X, Layers, CheckSquare, 
+  Clock, AlertCircle, X, Layers, CheckSquare, CheckCircle2, Circle, 
   Sparkles, FileText, Archive, ArchiveRestore, Star, Pin, Plus, Tag, Filter, Edit, Move, Check,
   Link2, Network, GitFork, Lock, PlusCircle, AlertOctagon
 } from 'lucide-react'
@@ -497,9 +497,13 @@ export default function ProjectDetailsPage({ params }: PageProps) {
     try {
       await taskService.toggleTaskComplete(taskId, !currentCompleted)
       queryClient.invalidateQueries({ queryKey: ['tasks', { project_id: id }] })
+      queryClient.invalidateQueries({ queryKey: ['project', id] })
+      queryClient.invalidateQueries({ queryKey: ['projects'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })
-    } catch (err) {
-      console.error('Failed to toggle task', err)
+      queryClient.invalidateQueries({ queryKey: ['analytics'] })
+      queryClient.invalidateQueries({ queryKey: ['sprints', id] })
+    } catch (err: any) {
+      alert(err?.response?.data?.detail || 'Failed to update task completion status.')
     }
   }
 
@@ -2613,7 +2617,9 @@ function SortableTask({
           type="checkbox"
           checked={isSelected}
           onChange={(e) => onSelectToggle(e.target.checked)}
-          className="mt-0.5 rounded border-white/10 bg-[#1D2024] text-[#5BB98C] focus:ring-[#5BB98C] h-3.5 w-3.5 cursor-pointer animate-none"
+          title="Select task for bulk action"
+          aria-label="Select task for bulk action"
+          className="mt-0.5 rounded border-border bg-secondary text-primary focus:ring-primary h-3.5 w-3.5 cursor-pointer"
         />
 
         <div className="flex-1 min-w-0" {...attributes} {...listeners}>
@@ -2651,10 +2657,15 @@ function SortableTask({
         </div>
         
         <button
+          type="button"
           onClick={() => handleToggleTask(task.id, task.completed)}
-          className={`text-[#7E848C] hover:text-[#5BB98C] transition-colors cursor-pointer flex-shrink-0 ${task.completed ? 'text-[#5BB98C]' : ''}`}
+          title={task.completed ? 'Mark task incomplete' : 'Mark task complete'}
+          aria-label={task.completed ? 'Mark task incomplete' : 'Mark task complete'}
+          className={`transition-colors cursor-pointer flex-shrink-0 ${
+            task.completed ? 'text-primary hover:text-primary/80' : 'text-muted-foreground hover:text-primary'
+          }`}
         >
-          <CheckSquare className="h-4 w-4 fill-current" />
+          {task.completed ? <CheckCircle2 className="h-4.5 w-4.5" /> : <Circle className="h-4.5 w-4.5" />}
         </button>
       </div>
 

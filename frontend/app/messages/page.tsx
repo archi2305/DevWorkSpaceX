@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useRef } from 'react'
 import { MainLayout } from '@/components/layout/main-layout'
+import { getStoredToken } from '@/lib/auth-token'
 import { chatService, ChatChannelResponse, ChannelMessageResponse } from '@/services/chat'
 import { useAuth } from '@/hooks/useAuth'
 import { MessageSquare, Send, Plus, Hash, Users } from 'lucide-react'
@@ -54,10 +55,11 @@ export default function MessagesPage() {
     fetchMessages()
 
     // 3. Configure WebSocket connection for live messages
-    const token = localStorage.getItem('token') || ''
-    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
-    const wsBase = apiBase.replace('http://', 'ws://').replace('https://', 'wss://')
-    const wsUrl = `${wsBase}/collaboration/ws?token=${token}`
+    const token = getStoredToken()
+    if (!token) return
+    const apiBase = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000').replace(/\/$/, '')
+    const wsBase = apiBase.replace(/^http:\/\//, 'ws://').replace(/^https:\/\//, 'wss://')
+    const wsUrl = `${wsBase}/collaboration/ws?token=${encodeURIComponent(token)}`
 
     const ws = new WebSocket(wsUrl)
     socketRef.current = ws

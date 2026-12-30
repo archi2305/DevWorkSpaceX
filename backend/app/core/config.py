@@ -1,3 +1,4 @@
+import logging
 import os
 from typing import List, Optional
 from dotenv import load_dotenv
@@ -28,7 +29,7 @@ class Settings(BaseModel):
     SECRET_KEY: str = os.getenv("SECRET_KEY", "devworkspacex_super_secret_jwt_key_2026_change_me")
     JWT_SECRET_KEY: str = os.getenv("JWT_SECRET_KEY", "devworkspacex_super_secret_jwt_key_2026_change_me")
     JWT_ALGORITHM: str = os.getenv("JWT_ALGORITHM", "HS256")
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "60"))
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "1440"))
     
     # CORS
     @property
@@ -98,3 +99,10 @@ class Settings(BaseModel):
         case_sensitive = True
 
 settings = Settings()
+
+if settings.ENVIRONMENT.lower() == "production" and (
+    "change_me" in settings.JWT_SECRET_KEY or len(settings.JWT_SECRET_KEY) < 24
+):
+    logging.getLogger(__name__).warning(
+        "SECURITY WARNING: JWT_SECRET_KEY appears weak or set to default in production."
+    )

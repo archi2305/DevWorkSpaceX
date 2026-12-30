@@ -192,7 +192,9 @@ def get_unified_dashboard(
         )
 
     # 8. Core Metrics (real DB counts scoped to user)
-    active_projects = sum(1 for p in projects if p.progress < 100)
+    active_projects = sum(
+        1 for p in projects if (p.status or "").strip().lower() not in {"completed", "done", "archived"}
+    )
     completed_tasks = (
         db.query(Task)
         .filter(

@@ -336,7 +336,7 @@ def complete_sprint(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    sprint = get_sprint_or_404(db, id)
+    sprint = get_sprint_or_404(db, id, current_user)
     if sprint.status != "Active":
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Only active sprints can be completed.")
     sprint.status = "Completed"
@@ -353,7 +353,7 @@ def archive_sprint(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    sprint = get_sprint_or_404(db, id)
+    sprint = get_sprint_or_404(db, id, current_user)
     if sprint.status == "Active":
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Complete active sprints before archiving.")
     sprint.is_archived = True
@@ -370,7 +370,7 @@ def add_tasks_to_sprint(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    sprint = get_sprint_or_404(db, id)
+    sprint = get_sprint_or_404(db, id, current_user)
     tasks = validate_task_ids_for_sprint(db, sprint, request.task_ids)
     for task in tasks:
         task.sprint_id = sprint.id
@@ -385,6 +385,7 @@ def remove_task_from_sprint(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    get_sprint_or_404(db, id, current_user)
     task = db.query(Task).filter(Task.id == task_id, Task.sprint_id == id, Task.is_deleted == False).first()
     if not task:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found in this sprint.")
@@ -400,10 +401,10 @@ def move_tasks_between_sprints(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    source = get_sprint_or_404(db, id)
+    source = get_sprint_or_404(db, id, current_user)
     target = None
     if request.target_sprint_id:
-        target = get_sprint_or_404(db, request.target_sprint_id)
+        target = get_sprint_or_404(db, request.target_sprint_id, current_user)
         if target.project_id != source.project_id:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Target sprint must be in the same project.")
 
@@ -424,5 +425,5 @@ def get_sprint_stats(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    sprint = get_sprint_or_404(db, id)
+    sprint = get_sprint_or_404(db, id, current_user)
     return build_sprint_stats(db, sprint)

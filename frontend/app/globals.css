@@ -3,82 +3,103 @@
 @tailwind utilities;
 
 :root {
-  --background: #F4F7FA;
-  --foreground: #0F172A;
+  --background: #F4F7F5;
+  --foreground: #121A16;
   --card: #FFFFFF;
-  --card-foreground: #0F172A;
+  --card-foreground: #121A16;
   --popover: #FFFFFF;
-  --popover-foreground: #0F172A;
-  --primary: #10B981; /* Mint green accent */
+  --popover-foreground: #121A16;
+  --primary: #2F8F64;
   --primary-foreground: #FFFFFF;
-  --secondary: #F8FAFC;
-  --secondary-foreground: #475569;
-  --muted: #F1F5F9;
-  --muted-foreground: #64748B;
-  --accent: #F1F5F9;
-  --accent-foreground: #0F172A;
-  --destructive: #EF4444;
+  --secondary: #ECF2EE;
+  --secondary-foreground: #33463C;
+  --muted: #EAF0EC;
+  --muted-foreground: #54695D;
+  --accent: #E6EFE9;
+  --accent-foreground: #121A16;
+  --destructive: #DC2626;
   --destructive-foreground: #FFFFFF;
-  --border: #E2E8F0;
-  --input: #F1F5F9;
-  --ring: #10B981;
-  --radius: 1.25rem;
+  --border: #D2DDD6;
+  --input: #ECF2EE;
+  --ring: #2F8F64;
+  --radius: 1.15rem;
   --sidebar: #FFFFFF;
-  --sidebar-border: #E8EDF4;
-  --sidebar-foreground: #0F172A;
+  --sidebar-border: #D8E2DC;
+  --sidebar-foreground: #121A16;
 }
 
 .dark {
-  --background: #080710; /* Deep premium space black */
-  --foreground: #F8FAFC;
-  --card: #12111A; /* Elegant dark purple-tinted charcoal */
-  --card-foreground: #F8FAFC;
-  --popover: #14131E;
-  --popover-foreground: #F8FAFC;
-  --primary: #10B981;
-  --primary-foreground: #062117;
-  --secondary: #1E1D2A;
-  --secondary-foreground: #CBD5E1;
-  --muted: #181722;
-  --muted-foreground: #94A3B8; /* Higher contrast secondary text */
-  --accent: #1E1D2A;
-  --accent-foreground: #F8FAFC;
-  --destructive: #F87171;
-  --destructive-foreground: #F8FAFC;
-  --border: #28263A; /* Soft dark border */
-  --input: #1E1D2A;
-  --ring: #10B981;
-  --radius: 1.25rem;
-  --sidebar: #100F18;
-  --sidebar-border: #242235;
-  --sidebar-foreground: #F8FAFC;
+  --background: #101412; /* Sophisticated deep charcoal */
+  --foreground: #F1F5F2; /* High-contrast crisp primary text */
+  --card: #171D1A; /* Primary elevated surface */
+  --card-foreground: #F1F5F2;
+  --popover: #1B231F;
+  --popover-foreground: #F1F5F2;
+  --primary: #79C9A0; /* Muted emerald green */
+  --primary-foreground: #0D1611;
+  --secondary: #202823; /* Elevated surface */
+  --secondary-foreground: #A8C4AD; /* Secondary sage */
+  --muted: #1A211D;
+  --muted-foreground: #9CAFA3; /* Accessible muted text */
+  --accent: #202823;
+  --accent-foreground: #F1F5F2;
+  --destructive: #F07178;
+  --destructive-foreground: #101412;
+  --border: #303D35; /* Subtle sage-tinted borders */
+  --input: #202823;
+  --ring: #79C9A0;
+  --radius: 1.15rem;
+  --sidebar: #131815;
+  --sidebar-border: #26312A;
+  --sidebar-foreground: #F1F5F2;
 }
 
 * {
   border-color: var(--border);
 }
 
+html,
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Premium shadows & animations */
+/* Smooth focus ring for keyboard accessibility */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle card hover depth */
 .glow-card {
   position: relative;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.015);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
 }
 .glow-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 40px rgba(16, 185, 129, 0.04);
-  border-color: rgba(16, 185, 129, 0.25);
+  box-shadow: 0 10px 30px rgba(121, 201, 160, 0.07);
+  border-color: rgba(121, 201, 160, 0.38);
 }
 
-/* Custom premium scrollbar */
+/* Refined custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -87,9 +108,9 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(120, 120, 120, 0.15);
+  background: rgba(156, 175, 163, 0.22);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(120, 120, 120, 0.3);
+  background: rgba(156, 175, 163, 0.4);
 }

@@ -35,7 +35,9 @@ def get_dashboard_summary(
         )
         .all()
     )
-    active_projects = sum(1 for p in projects if p.progress < 100)
+    active_projects = sum(
+        1 for p in projects if (p.status or "").strip().lower() not in {"completed", "done", "archived"}
+    )
 
     completed_tasks = (
         db.query(Task)

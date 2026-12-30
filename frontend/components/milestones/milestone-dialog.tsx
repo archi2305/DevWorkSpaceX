@@ -11,6 +11,7 @@ import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { CalendarIcon } from 'lucide-react'
 import { format } from 'date-fns'
+import { formatApiError } from '@/lib/error'
 
 interface MilestoneDialogProps {
   open: boolean
@@ -26,26 +27,31 @@ export function MilestoneDialog({ open, onOpenChange, projectId, milestone, onSa
   const [dueDate, setDueDate] = useState<Date | undefined>(milestone?.due_date ? new Date(milestone.due_date) : undefined)
   const [status, setStatus] = useState(milestone?.status || 'Planned')
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (!title.trim()) {
+      setError('Milestone title is required.')
+      return
+    }
+    setError(null)
     setLoading(true)
     try {
       await onSave({
         project_id: projectId,
-        title,
-        description,
-        due_date: dueDate?.toISOString(),
+        title: title.trim(),
+        description: description.trim() || undefined,
+        due_date: dueDate ? dueDate.toISOString() : undefined,
         status
       })
       onOpenChange(false)
-      // Reset form
       setTitle('')
       setDescription('')
       setDueDate(undefined)
       setStatus('Planned')
-    } catch (error) {
-      console.error('Failed to save milestone:', error)
+    } catch (err) {
+      setError(formatApiError(err, 'Failed to save milestone. Please try again.'))
     } finally {
       setLoading(false)
     }
@@ -59,6 +65,11 @@ export function MilestoneDialog({ open, onOpenChange, projectId, milestone, onSa
         </DialogHeader>
         <form onSubmit={handleSubmit}>
           <div className="grid gap-4 py-4">
+            {error && (
+              <div className="rounded-xl border border-red-500/25 bg-red-500/10 p-3 text-xs font-medium text-red-400">
+                {error}
+              </div>
+            )}
             <div className="grid gap-2">
               <Label htmlFor="title">Title *</Label>
               <Input

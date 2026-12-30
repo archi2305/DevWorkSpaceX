@@ -36,7 +36,7 @@ class AIService:
                 detail="Groq AI is not configured on this server (missing GROQ_API_KEY).",
             )
         try:
-            return Groq(api_key=settings.GROQ_API_KEY)
+            return Groq(api_key=settings.GROQ_API_KEY, timeout=60.0, max_retries=2)
         except Exception as exc:
             logger.error("Failed to initialize Groq client: %s", type(exc).__name__)
             raise HTTPException(

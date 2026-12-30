@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useMemo } from 'react'
 import { CopyButton } from './CopyButton'
 
 interface CodeBlockProps {
@@ -8,46 +8,80 @@ interface CodeBlockProps {
   code: string
 }
 
-export function CodeBlock({ language, code }: CodeBlockProps) {
-  // Simple regex-based syntax highlighting logic
-  const highlightCode = (src: string) => {
-    if (!src) return ''
-    const escaped = src
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
+interface Token {
+  type: 'plain' | 'comment' | 'string' | 'keyword' | 'number'
+  value: string
+}
 
-    // Keywords list
-    const keywords = /\b(const|let|var|function|return|import|export|from|default|class|extends|if|else|for|while|try|catch|async|await|def|import|from|class|return|self|yield)\b/g
-    // Strings
-    const strings = /(["'`])(.*?)\1/g
-    // Comments
-    const comments = /(\/\/.*|#.*|\/\*[\s\S]*?\*\/)/g
-    // Numbers
-    const numbers = /\b(\d+)\b/g
+const KEYWORD_SET = new Set([
+  'const', 'let', 'var', 'function', 'return', 'import', 'export', 'from', 'default',
+  'class', 'extends', 'implements', 'interface', 'type', 'if', 'else', 'elif', 'for',
+  'while', 'try', 'except', 'catch', 'finally', 'async', 'await', 'def', 'self',
+  'yield', 'None', 'True', 'False', 'null', 'true', 'false', 'undefined', 'new',
+  'SELECT', 'FROM', 'WHERE', 'INSERT', 'UPDATE', 'DELETE', 'JOIN', 'CREATE', 'TABLE',
+  'PRIMARY', 'KEY', 'FOREIGN', 'REFERENCES', 'INDEX', 'ORDER', 'BY', 'GROUP', 'LIMIT',
+  'as', 'in', 'not', 'and', 'or', 'is', 'with', 'raise', 'throw', 'pass', 'break', 'continue',
+])
 
-    let highlighted = escaped
-      .replace(comments, '<span class="text-[#7E848C] italic">$1</span>')
-      .replace(strings, '<span class="text-[#5BB98C]">$1$2$1</span>')
-      .replace(keywords, '<span class="text-primary font-semibold">$1</span>')
-      .replace(numbers, '<span class="text-amber-500">$1</span>')
+// Safe single-pass tokenizer (never mutates HTML attributes or corrupts markup)
+function tokenizeCode(src: string): Token[] {
+  const tokens: Token[] = []
+  const pattern = /(\/\*[\s\S]*?\*\/|\/\/.*|#.*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g
+  let lastIndex = 0
+  let match: RegExpExecArray | null
 
-    return highlighted
+  while ((match = pattern.exec(src)) !== null) {
+    if (match.index > lastIndex) {
+      tokens.push({ type: 'plain', value: src.slice(lastIndex, match.index) })
+    }
+    const text = match[0]
+    if (text.startsWith('//') || text.startsWith('#') || text.startsWith('/*')) {
+      tokens.push({ type: 'comment', value: text })
+    } else if (text.startsWith('"') || text.startsWith("'") || text.startsWith('`')) {
+      tokens.push({ type: 'string', value: text })
+    } else if (/^\d/.test(text)) {
+      tokens.push({ type: 'number', value: text })
+    } else if (KEYWORD_SET.has(text)) {
+      tokens.push({ type: 'keyword', value: text })
+    } else {
+      tokens.push({ type: 'plain', value: text })
+    }
+    lastIndex = pattern.lastIndex
   }
 
+  if (lastIndex < src.length) {
+    tokens.push({ type: 'plain', value: src.slice(lastIndex) })
+  }
+  return tokens
+}
+
+const TOKEN_CLASSES: Record<Token['type'], string> = {
+  plain: 'text-[#E6EDE8]',
+  comment: 'text-[#7F9487] italic',
+  string: 'text-[#89D9AF]',
+  keyword: 'text-[#C6A0F6] font-semibold',
+  number: 'text-[#F0C674]',
+}
+
+export function CodeBlock({ language, code }: CodeBlockProps) {
+  const tokens = useMemo(() => tokenizeCode(code || ''), [code])
+
   return (
-    <div className="relative border border-white/5 bg-[#09090b] rounded-xl overflow-hidden my-3">
+    <div className="relative border border-border bg-[#0D1210] rounded-xl overflow-hidden my-3 shadow-sm">
       {/* Header bar */}
-      <div className="flex items-center justify-between px-4 py-2 bg-white/[0.02] border-b border-white/5 text-[10px] uppercase font-bold text-muted-foreground tracking-wider select-none">
-        <span>{language || 'code'}</span>
+      <div className="flex items-center justify-between px-4 py-2 bg-[#141B17] border-b border-border text-[10px] uppercase font-bold text-muted-foreground tracking-wider select-none">
+        <span>{language || 'text'}</span>
         <CopyButton text={code} />
       </div>
-      {/* Code body */}
-      <pre className="p-4 overflow-x-auto text-xs font-mono text-left leading-relaxed whitespace-pre scrollbar-thin">
-        <code
-          dangerouslySetInnerHTML={{ __html: highlightCode(code) }}
-          className="block"
-        />
+      {/* Code body rendered safely as React elements (zero dangerouslySetInnerHTML) */}
+      <pre className="p-4 overflow-x-auto text-xs font-mono text-left leading-relaxed whitespace-pre">
+        <code className="block">
+          {tokens.map((tok, idx) => (
+            <span key={idx} className={TOKEN_CLASSES[tok.type]}>
+              {tok.value}
+            </span>
+          ))}
+        </code>
       </pre>
     </div>
   )

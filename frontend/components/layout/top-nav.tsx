@@ -10,6 +10,7 @@ import { dashboardService, SearchResultsResponse } from '@/services/dashboard'
 import { useDashboardData } from '@/hooks/useDashboardData'
 import { useProjectStore } from '@/store/useProjectStore'
 import { api } from '@/services/api'
+import { getStoredToken } from '@/lib/auth-token'
 
 interface TopNavProps {
   onNotificationClick?: () => void
@@ -61,7 +62,7 @@ export function TopNav({ onNotificationClick }: TopNavProps) {
   // Connect real-time WebSockets for notifications
   useEffect(() => {
     if (typeof window === 'undefined' || !user) return
-    const token = localStorage.getItem('token')
+    const token = getStoredToken()
     if (!token) return
 
     const baseURL = api.defaults.baseURL || 'http://localhost:8000'

@@ -27,7 +27,16 @@ DONE_STATUSES = {"done", "completed", "closed"}
 VALID_STATUSES = {"Planned", "Active", "Completed"}
 
 
-def get_milestone_or_404(db: Session, milestone_id: uuid.UUID) -> Milestone:
+def _verify_project_access(db: Session, project_id: uuid.UUID, current_user: User) -> Project:
+    project = db.query(Project).filter(Project.id == project_id, Project.is_deleted == False).first()
+    if not project:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found.")
+    if project.owner_id != current_user.id and not any(m.id == current_user.id for m in project.members):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You do not have permission to access this project.")
+    return project
+
+
+def get_milestone_or_404(db: Session, milestone_id: uuid.UUID, current_user: Optional[User] = None) -> Milestone:
     milestone = (
         db.query(Milestone)
         .options(joinedload(Milestone.tasks).joinedload(Task.assignee), joinedload(Milestone.tasks).joinedload(Task.labels))
@@ -36,6 +45,8 @@ def get_milestone_or_404(db: Session, milestone_id: uuid.UUID) -> Milestone:
     )
     if not milestone:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Milestone not found.")
+    if current_user is not None:
+        _verify_project_access(db, milestone.project_id, current_user)
     return milestone
 
 
@@ -139,6 +150,7 @@ def create_milestone(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    _verify_project_access(db, request.project_id, current_user)
     if request.status not in VALID_STATUSES:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid milestone status.")
 
@@ -165,6 +177,7 @@ def list_milestones(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    _verify_project_access(db, project_id, current_user)
     query = db.query(Milestone).options(joinedload(Milestone.tasks)).filter(Milestone.project_id == project_id)
     if is_archived is not None:
         query = query.filter(Milestone.is_archived == is_archived)
@@ -208,7 +221,7 @@ def get_milestone(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    return get_milestone_or_404(db, id)
+    return get_milestone_or_404(db, id, current_user)
 
 
 @router.patch("/{id}", response_model=MilestoneResponse, summary="Edit a milestone")
@@ -218,7 +231,7 @@ def update_milestone(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    milestone = get_milestone_or_404(db, id)
+    milestone = get_milestone_or_404(db, id, current_user)
     update_data = request.model_dump(exclude_unset=True)
     if "status" in update_data and update_data["status"] not in VALID_STATUSES:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid milestone status.")
@@ -239,7 +252,7 @@ def delete_milestone(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    milestone = get_milestone_or_404(db, id)
+    milestone = get_milestone_or_404(db, id, current_user)
     db.query(Task).filter(Task.milestone_id == id).update({Task.milestone_id: None}, synchronize_session=False)
     add_activity(db, current_user.id, "Milestone Deleted", milestone.title)
     db.delete(milestone)
@@ -253,7 +266,7 @@ def archive_milestone(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    milestone = get_milestone_or_404(db, id)
+    milestone = get_milestone_or_404(db, id, current_user)
     milestone.is_archived = True
     milestone.updated_at = datetime.utcnow()
     add_activity(db, current_user.id, "Milestone Archived", milestone.title)
@@ -269,7 +282,7 @@ def assign_tasks_to_milestone(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    milestone = get_milestone_or_404(db, id)
+    milestone = get_milestone_or_404(db, id, current_user)
     tasks = validate_task_ids_for_milestone(db, milestone, request.task_ids)
     for task in tasks:
         task.milestone_id = milestone.id
@@ -284,6 +297,7 @@ def remove_task_from_milestone(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    get_milestone_or_404(db, id, current_user)
     task = db.query(Task).filter(Task.id == task_id, Task.milestone_id == id, Task.is_deleted == False).first()
     if not task:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found in this milestone.")
@@ -298,5 +312,5 @@ def get_milestone_stats(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    milestone = get_milestone_or_404(db, id)
+    milestone = get_milestone_or_404(db, id, current_user)
     return build_milestone_stats(db, milestone)

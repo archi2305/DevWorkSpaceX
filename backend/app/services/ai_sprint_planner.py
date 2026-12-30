@@ -54,7 +54,7 @@ class GroqAIProvider(AIProvider):
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="Groq AI is not configured on this server (missing GROQ_API_KEY).",
             )
-        client = Groq(api_key=settings.GROQ_API_KEY)
+        client = Groq(api_key=settings.GROQ_API_KEY, timeout=60.0, max_retries=2)
         try:
             response = client.chat.completions.create(
                 model=settings.GROQ_MODEL,
